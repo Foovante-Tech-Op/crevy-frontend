@@ -20,6 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { authClient } from "@/lib/auth";
 import { ProjectService } from "@/lib/services/project-service";
 
 const STAGES = [
@@ -61,6 +62,7 @@ function FieldHelp({ label, text }: { label: string; text: string }) {
 
 export default function ProjectReadinessPage() {
   const { id } = useParams<{ id: string }>();
+  const { data: session } = authClient.useSession();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -354,8 +356,32 @@ export default function ProjectReadinessPage() {
         "The stage update was not saved. Check the reviewer, prerequisite, and evidence requirements.",
       ),
   });
+  const submitOwnedStage = useMutation({
+    mutationFn: ({
+      stageKey,
+      evidenceReferences,
+      comments,
+    }: {
+      stageKey: string;
+      evidenceReferences: string[];
+      comments?: string | null;
+    }) =>
+      ProjectService.submitOwnedCertificationStage(id, stageKey, {
+        evidenceReferences,
+        comments,
+      }),
+    onSuccess: async () => {
+      await invalidate();
+      toast.success("Stage submitted to a reviewer.");
+    },
+    onError: () =>
+      toast.error(
+        "The stage could not be submitted. Check its owner, prerequisites, evidence, and verification readiness.",
+      ),
+  });
 
   const readiness = readinessQuery.data?.data;
+  const canManageStages = readiness?.canManageStages === true;
   const gaps = readiness?.gaps ?? [];
   const grades = readiness?.integrityHistory ?? [];
   const stages = readiness?.stages ?? [];
@@ -1322,223 +1348,263 @@ export default function ProjectReadinessPage() {
                     {status.replace(/_/g, " ")}
                   </p>
                 </div>
-                <select
-                  aria-label={`${label} status`}
-                  className="h-9 rounded-md border bg-background px-3 text-sm"
-                  value={status}
-                  onChange={(event) =>
-                    setEvidenceByStage((current) => ({
-                      ...current,
-                      [`${stageKey}:status`]: event.target.value,
-                    }))
-                  }
-                >
-                  {STATUSES.map((item) => (
-                    <option key={item} value={item}>
-                      {item.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
-                <Input
-                  aria-label={`${label} evidence references`}
-                  value={evidenceByStage[stageKey] ?? ""}
-                  onChange={(event) =>
-                    setEvidenceByStage((current) => ({
-                      ...current,
-                      [stageKey]: event.target.value,
-                    }))
-                  }
-                />
-                <details className="md:col-span-4">
-                  <summary className="cursor-pointer text-xs text-muted-foreground">
-                    Stage owner, due date, prerequisites, evidence rules, and
-                    notes
-                  </summary>
-                  <div className="mt-3 grid gap-3 md:grid-cols-2">
-                    <Input
-                      aria-label={`${label} owner user ID`}
-                      value={
-                        stageDetails[stageKey]?.ownerId ?? stage?.ownerId ?? ""
-                      }
-                      onChange={(event) =>
-                        setStageDetails((current) => ({
-                          ...current,
-                          [stageKey]: {
-                            ...current[stageKey],
-                            ownerId: event.target.value,
-                            dueAt: current[stageKey]?.dueAt ?? "",
-                            prerequisites:
-                              current[stageKey]?.prerequisites ?? "",
-                            requiredEvidence:
-                              current[stageKey]?.requiredEvidence ?? "",
-                            comments: current[stageKey]?.comments ?? "",
-                            blocker: current[stageKey]?.blocker ?? "",
-                          },
-                        }))
-                      }
-                    />
-                    <Input
-                      aria-label={`${label} due date`}
-                      type="datetime-local"
-                      value={
-                        stageDetails[stageKey]?.dueAt ??
-                        (stage?.dueAt
-                          ? new Date(stage.dueAt).toISOString().slice(0, 16)
-                          : "")
-                      }
-                      onChange={(event) =>
-                        setStageDetails((current) => ({
-                          ...current,
-                          [stageKey]: {
-                            ownerId: current[stageKey]?.ownerId ?? "",
-                            dueAt: event.target.value,
-                            prerequisites:
-                              current[stageKey]?.prerequisites ?? "",
-                            requiredEvidence:
-                              current[stageKey]?.requiredEvidence ?? "",
-                            comments: current[stageKey]?.comments ?? "",
-                            blocker: current[stageKey]?.blocker ?? "",
-                          },
-                        }))
-                      }
-                    />
-                    <Textarea
-                      aria-label={`${label} prerequisite stages, one per line`}
-                      value={
-                        stageDetails[stageKey]?.prerequisites ??
-                        (stage?.prerequisites ?? []).join("\n")
-                      }
-                      onChange={(event) =>
-                        setStageDetails((current) => ({
-                          ...current,
-                          [stageKey]: {
-                            ownerId: current[stageKey]?.ownerId ?? "",
-                            dueAt: current[stageKey]?.dueAt ?? "",
-                            prerequisites: event.target.value,
-                            requiredEvidence:
-                              current[stageKey]?.requiredEvidence ?? "",
-                            comments: current[stageKey]?.comments ?? "",
-                            blocker: current[stageKey]?.blocker ?? "",
-                          },
-                        }))
-                      }
-                    />
-                    <Textarea
-                      aria-label={`${label} required evidence, one per line`}
-                      value={
-                        stageDetails[stageKey]?.requiredEvidence ??
-                        (stage?.requiredEvidence ?? []).join("\n")
-                      }
-                      onChange={(event) =>
-                        setStageDetails((current) => ({
-                          ...current,
-                          [stageKey]: {
-                            ownerId: current[stageKey]?.ownerId ?? "",
-                            dueAt: current[stageKey]?.dueAt ?? "",
-                            prerequisites:
-                              current[stageKey]?.prerequisites ?? "",
-                            requiredEvidence: event.target.value,
-                            comments: current[stageKey]?.comments ?? "",
-                            blocker: current[stageKey]?.blocker ?? "",
-                          },
-                        }))
-                      }
-                    />
-                    <Textarea
-                      aria-label={`${label} comments`}
-                      value={
-                        stageDetails[stageKey]?.comments ??
-                        stage?.comments ??
-                        ""
-                      }
-                      onChange={(event) =>
-                        setStageDetails((current) => ({
-                          ...current,
-                          [stageKey]: {
-                            ownerId: current[stageKey]?.ownerId ?? "",
-                            dueAt: current[stageKey]?.dueAt ?? "",
-                            prerequisites:
-                              current[stageKey]?.prerequisites ?? "",
-                            requiredEvidence:
-                              current[stageKey]?.requiredEvidence ?? "",
-                            comments: event.target.value,
-                            blocker: current[stageKey]?.blocker ?? "",
-                          },
-                        }))
-                      }
-                    />
-                    <Textarea
-                      aria-label={`${label} blocker`}
-                      value={
-                        stageDetails[stageKey]?.blocker ?? stage?.blocker ?? ""
-                      }
-                      onChange={(event) =>
-                        setStageDetails((current) => ({
-                          ...current,
-                          [stageKey]: {
-                            ownerId: current[stageKey]?.ownerId ?? "",
-                            dueAt: current[stageKey]?.dueAt ?? "",
-                            prerequisites:
-                              current[stageKey]?.prerequisites ?? "",
-                            requiredEvidence:
-                              current[stageKey]?.requiredEvidence ?? "",
-                            comments: current[stageKey]?.comments ?? "",
-                            blocker: event.target.value,
-                          },
-                        }))
-                      }
-                    />
-                  </div>
-                </details>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={saveStage.isPending}
-                  onClick={() => {
-                    const nextStatus =
-                      evidenceByStage[`${stageKey}:status`] ?? status;
-                    const evidenceReferences = (evidenceByStage[stageKey] ?? "")
-                      .split(/\n|,/)
-                      .map((value) => value.trim())
-                      .filter(Boolean);
-                    const details = stageDetails[stageKey];
-                    saveStage.mutate({
-                      stageKey,
-                      status: nextStatus,
-                      ownerId: details
-                        ? details.ownerId || null
-                        : (stage?.ownerId ?? null),
-                      dueAt: details?.dueAt
-                        ? new Date(details.dueAt).toISOString()
-                        : details
-                          ? null
-                          : (stage?.dueAt ?? null),
-                      prerequisites: details
-                        ? details.prerequisites
-                            .split("\n")
-                            .map((value) => value.trim())
-                            .filter(Boolean)
-                        : (stage?.prerequisites ?? []),
-                      requiredEvidence: details
-                        ? details.requiredEvidence
-                            .split("\n")
-                            .map((value) => value.trim())
-                            .filter(Boolean)
-                        : (stage?.requiredEvidence ?? []),
-                      comments: details
-                        ? details.comments || null
-                        : (stage?.comments ?? null),
-                      blocker: details
-                        ? details.blocker || null
-                        : (stage?.blocker ?? null),
-                      reviewerDecision:
-                        nextStatus === "accepted" ? "accepted" : null,
-                      evidenceReferences,
-                    });
-                  }}
-                >
-                  Save stage
-                </Button>
+                {canManageStages ? (
+                  <select
+                    aria-label={`${label} status`}
+                    className="h-9 rounded-md border bg-background px-3 text-sm"
+                    value={status}
+                    onChange={(event) =>
+                      setEvidenceByStage((current) => ({
+                        ...current,
+                        [`${stageKey}:status`]: event.target.value,
+                      }))
+                    }
+                  >
+                    {STATUSES.map((item) => (
+                      <option key={item} value={item}>
+                        {item.replace(/_/g, " ")}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
+                {canManageStages || stage?.ownerId === session?.user?.id ? (
+                  <Input
+                    aria-label={`${label} evidence references`}
+                    value={evidenceByStage[stageKey] ?? ""}
+                    onChange={(event) =>
+                      setEvidenceByStage((current) => ({
+                        ...current,
+                        [stageKey]: event.target.value,
+                      }))
+                    }
+                  />
+                ) : null}
+                {canManageStages ? (
+                  <details className="md:col-span-4">
+                    <summary className="cursor-pointer text-xs text-muted-foreground">
+                      Stage owner, due date, prerequisites, evidence rules, and
+                      notes
+                    </summary>
+                    <div className="mt-3 grid gap-3 md:grid-cols-2">
+                      <Input
+                        aria-label={`${label} owner user ID`}
+                        value={
+                          stageDetails[stageKey]?.ownerId ??
+                          stage?.ownerId ??
+                          ""
+                        }
+                        onChange={(event) =>
+                          setStageDetails((current) => ({
+                            ...current,
+                            [stageKey]: {
+                              ...current[stageKey],
+                              ownerId: event.target.value,
+                              dueAt: current[stageKey]?.dueAt ?? "",
+                              prerequisites:
+                                current[stageKey]?.prerequisites ?? "",
+                              requiredEvidence:
+                                current[stageKey]?.requiredEvidence ?? "",
+                              comments: current[stageKey]?.comments ?? "",
+                              blocker: current[stageKey]?.blocker ?? "",
+                            },
+                          }))
+                        }
+                      />
+                      <Input
+                        aria-label={`${label} due date`}
+                        type="datetime-local"
+                        value={
+                          stageDetails[stageKey]?.dueAt ??
+                          (stage?.dueAt
+                            ? new Date(stage.dueAt).toISOString().slice(0, 16)
+                            : "")
+                        }
+                        onChange={(event) =>
+                          setStageDetails((current) => ({
+                            ...current,
+                            [stageKey]: {
+                              ownerId: current[stageKey]?.ownerId ?? "",
+                              dueAt: event.target.value,
+                              prerequisites:
+                                current[stageKey]?.prerequisites ?? "",
+                              requiredEvidence:
+                                current[stageKey]?.requiredEvidence ?? "",
+                              comments: current[stageKey]?.comments ?? "",
+                              blocker: current[stageKey]?.blocker ?? "",
+                            },
+                          }))
+                        }
+                      />
+                      <Textarea
+                        aria-label={`${label} prerequisite stages, one per line`}
+                        value={
+                          stageDetails[stageKey]?.prerequisites ??
+                          (stage?.prerequisites ?? []).join("\n")
+                        }
+                        onChange={(event) =>
+                          setStageDetails((current) => ({
+                            ...current,
+                            [stageKey]: {
+                              ownerId: current[stageKey]?.ownerId ?? "",
+                              dueAt: current[stageKey]?.dueAt ?? "",
+                              prerequisites: event.target.value,
+                              requiredEvidence:
+                                current[stageKey]?.requiredEvidence ?? "",
+                              comments: current[stageKey]?.comments ?? "",
+                              blocker: current[stageKey]?.blocker ?? "",
+                            },
+                          }))
+                        }
+                      />
+                      <Textarea
+                        aria-label={`${label} required evidence, one per line`}
+                        value={
+                          stageDetails[stageKey]?.requiredEvidence ??
+                          (stage?.requiredEvidence ?? []).join("\n")
+                        }
+                        onChange={(event) =>
+                          setStageDetails((current) => ({
+                            ...current,
+                            [stageKey]: {
+                              ownerId: current[stageKey]?.ownerId ?? "",
+                              dueAt: current[stageKey]?.dueAt ?? "",
+                              prerequisites:
+                                current[stageKey]?.prerequisites ?? "",
+                              requiredEvidence: event.target.value,
+                              comments: current[stageKey]?.comments ?? "",
+                              blocker: current[stageKey]?.blocker ?? "",
+                            },
+                          }))
+                        }
+                      />
+                      <Textarea
+                        aria-label={`${label} comments`}
+                        value={
+                          stageDetails[stageKey]?.comments ??
+                          stage?.comments ??
+                          ""
+                        }
+                        onChange={(event) =>
+                          setStageDetails((current) => ({
+                            ...current,
+                            [stageKey]: {
+                              ownerId: current[stageKey]?.ownerId ?? "",
+                              dueAt: current[stageKey]?.dueAt ?? "",
+                              prerequisites:
+                                current[stageKey]?.prerequisites ?? "",
+                              requiredEvidence:
+                                current[stageKey]?.requiredEvidence ?? "",
+                              comments: event.target.value,
+                              blocker: current[stageKey]?.blocker ?? "",
+                            },
+                          }))
+                        }
+                      />
+                      <Textarea
+                        aria-label={`${label} blocker`}
+                        value={
+                          stageDetails[stageKey]?.blocker ??
+                          stage?.blocker ??
+                          ""
+                        }
+                        onChange={(event) =>
+                          setStageDetails((current) => ({
+                            ...current,
+                            [stageKey]: {
+                              ownerId: current[stageKey]?.ownerId ?? "",
+                              dueAt: current[stageKey]?.dueAt ?? "",
+                              prerequisites:
+                                current[stageKey]?.prerequisites ?? "",
+                              requiredEvidence:
+                                current[stageKey]?.requiredEvidence ?? "",
+                              comments: current[stageKey]?.comments ?? "",
+                              blocker: event.target.value,
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                  </details>
+                ) : null}
+                {canManageStages ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={saveStage.isPending}
+                    onClick={() => {
+                      const nextStatus =
+                        evidenceByStage[`${stageKey}:status`] ?? status;
+                      const evidenceReferences = (
+                        evidenceByStage[stageKey] ?? ""
+                      )
+                        .split(/\n|,/)
+                        .map((value) => value.trim())
+                        .filter(Boolean);
+                      const details = stageDetails[stageKey];
+                      saveStage.mutate({
+                        stageKey,
+                        status: nextStatus,
+                        ownerId: details
+                          ? details.ownerId || null
+                          : (stage?.ownerId ?? null),
+                        dueAt: details?.dueAt
+                          ? new Date(details.dueAt).toISOString()
+                          : details
+                            ? null
+                            : (stage?.dueAt ?? null),
+                        prerequisites: details
+                          ? details.prerequisites
+                              .split("\n")
+                              .map((value) => value.trim())
+                              .filter(Boolean)
+                          : (stage?.prerequisites ?? []),
+                        requiredEvidence: details
+                          ? details.requiredEvidence
+                              .split("\n")
+                              .map((value) => value.trim())
+                              .filter(Boolean)
+                          : (stage?.requiredEvidence ?? []),
+                        comments: details
+                          ? details.comments || null
+                          : (stage?.comments ?? null),
+                        blocker: details
+                          ? details.blocker || null
+                          : (stage?.blocker ?? null),
+                        reviewerDecision:
+                          nextStatus === "accepted" ? "accepted" : null,
+                        evidenceReferences,
+                      });
+                    }}
+                  >
+                    Save stage
+                  </Button>
+                ) : null}
+                {stage?.ownerId && stage.ownerId === session?.user?.id ? (
+                  <Button
+                    type="button"
+                    disabled={submitOwnedStage.isPending}
+                    onClick={() => {
+                      const evidenceReferences = (
+                        evidenceByStage[stageKey] ?? ""
+                      )
+                        .split(/\n|,/)
+                        .map((value) => value.trim())
+                        .filter(Boolean);
+                      submitOwnedStage.mutate({
+                        stageKey,
+                        evidenceReferences,
+                        comments:
+                          stageDetails[stageKey]?.comments ??
+                          stage?.comments ??
+                          null,
+                      });
+                    }}
+                  >
+                    {submitOwnedStage.isPending
+                      ? "Submitting…"
+                      : "Submit for review"}
+                  </Button>
+                ) : null}
                 {stage?.reviewerDecision ? (
                   <p className="text-xs text-muted-foreground md:col-span-4">
                     Reviewer decision: {stage.reviewerDecision}

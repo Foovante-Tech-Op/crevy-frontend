@@ -1,6 +1,10 @@
-# Phase 2 candidate measurement plan
+# Phase 2 candidate measurement plan: bio-circular processing
 
-**Status: proposal for Data Lead review.** Meldak pilot records are not used. This plan recommends what a replacement bio-circular pilot could measure; it does not create project sites, sensor assignments, expected intervals, readings, or carbon-credit claims.
+**Status: proposal for Data Lead review.** Meldak pilot records are not used. This is a starting list of what a bio-circular project might need to document and monitor. It is not a universal baseline, and it does not create project sites, sensor assignments, expected intervals, readings, or carbon-credit claims. See the broader [baseline measurement playbook](BASELINE_MEASUREMENT_PLAYBOOK.md) for the meaning of baseline and starter guides for biochar, agriculture, and clean-cooking projects.
+
+## Baseline evidence and project monitoring are different
+
+First document what happened to each residue stream before the project and what evidence supports that account. That is baseline evidence. The measurements below mostly describe project operations after the facility starts, such as material received, processed, or dispatched. Both kinds of information may be required by a methodology, but neither should be treated as an emissions result by itself.
 
 ## Candidate measures
 

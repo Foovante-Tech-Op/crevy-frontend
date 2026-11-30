@@ -580,6 +580,18 @@ export const ProjectService = {
     return response.data;
   },
 
+  submitOwnedCertificationStage: async (
+    projectId: string,
+    stageKey: string,
+    data: { comments?: string | null; evidenceReferences: string[] },
+  ) => {
+    const response = await axiosClient.post(
+      `/projects/${projectId}/certification-stages/${stageKey}/submit`,
+      data,
+    );
+    return response.data;
+  },
+
   updateClassification: async (
     projectId: string,
     data: Partial<{
