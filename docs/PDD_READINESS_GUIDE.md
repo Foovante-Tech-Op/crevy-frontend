@@ -17,4 +17,4 @@ Crevy also asks two conditional questions for the selected category: treatment m
 
 Fields start blank. Save a draft while information is being gathered. Submission records that the dossier is ready for review; reviewers still have to approve the methodology, evidence, and certification stages separately.
 
-An unanswered required dossier field can be synchronized into the project requirements list. The requirement stays open until a project team member records and reviews the supporting information. Crevy keeps this dossier after registration; it does not yet present the fields as Foovante's single multi-step registration wizard.
+An unanswered required dossier field can be synchronized into the project requirements list. The requirement stays open until a project team member records and reviews the supporting information. The dossier is part of Crevy's shared registration wizard and remains available from the project page afterward. Crevy groups it as one dossier step after the core assessment modules rather than copying Foovante's exact step sequence.

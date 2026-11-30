@@ -67,15 +67,12 @@ export interface NewProjectFlowProps {
   onSubmitSuccess?: (projectId: string) => void;
 }
 
-// Supplemental modules (e.g. Project Emissions & Leakage) are offered from
-// the project page after registration, never as a wizard step — they ask
-// for figures like a grid emission factor that a first-time registrant
-// does not have to hand, and blocking registration on them would cost more
-// projects than it would buy accuracy. The backend tags each module with
-// its stage; anything untagged is a core step, which keeps this correct
-// against a cached response from before the field existed.
-function isWizardModule(m: { stage?: string }) {
-  return m.stage !== "supplemental";
+// Project Emissions & Leakage stays post-registration because it asks for
+// operating records. PDD readiness remains supplemental in the API so it
+// does not affect the core completion score, but it belongs in registration
+// to collect Foovante's onboarding questions before project submission.
+function isWizardModule(m: { moduleKey?: string; stage?: string }) {
+  return m.stage !== "supplemental" || m.moduleKey === "pdd_readiness";
 }
 
 function toModuleStep(m: any): ModuleStep {
@@ -151,7 +148,7 @@ const NewProjectFlow = ({
     if (!manifest || !selectedType) return [];
     const moduleKeys: string[] =
       manifest.projectTypeModuleMap?.[selectedType] ?? [];
-    return moduleKeys.map((key) => {
+    const steps: ModuleStep[] = moduleKeys.map((key) => {
       const mod = manifest.modules?.[key];
       return {
         moduleKey: key,
@@ -160,6 +157,16 @@ const NewProjectFlow = ({
         status: "not_started",
       };
     });
+    const pddReadiness = manifest.modules?.pdd_readiness;
+    if (pddReadiness) {
+      steps.push({
+        moduleKey: "pdd_readiness",
+        title: pddReadiness.title,
+        description: pddReadiness.description,
+        status: "not_started",
+      });
+    }
+    return steps;
   }, [manifest, selectedType]);
 
   const refreshModules = useCallback(async () => {
@@ -491,6 +498,7 @@ const NewProjectFlow = ({
                 currentStep <= modules.length &&
                 projectId && (
                   <AssessmentModuleStep
+                    key={modules[currentStep - 1]?.moduleKey}
                     projectId={projectId}
                     moduleKey={modules[currentStep - 1]?.moduleKey}
                     manifest={manifest}

@@ -206,6 +206,39 @@ const AssessmentModuleStep = ({
         </p>
       </div>
 
+      {moduleDef.intro && (
+        <section className="space-y-5 border border-slate-200 bg-slate-50 p-5 md:p-6">
+          <p className="text-sm leading-relaxed text-slate-700">
+            {moduleDef.intro.rationale}
+          </p>
+          {moduleDef.intro.unlocks.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                What this supports
+              </h3>
+              <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-600">
+                {moduleDef.intro.unlocks.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {moduleDef.intro.prerequisites &&
+            moduleDef.intro.prerequisites.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                  Useful records to have
+                </h3>
+                <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-600">
+                  {moduleDef.intro.prerequisites.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+        </section>
+      )}
+
       {/* Fields */}
       <div className="space-y-8">
         {fieldDefs?.map(({ key, def }) => {

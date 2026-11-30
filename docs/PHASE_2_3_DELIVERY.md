@@ -12,7 +12,7 @@ No sensor/provider adapter, site-zone catalogue, recurring scheduler, reminder d
 
 ## Phase 3: assessment and certification
 
-Crevy’s existing modular questionnaire and registration flow remain in place. A post-registration PDD readiness dossier captures Foovante Admin's visible question groups, including category-specific extensions, project boundary, crediting period, methodology applicability, rights and permits, double-counting, baseline, quantification, monitoring, safeguards, and evidence. The field mapping and differences are recorded in [Foovante onboarding parity review](FOOVANTE_ONBOARDING_PARITY.md). Fields start blank and can be saved as a draft. See [PDD readiness guide](PDD_READINESS_GUIDE.md). The project readiness page adds requirement records and exposes monthly grade history, methodology records, and certification stages. The existing readiness score and calculation trail remain the project’s explainable 0–100 measure.
+Crevy’s existing modular questionnaire remains in place, with a PDD readiness step added to the shared registration wizard after its core assessment modules and before documents/review. It captures Foovante Admin's visible question groups, including category-specific extensions, project boundary, crediting period, methodology applicability, rights and permits, double-counting, baseline, quantification, monitoring, safeguards, and evidence. The field mapping and differences are recorded in [Foovante onboarding parity review](FOOVANTE_ONBOARDING_PARITY.md). Fields start blank and can be saved as a draft; the PDD remains available from the project page afterward. See [PDD readiness guide](PDD_READINESS_GUIDE.md). The project readiness page adds requirement records and exposes monthly grade history, methodology records, and certification stages. The existing readiness score and calculation trail remain the project’s explainable 0–100 measure.
 
 The new additive migration `0026_assessment_methodology_certification.sql` creates:
 
@@ -31,7 +31,7 @@ Methodology recommendations from the existing scoring engine remain recommendati
 - Approved methodology/source/version records for each actual project.
 - Reviewer permissions and the role-specific handoff policy for external validators and certification partners.
 
-Until these are set, the interfaces and records are available but remain empty or unapproved. The visible Admin onboarding questions have been mapped into Crevy's current records; they are not a single consolidated wizard. The inspected Admin login did not expose project developer, field agent, internal reviewer, or external verifier views, so role-by-role parity and replacement sign-off still need authorized walkthroughs.
+Until these are set, the interfaces and records are available but remain empty or unapproved. The visible Admin onboarding questions have been mapped into Crevy's registration journey, though Crevy groups them differently from Foovante's named steps. The inspected Admin login did not expose project developer, field agent, internal reviewer, or external verifier views, so role-by-role parity and replacement sign-off still need authorized walkthroughs.
 
 Crevy's monthly A–D rubric and grade history are implemented. A non-technical candidate rubric is documented in [Monthly data-integrity grade guide](INTEGRITY_GRADE_GUIDE.md); the live rubric and project grades remain empty until the Verification Lead/Projects Admin approve the criteria and cutoffs.
 
