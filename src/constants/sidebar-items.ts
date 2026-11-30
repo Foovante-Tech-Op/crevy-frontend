@@ -33,7 +33,11 @@ export const getSidebarConfig = (role: TRole): SidebarConfig => {
   ];
 
   const transparencyItems: SidebarItem[] = [
-    { title: "Methodology", url: "/methodology", icon: CalculateIcon },
+    {
+      title: "Methodology Library",
+      url: "/methodology-library",
+      icon: CalculateIcon,
+    },
     { title: "Credits Ledger", url: "/credits-ledger", icon: CheckListIcon },
     {
       title: "Carbon Calculator",

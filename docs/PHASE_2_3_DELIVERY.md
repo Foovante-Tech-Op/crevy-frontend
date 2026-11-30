@@ -23,6 +23,8 @@ The new additive migration `0026_assessment_methodology_certification.sql` creat
 
 Methodology recommendations from the existing scoring engine remain recommendations until matched to an approved catalog entry. A catalog candidate is not an approval. No method eligibility, monthly grade, evidence, or certification status is prefilled.
 
+The authenticated Methodology Library is backed by this catalog, filters by source and review status, links to official documents, and can show existing project screening scores with an explanation that they are not eligibility decisions. Migration `0028_methodology_reference_candidates.sql` records three current official sources as candidates: Verra VM0046 v1.0, UNFCCC CDM AMS-III.F v12.0, and Gold Standard's decentralised organic-waste-processing v1.0. The unconfirmed `GS-BIO-FEED-01` and `PV-CIRCULAR-04` labels are not imported. None of the candidate records is approved for a project.
+
 ## Decisions still required for a complete pilot configuration
 
 - A Data Lead-approved metric list, units, intervals, assignments, device providers, and site/zone inventory.

@@ -1,4 +1,7 @@
-export type Registry = "Verra VCS" | "UNFCCC CDM";
+export type Registry =
+  | "Verra VCS"
+  | "UNFCCC CDM"
+  | "Gold Standard for the Global Goals";
 export type Sector = "Waste";
 
 export interface FoundationalStandard {
@@ -11,7 +14,7 @@ export interface FoundationalStandard {
 
 export interface Methodology {
   id: string;
-  code: string;
+  code?: string;
   registry: Registry;
   title: string;
   version: string;
@@ -66,5 +69,20 @@ export const METHODOLOGY_CATALOG: Methodology[] = [
     crevyStatus: "Project fit not assessed",
     sourceUrl:
       "https://cdm.unfccc.int/methodologies/DB/NZ83KB7YHBIA7HL2U1PCNAOCHPUQYX",
+  },
+  {
+    id: "gold-standard-decentralised-organic-waste-v1",
+    registry: "Gold Standard for the Global Goals",
+    title:
+      "Reduction in methane emissions from landfills through decentralised organic waste processing",
+    version: "1.0",
+    sector: "Waste",
+    officialStatus: "Published 1 May 2024",
+    reviewedOn: "30 Nov 2026",
+    officialScope:
+      "On-site aerobic processing of eligible organic waste. The method describes decentralised units up to 10 tonnes per day and requires project-specific baseline and legal checks.",
+    crevyStatus: "Project fit not assessed",
+    sourceUrl:
+      "https://globalgoals.goldstandard.org/standards/441_V1.0_WMH_Reduction-in-methane-emissions-from-landfills-through-decentralised-organic-waste-processing.pdf",
   },
 ];

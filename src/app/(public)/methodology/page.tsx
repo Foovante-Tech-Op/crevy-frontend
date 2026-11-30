@@ -20,11 +20,11 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button"; // Shadcn Button
+import MathRenderer from "@/components/ui/math-renderer";
 import {
   FOUNDATIONAL_STANDARDS,
   METHODOLOGY_CATALOG,
 } from "@/constants/methodologies";
-import MathRenderer from "@/components/ui/math-renderer";
 import "katex/dist/katex.min.css";
 
 // ─── MAIN PAGE LAYOUT ────────────────────────────────────────────────────────
@@ -201,14 +201,18 @@ function MethodologyCatalog() {
               >
                 {/* Header Row */}
                 <div className="flex justify-between items-start mb-6 pb-6 border-b border-slate-100">
-                  <span className="font-mono text-sm font-bold text-brand/90 bg-brand/10 px-3 py-1 rounded">
-                    {methodology.code}
-                  </span>
+                  {methodology.code ? (
+                    <span className="font-mono text-sm font-bold text-brand/90 bg-brand/10 px-3 py-1 rounded">
+                      {methodology.code}
+                    </span>
+                  ) : null}
                   <span
                     className={`text-[10px] font-bold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full border ${
                       methodology.registry === "Verra VCS"
                         ? "border-brand/20 text-brand bg-brand/5"
-                        : "border-blue-200 text-blue-700 bg-blue-50"
+                        : methodology.registry === "UNFCCC CDM"
+                          ? "border-blue-200 text-blue-700 bg-blue-50"
+                          : "border-amber-200 text-amber-800 bg-amber-50"
                     }`}
                   >
                     {methodology.registry}
