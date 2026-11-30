@@ -19,6 +19,11 @@ const NAV_ITEMS = [
     label: "My Registrations",
     icon: ListChecks,
   },
+  {
+    href: "/agent/work-queue",
+    label: "My Work",
+    icon: ListChecks,
+  },
   { href: "/agent/calculator", label: "Calculator", icon: Calculator },
   { href: "/agent/profile", label: "Profile", icon: UserCircle },
 ];
@@ -69,7 +74,7 @@ export function AgentShell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom tab bar — mobile/tablet only */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 safe-area-inset-bottom">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;

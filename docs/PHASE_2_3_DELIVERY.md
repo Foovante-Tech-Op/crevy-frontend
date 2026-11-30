@@ -1,0 +1,36 @@
+# Phase 2 and 3 delivery notes
+
+This note records the current product surface and the rules that prevent Crevy from presenting inferred information as approved data.
+
+## Phase 2: monitoring and project operations
+
+The data-collection screen now supports blank-by-default monitoring definitions (metric, unit, site/zone, collector, frequency, expected interval, and evidence requirement), manual readings, resumable drafts, project evidence uploads, submission review, freshness windows, six-stage material-flow activities, and calibration records. The API enforces project relationships, definition ownership, evidence project scope, required-evidence checks, assigned collectors, site/project matching, and idempotent device/file ingestion. See [Measurement collection and monitoring](MEASUREMENT_COLLECTION.md).
+
+Migration `0025_measurement_submissions.sql` is additive. It must run with the backend deployment before the frontend is released.
+
+No sensor/provider adapter, site-zone catalogue, recurring scheduler, reminder delivery, or automated missing-reading assignment is configured. These require confirmed pilot hardware, site inventory, collection calendars, and a notification owner. Do not populate these with Meldak values because that pilot was dropped.
+
+## Phase 3: assessment and certification
+
+Crevy’s existing assessment manifest defines eleven modules and keeps each question field in the existing dynamic questionnaire system. The project readiness page adds manual requirement records and exposes monthly grade history, methodology records, and certification stages. The existing readiness score and calculation trail remain the project’s explainable 0–100 measure.
+
+The new additive migration `0026_assessment_methodology_certification.sql` creates:
+
+- A methodology catalog with source, version, effective dates, eligibility, required parameters/evidence, candidate/review/approval state, and review ownership. New records start as candidates. Approval requires source, version, effective date, eligible activity/geography, and criteria.
+- Project requirement/gap records with status, pillar, priority, assignee, due date, source reference, and evidence references.
+- Immutable monthly integrity assessments containing the A–D grade, reviewer, rubric version and snapshot, and evidence references. No grade or rubric is seeded.
+- Eight certification-stage records and immutable transition history. Verification submission is gated on a current-month A/B grade; acceptance requires a reviewer decision and evidence references.
+
+Methodology recommendations from the existing scoring engine remain recommendations until matched to an approved catalog entry. A catalog candidate is not an approval. No method eligibility, monthly grade, evidence, or certification status is prefilled.
+
+## Decisions still required for a complete pilot configuration
+
+- A Data Lead-approved metric list, units, intervals, assignments, device providers, and site/zone inventory.
+- A named owner and channel for recurring reminders and overdue-data follow-up.
+- The A–D rubric and the definitions of its scoring criteria, approved by the Verification Lead/Projects Admin.
+- The canonical PDD-ready field mapping and approved methodology/source/version records for each actual project.
+- Reviewer permissions and the role-specific handoff policy for external validators and certification partners.
+
+Until these are set, the interfaces and records are available but remain empty or unapproved. The eleven-module manifest and current assessment fields are reused; additions to PDD content must be mapped to the source questionnaire or a reviewed methodology clause rather than guessed.
+
+The work queue lists assigned gaps/stages, overdue monitoring readings, and returned measurement submissions. The field-agent app has its own queue entry; assigned collectors and stage/gap owners receive project access only for the projects they are assigned to. Review queues are returned only to users with the `project_documents:manage` permission. External verification partners can use the same assigned-stage flow when Operations provisions an account with the required reviewer permission.

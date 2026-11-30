@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import {
   Activity,
   Cpu,
@@ -20,37 +20,54 @@ import { cn } from "@/lib/utils";
 
 const PIPELINE = [
   {
-    key: "submission",
-    label: "Submission",
-    desc: "Initial documentation & project intake.",
+    key: "assessment",
+    label: "Assessment",
+    desc: "Project assessment and readiness.",
     icon: FileText,
   },
   {
-    key: "review",
-    label: "Methodology Review",
-    desc: "Evaluating project methodology & design.",
+    key: "methodology",
+    label: "Methodology",
+    desc: "Method selection and applicability review.",
     icon: Activity,
   },
   {
-    key: "audit",
-    label: "Audit",
-    desc: "Rigorous third-party verification.",
+    key: "baseline",
+    label: "Baseline",
+    desc: "Baseline evidence and assumptions.",
     icon: Cpu,
   },
   {
-    key: "registry",
-    label: "Registry Submission",
-    desc: "Final issuance and registry anchoring.",
+    key: "monitoring",
+    label: "Monitoring",
+    desc: "Monitoring plan and collected data.",
+    icon: Radio,
+  },
+  {
+    key: "documentation",
+    label: "Documentation",
+    desc: "Project documents and supporting evidence.",
+    icon: FileText,
+  },
+  {
+    key: "validation",
+    label: "Validation",
+    desc: "Independent validation review.",
+    icon: Activity,
+  },
+  {
+    key: "verification",
+    label: "Verification",
+    desc: "Independent verification review.",
+    icon: Cpu,
+  },
+  {
+    key: "certification",
+    label: "Certification",
+    desc: "Certification decision and registry handoff.",
     icon: Network,
   },
 ];
-
-const statusStyles: Record<string, string> = {
-  draft: "text-slate-400 border-slate-200",
-  active: "text-brand-700 border-brand-700",
-  suspended: "text-red-700 border-red-700",
-  closed: "text-slate-900 border-slate-900",
-};
 
 // ─── Page Component ───────────────────────────────────────────────────────────
 
@@ -60,48 +77,32 @@ export default function TrackVerificationPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["my-projects-verification", userId],
-    queryFn: () => ProjectService.getProjects({ createdBy: userId, limit: 20 }),
+    queryFn: () => ProjectService.getProjects({ limit: 100 }),
     enabled: !!userId,
   });
 
   const projects: any[] = data?.data ?? [];
+  const readinessQueries = useQueries({
+    queries: projects.map((project) => ({
+      queryKey: ["project-readiness", project.id],
+      queryFn: () => ProjectService.getProjectReadiness(project.id),
+      enabled: Boolean(project.id),
+    })),
+  });
 
   // Group projects by pipeline stage using the aligned status matrix
   const grouped = useMemo(() => {
-    // Rule: assessmentCompletion has to be complete to enter the pipeline
-    const pipelineProjects = projects.filter(
-      (p) => p.assessmentCompletion === "complete",
-    );
-
     return PIPELINE.reduce<Record<string, any[]>>((acc, stage) => {
-      acc[stage.key] = pipelineProjects.filter((p) => {
-        const { registryStatus } = p;
-
-        switch (stage.key) {
-          case "submission":
-            // Assuming you add 'pending_review' as the new default for registryStatus.
-            // If it's still using 'admin_verified' as the default, you'll need to adjust this.
-            return !registryStatus || registryStatus === "pending_review";
-
-          case "review":
-            return (
-              registryStatus === "admin_verified" ||
-              registryStatus === "dmrv_verified"
-            );
-
-          case "audit":
-            return registryStatus === "registry_pending";
-
-          case "registry":
-            return registryStatus === "registry_certified";
-
-          default:
-            return false;
-        }
+      acc[stage.key] = projects.flatMap((project, index) => {
+        const readiness = readinessQueries[index]?.data?.data;
+        const savedStage = readiness?.stages?.find(
+          (item: { stageKey: string }) => item.stageKey === stage.key,
+        );
+        return savedStage ? [{ ...project, trackedStage: savedStage }] : [];
       });
       return acc;
     }, {});
-  }, [projects]);
+  }, [projects, readinessQueries]);
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-slate-900 selection:text-white">
@@ -119,9 +120,9 @@ export default function TrackVerificationPage() {
             Pipeline <span className="italic text-brand-700">Oversight.</span>
           </h1>
           <p className="text-slate-500 text-sm max-w-xl leading-relaxed">
-            Monitor the cryptographic lifecycle of your environmental assets.
-            Track projects from initial submission through rigorous methodology
-            review and auditing, down to final registry submission.
+            Follow the eight certification stages using saved project records.
+            Stage status changes and reviewer history are recorded for each
+            project.
           </p>
         </div>
       </div>
@@ -198,11 +199,7 @@ export default function TrackVerificationPage() {
                   {/* Column Cards */}
                   <div className="p-4 flex-1 space-y-4 bg-slate-50/30">
                     {stageProjects.length === 0 ? (
-                      <div className="h-32 border border-dashed border-slate-200 flex items-center justify-center">
-                        <p className="text-[10px] font-mono uppercase tracking-widest text-slate-300">
-                          Awaiting Data
-                        </p>
-                      </div>
+                      <div className="h-8" />
                     ) : (
                       stageProjects.map((p: any) => (
                         <Link
@@ -212,21 +209,20 @@ export default function TrackVerificationPage() {
                         >
                           <div className="flex justify-between items-start mb-3">
                             <span className="text-[10px] font-mono text-slate-400">
-                              {p.code || "PRJ-PENDING"}
+                              {p.code || ""}
                             </span>
                             <span
                               className={cn(
                                 "text-[9px] font-bold uppercase tracking-widest border px-1.5 py-0.5",
-                                statusStyles[p.projectStatus] ??
-                                  statusStyles.draft,
+                                "text-slate-700 border-slate-300",
                               )}
                             >
-                              {p.projectStatus}
+                              {p.trackedStage.status.replace(/_/g, " ")}
                             </span>
                           </div>
 
                           <h3 className="font-sans text-lg text-slate-900 leading-tight mb-2 group-hover:text-brand-800 transition-colors">
-                            {p.name ?? "Unnamed Initiative"}
+                            {p.name ?? ""}
                           </h3>
 
                           <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-4">
@@ -242,23 +238,22 @@ export default function TrackVerificationPage() {
                               </span>
                               <span className="text-sm font-mono text-slate-900">
                                 {p.totalAreaHectares
-                                  ? Number(p.totalAreaHectares).toFixed(1)
-                                  : "0.0"}{" "}
-                                ha
+                                  ? `${Number(p.totalAreaHectares).toFixed(1)} ha`
+                                  : ""}
                               </span>
                             </div>
 
                             {/* Stage-Specific Microcopy */}
-                            {stage.key === "audit" && (
+                            {stage.key === "verification" && (
                               <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-600">
                                 <Radio className="h-3 w-3 animate-pulse text-brand-600" />
-                                AUDIT_IN_PROGRESS
+                                REVIEW_STAGE
                               </div>
                             )}
-                            {stage.key === "registry" && (
+                            {stage.key === "certification" && (
                               <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-600">
                                 <Network className="h-3 w-3 text-brand-600" />
-                                REGISTRY_PENDING
+                                CERTIFICATION_STAGE
                               </div>
                             )}
                           </div>

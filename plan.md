@@ -129,30 +129,36 @@ Crevy already has a 0–100 readiness assessment. SOP 2 separately requires a mo
 
 ### Phase 2 — Measure and monitor project/facility data
 
+Implementation is in progress. The new submissions, ingestion, activity, calibration, monitoring, and review surfaces are local changes; Phase 2 is not release-complete while the remaining checklist items are open. See `docs/PHASE_2_3_DELIVERY.md` for current data and configuration gates.
+
 - [x] Establish the first auditable project-measurement vertical slice: blank-by-default metric definition and observation forms, project-scoped API access, validation, a forward-only additive Drizzle migration, source-reference duplicate protection, and saved-reading review. See `docs/MEASUREMENT_COLLECTION.md`. This is not a claim that monitoring-plan, telemetry, facility, quality, or field workflow work is complete.
-- [ ] Replace the existing Transaction Log placeholder screen with a usable submission workflow: assigned project/site, activity and measurement forms, units, timestamp, collector, notes, attachments, validation, save/resume, and submission status. Keep fields empty until user-entered or approved-source data exists.
-- [ ] Cover only pilot telemetry confirmed by the Data Lead (reference examples include methane, CO2 exhaust, dryer temperature, pellet moisture, intake mass flow, and line power) and relevant facility zones; support 24h/7d/30d/90d review windows where useful.
-- [ ] Build the six-stage operational bio-economy/material-flow inspector and connect residue collection, weighbridge intake, processing, output, distribution, and avoided-emissions views to persisted data. Keep it distinct from certification stages.
-- [ ] Add a facility/site view for the agreed sensor sources and measurements, including calibration and metrology records.
-- [ ] Support manual and connected-device readings through a common normalized ingestion contract. Add provider/device adapters only for confirmed pilot hardware and sandbox capabilities.
-- [ ] Show measurements as filterable time series with freshness, missing-data periods, quality flags, source, unit, and project/facility/zone context.
-- [ ] Add monitoring plans (what is measured, by whom, how often, acceptable evidence) and submission schedules/reminders.
-- [ ] Implement a field-agent/project-owner gap workflow: overdue/missing readings, assignment, comment, resubmission, and resolution.
-- [ ] Enforce organization/project scoping, role-based access, input validation, idempotent ingestion, and audit logging.
+- [x] Replace the existing Transaction Log placeholder screen with a usable submission workflow: assigned project/site, activity and measurement forms, units, timestamp, collector, notes, attachments, validation, save/resume, and submission status. Keep fields empty until user-entered or approved-source data exists.
+- [ ] Populate pilot telemetry only after the Data Lead confirms metrics and facility zones (examples include methane, CO2 exhaust, dryer temperature, pellet moisture, intake mass flow, and line power); the interface supports blank site/zone context and 24h/7d/30d/90d review windows.
+- [x] Build the six-stage operational bio-economy/material-flow inspector and connect residue collection, weighbridge intake, processing, output, distribution, and avoided-emissions views to persisted data. Keep it distinct from certification stages.
+- [x] Associate metric definitions with a project site and optional zone/process area, and capture instrument calibration/metrology records. Do not create a site/zone inventory without approved pilot data.
+- [x] Support manual and connected-device readings through a common normalized ingestion contract. Add provider/device adapters only for confirmed pilot hardware and sandbox capabilities. No adapter is configured until a pilot device/provider is confirmed.
+- [x] Finish the filterable measurement timeline with 24-hour, 7-day, 30-day, and 90-day windows, freshness, historical missing periods inferred from configured intervals, quality flags, source/unit, and site/zone context.
+- [x] Add project monitoring definitions (what is measured, by whom, how often, and acceptable evidence).
+- [x] Surface overdue readings for assigned collectors in the project work queues from each configured expected interval.
+- [ ] Add scheduled notification delivery after Operations confirms the reminder owner and channel. Overdue readings already appear in the assigned collector's queue.
+- [x] Implement a project gap workflow for overdue/missing readings with assignment, comments, submission for review, and resolution.
+- [x] Enforce organization/project scoping, role-based access, input validation, idempotent ingestion, and audit logging.
 - **Acceptance:** use the replacement pilot's approved real data when available; every displayed reading is traceable to a source/time/unit; device failures or late data are visible and do not silently appear as valid measurements.
 
 ### Phase 3 — Assess, methodology matching, and certification journey
 
+Implementation is in progress. The Phase 3 data model and project readiness UI are local changes; no official grade, methodology approval, or certification result has been created. See `docs/PHASE_2_3_DELIVERY.md` for the remaining governance decisions.
+
 - [ ] Expand project registration into the observed eleven-step questionnaire (category, description, methodology/applicability, ownership/legal/regulatory, baseline/additionality, quantification, monitoring, safeguards/SDGs, annexes/evidence, readiness, review/submit), reusing existing Crevy steps where equivalent. The reference review summarizes 55 answers across sections and mixes text, numeric/date, standard/methodology, checkbox, and GPS inputs; confirm the canonical field set in the role walkthrough before locking the data contract.
 - [ ] Preserve the PDD-ready content: precise project/feedstock/process and boundary; project start/crediting period; approved method and applicability; waste/site rights and permits; double-counting; counterfactual and additionality tests; formula, parameter sources, units and conservative uncertainty; monitoring frequency, instruments/calibration, collector qualifications, QA/QC and tamper evidence; environmental/social safeguards, consultation, grievance mechanism and SDG indicators; boundary map, financial model, lab validation, product uptake, verifier contact and access consent.
-- [ ] Generate traceable requirement/gap records from confirmed onboarding answers and methodology criteria; support status/pillar filtering, priority, assignee, due date, evidence count, and source clause/question reference.
-- [ ] Preserve the existing explainable 0–100 readiness score and expose each component, source evidence, and the date/calculation version used.
-- [ ] Add the separate monthly A–D integrity grade required by SOP 2, with a versioned rubric, reviewer, evidence references, history, and an explicit rule that projects must be A/B before verification.
-- [ ] Create a curated methodology/standard catalog with source, version, eligible activity/project types, geography, required parameters/evidence, effective dates, review status, and owner. Do not treat hard-coded or pending candidates as approved.
-- [ ] Extend matching results to explain why a method fits, identify missing evidence/criteria, and distinguish “candidate” from “approved/confirmed.”
-- [ ] Expand verification tracking from four broad stages to eight configurable stages: Assessment, Methodology, Baseline, Monitoring, Documentation, Validation, Verification, Certification.
-- [ ] For each stage, capture status, owner, due date, prerequisites, evidence, reviewer decision, comments, blockers, and immutable transition history.
-- [ ] Add role-specific queues and handoffs for project owners, field agents, internal reviewers, and external verification partners.
+- [x] Generate traceable requirement/gap records from required unanswered assessment fields and the approved methodology catalog criteria; support status/pillar filtering, priority, assignee, due date, evidence count, and source clause/question reference. Methodology-derived requirements stay out of the gap list until a catalog record is approved.
+- [x] Preserve the existing explainable 0–100 readiness score and expose each component, source evidence, and the date/calculation version used.
+- [x] Add the separate monthly A–D integrity grade required by SOP 2, with a versioned rubric, reviewer, evidence references, history, and an explicit rule that projects must be A/B before verification. The feature is ready for an approved rubric; no rubric or grade is seeded.
+- [x] Create a curated methodology/standard catalog with source, version, eligible activity/project types, geography, required parameters/evidence, effective dates, review status, and owner. Do not treat hard-coded or pending candidates as approved.
+- [x] Extend matching results to explain why a method fits, show catalog parameters/evidence to confirm, and distinguish “candidate” from “approved/confirmed.” Unmatched recommendations remain candidates until the catalog is populated and reviewed.
+- [x] Expand verification tracking from four broad stages to eight configurable stages: Assessment, Methodology, Baseline, Monitoring, Documentation, Validation, Verification, Certification.
+- [x] For each stage, capture status, owner, due date, prerequisites, evidence, reviewer decision, comments, blockers, and immutable transition history.
+- [x] Add role-specific queues and handoffs for project owners, field agents, internal reviewers, and assigned external verification partners. Queue visibility follows project assignment and reviewer permissions; partner accounts and permissions must be configured by Operations.
 - **Acceptance:** readiness and integrity are clearly distinguishable; method recommendations are traceable to approved catalog records; no stage can be marked complete without required evidence and authorized review.
 
 ### Phase 4 — Evidence vault, audit trail, and verification packs
