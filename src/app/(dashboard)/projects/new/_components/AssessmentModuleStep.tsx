@@ -32,6 +32,115 @@ export type {
   Manifest,
 } from "@/components/assessment/AssessmentFieldRenderer";
 
+const PDD_FIELD_SECTIONS = [
+  {
+    title: "Project category and activity",
+    fields: [
+      "pddActivityCategory",
+      "pddMethaneTreatmentMethod",
+      "pddTreatmentRetentionDays",
+      "pddWasteValueRecoveredProduct",
+      "pddVirginMaterialDisplaced",
+      "pddBiomassThermalTreatmentType",
+      "pddBiomassMoisturePercent",
+      "pddRecoveredMaterialPurityPercent",
+      "pddByproductOriginatingProcess",
+    ],
+  },
+  {
+    title: "Project boundary and period",
+    fields: [
+      "pddProjectBoundary",
+      "pddCreditingPeriodStart",
+      "pddCreditingPeriodEnd",
+    ],
+  },
+  {
+    title: "Methodology and eligibility",
+    fields: [
+      "pddTargetCertificationStandard",
+      "pddProposedMethodology",
+      "pddMethodologyApplicability",
+      "pddEligibleFeedstockDefinition",
+    ],
+  },
+  {
+    title: "Ownership and legal compliance",
+    fields: [
+      "pddSiteAndFeedstockRightsDescription",
+      "pddSiteAndFeedstockRightsEvidence",
+      "pddRegulatoryCompliance",
+      "pddPermitEvidence",
+      "pddDoubleCountingAssessment",
+      "pddLegalAgreementsAvailable",
+      "pddLegalAgreementsEvidence",
+    ],
+  },
+  {
+    title: "Baseline and additionality",
+    fields: [
+      "pddCounterfactual",
+      "pddRegulatorySurplus",
+      "pddInvestmentBarrier",
+      "pddCommonPractice",
+      "pddBaselineEmissionFactorBasis",
+      "pddEstimatedBaselineMethaneTonnesPerYear",
+    ],
+  },
+  {
+    title: "Emission quantification",
+    fields: [
+      "pddQuantificationFormula",
+      "pddParameterSourcesAndUnits",
+      "pddUncertaintyMethod",
+      "pddEstimatedAnnualEmissionReductionsCo2e",
+      "pddExpectedMonthlyWasteTonnes",
+      "pddEmissionFactorBasis",
+    ],
+  },
+  {
+    title: "Monitoring plan and data quality",
+    fields: [
+      "pddMonitoringPlan",
+      "pddInstrumentAndCalibrationPlan",
+      "pddCollectorQualifications",
+      "pddUsesSampling",
+      "pddSamplingDesign",
+      "pddContinuousSensorsInstalled",
+      "pddQualityAndTamperControls",
+    ],
+  },
+  {
+    title: "Safeguards, consultation, and SDGs",
+    fields: [
+      "pddSafeguardsAndConsultation",
+      "pddEnvironmentalRiskAssessment",
+      "pddSocialRiskAssessment",
+      "pddStakeholderConsultation",
+      "pddGrievanceProcess",
+      "pddSdgIndicators",
+    ],
+  },
+  {
+    title: "Evidence and verification readiness",
+    fields: [
+      "pddBoundaryMapAvailable",
+      "pddBoundaryMapEvidence",
+      "pddFinancialModelAvailable",
+      "pddFinancialModelEvidence",
+      "pddStakeholderRecordsAvailable",
+      "pddStakeholderRecordsEvidence",
+      "pddLabValidationDescription",
+      "pddLabValidationEvidence",
+      "pddProductUptakeDescription",
+      "pddProductUptakeEvidence",
+      "pddVerifierContact",
+      "pddVerifierAccessConsent",
+      "pddVerifierAccessAvailable",
+    ],
+  },
+] as const;
+
 interface AssessmentModuleStepProps {
   projectId: string;
   moduleKey: string;
@@ -79,6 +188,20 @@ const AssessmentModuleStep = ({
   const fieldDefs = moduleDef?.fields
     ?.map((key) => ({ key, def: manifest?.fields?.[key] }))
     .filter((f): f is { key: string; def: FieldDef } => !!f.def);
+
+  const renderField = ({ key, def }: { key: string; def: FieldDef }) => {
+    if (!isVisible(def)) return null;
+    return (
+      <AssessmentField
+        key={key}
+        fieldKey={key}
+        def={def}
+        value={answers[key]}
+        onChange={(val) => updateAnswer(key, val)}
+        hasError={missingFields.includes(key)}
+      />
+    );
+  };
 
   const isVisible = useCallback(
     (field: FieldDef) => isFieldVisible(field, answers),
@@ -240,21 +363,31 @@ const AssessmentModuleStep = ({
       )}
 
       {/* Fields */}
-      <div className="space-y-8">
-        {fieldDefs?.map(({ key, def }) => {
-          if (!isVisible(def)) return null;
-          return (
-            <AssessmentField
-              key={key}
-              fieldKey={key}
-              def={def}
-              value={answers[key]}
-              onChange={(val) => updateAnswer(key, val)}
-              hasError={missingFields.includes(key)}
-            />
-          );
-        })}
-      </div>
+      {moduleKey === "pdd_readiness" ? (
+        <div className="space-y-10">
+          {PDD_FIELD_SECTIONS.map((section) => {
+            const sectionFields = fieldDefs?.filter(({ key }) =>
+              (section.fields as readonly string[]).includes(key),
+            );
+            const visibleFields = sectionFields?.filter(({ def }) =>
+              isVisible(def),
+            );
+            if (!visibleFields?.length) return null;
+            return (
+              <section key={section.title} className="space-y-6">
+                <h3 className="border-b border-slate-200 pb-3 text-sm font-semibold uppercase tracking-wide text-slate-700">
+                  {section.title}
+                </h3>
+                <div className="space-y-8">
+                  {visibleFields.map(renderField)}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="space-y-8">{fieldDefs?.map(renderField)}</div>
+      )}
 
       {/* Actions */}
       <div className="flex flex-col-reverse sm:flex-row gap-4 pt-8 border-t border-slate-100">
