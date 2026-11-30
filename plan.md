@@ -129,7 +129,7 @@ Crevy already has a 0–100 readiness assessment. SOP 2 separately requires a mo
 
 ### Phase 2 — Measure and monitor project/facility data
 
-Implementation is delivered on the `phase-2-3-parity` branch. Phase 2 pilot/release acceptance remains open until replacement-pilot metrics and sites/zones are approved and configured. Overdue notifications use the assigned collector and Crevy's in-app inbox; no sample metrics or hardware providers are configured. See `docs/PHASE_2_3_DELIVERY.md` for the remaining data gates.
+Implementation is delivered on the `phase-2-3-parity` branch. Phase 2 pilot/release acceptance remains open until replacement-pilot metrics and sites/zones are approved and configured. Overdue notifications use the assigned collector and Crevy's in-app inbox; no sample metrics or hardware providers are configured. See `docs/PHASE_2_3_DELIVERY.md` and the unapproved [candidate measurement plan](docs/PHASE_2_METRIC_CATALOG_PROPOSAL.md) for the remaining data gate.
 
 - [x] Establish the first auditable project-measurement vertical slice: blank-by-default metric definition and observation forms, project-scoped API access, validation, a forward-only additive Drizzle migration, source-reference duplicate protection, and saved-reading review. See `docs/MEASUREMENT_COLLECTION.md`. This is not a claim that monitoring-plan, telemetry, facility, quality, or field workflow work is complete.
 - [x] Replace the existing Transaction Log placeholder screen with a usable submission workflow: assigned project/site, activity and measurement forms, units, timestamp, collector, notes, attachments, validation, save/resume, and submission status. Keep fields empty until user-entered or approved-source data exists.

@@ -2,6 +2,8 @@
 
 This is the Phase 2 user guide for project teams and reviewers. Measurement names, units, expected intervals, collectors, evidence rules, and readings are entered from project records; Crevy does not create pilot values or example metrics.
 
+The [Phase 2 candidate measurement plan](PHASE_2_METRIC_CATALOG_PROPOSAL.md) is a review document for replacing the dropped Meldak pilot. It is not seeded into the product and does not contain project readings or site assignments.
+
 ## Create a project metric
 
 A metric definition records:

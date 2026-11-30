@@ -4,7 +4,7 @@ This note records the current product surface and the rules that prevent Crevy f
 
 ## Phase 2: monitoring and project operations
 
-The data-collection screen now supports blank-by-default monitoring definitions (metric, unit, site/zone, collector, frequency, expected interval, and evidence requirement), manual readings, resumable drafts, project evidence uploads, submission review, freshness windows, six-stage material-flow activities, and calibration records. The API enforces project relationships, definition ownership, evidence project scope, required-evidence checks, assigned collectors, site/project matching, and idempotent device/file ingestion. See [Measurement collection and monitoring](MEASUREMENT_COLLECTION.md).
+The data-collection screen now supports blank-by-default monitoring definitions (metric, unit, site/zone, collector, frequency, expected interval, and evidence requirement), manual readings, resumable drafts, project evidence uploads, submission review, freshness windows, six-stage material-flow activities, and calibration records. The API enforces project relationships, definition ownership, evidence project scope, required-evidence checks, assigned collectors, site/project matching, and idempotent device/file ingestion. See [Measurement collection and monitoring](MEASUREMENT_COLLECTION.md) and the [candidate measurement plan](PHASE_2_METRIC_CATALOG_PROPOSAL.md) for the unapproved replacement-pilot proposal.
 
 Migration `0025_measurement_submissions.sql` is additive. It must run with the backend deployment before the frontend is released.
 
