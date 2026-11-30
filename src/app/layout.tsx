@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "sonner";
@@ -11,18 +10,10 @@ import { TransitionProvider } from "@/context/TransitionContext";
 // tokens in globals.css. Both previously resolved to Geist, which is not
 // installed, so the whole "monospaced telemetry" aesthetic rendered in the
 // browser default stack. Montserrat is self-hosted (public/fonts); the mono
-// face is self-hosted at build time via next/font/google — no external
-// requests at runtime, no new font files to source.
+// token uses the platform's native monospace stack to keep builds offline.
 const montserratFont = localFont({
   src: "../../public/fonts/Montserrat-VariableFont_wght.woff2",
   variable: "--font-montserrat",
-  display: "swap",
-});
-
-const monoFont = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono-actual",
   display: "swap",
 });
 
@@ -46,9 +37,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body
-        className={`${montserratFont.variable} ${monoFont.variable} font-sans antialiased`}
-      >
+      <body className={`${montserratFont.variable} font-sans antialiased`}>
         <QueryProvider>
           <TransitionProvider>
             <SmoothScroll>{children}</SmoothScroll>

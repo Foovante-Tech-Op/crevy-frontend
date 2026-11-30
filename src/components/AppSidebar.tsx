@@ -27,11 +27,7 @@ import type { TBetterAuthUser } from "@/types";
 import type { SidebarItem } from "@/types/sidebar.types";
 import { NavUser } from "./NavUser";
 import { Separator } from "./ui/separator";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "./ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 /**
  * One nav row, used by both the top items and the grouped sections — they

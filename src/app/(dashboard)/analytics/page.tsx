@@ -1,17 +1,12 @@
 import { BarChart3, CircleHelp } from "lucide-react";
 import type { ReactNode } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 function AnalyticsPanel({
   title,
@@ -23,10 +18,7 @@ function AnalyticsPanel({
   className?: string;
 }) {
   return (
-    <Card
-      aria-label={title}
-      className={`min-h-72 ${className}`}
-    >
+    <Card aria-label={title} className={`min-h-72 ${className}`}>
       <CardHeader>
         <CardTitle className="text-xs font-black uppercase tracking-[0.25em] text-slate-500">
           {title}
@@ -42,11 +34,7 @@ export default function AnalyticsDashboardPage() {
     <TooltipProvider>
       <main className="mx-auto max-w-7xl space-y-8 px-6 py-12">
         <header className="flex items-center gap-3 border-b border-slate-200 pb-8">
-          <BarChart3
-            aria-hidden="true"
-            className="text-brand-600"
-            size={18}
-          />
+          <BarChart3 aria-hidden="true" className="text-brand-600" size={18} />
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Impact Analytics
           </h1>
