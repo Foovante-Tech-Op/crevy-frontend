@@ -13,6 +13,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -21,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
   TooltipContent,
@@ -45,6 +53,8 @@ type MethodologyRecord = {
   effectiveTo: string | null;
   eligibleActivityTypes: string[];
   eligibleGeographies: string[];
+  applicabilityCriteria: string[];
+  quantificationApproach: string | null;
   requiredParameters: string[];
   requiredEvidence: string[];
   reviewStatus: string;
@@ -67,11 +77,34 @@ type MethodologyMatch = {
 
 const statusLabel = (status: string) => status.replace(/_/g, " ");
 
+function MethodologyDetailList({
+  title,
+  items,
+}: {
+  title: string;
+  items: string[];
+}) {
+  if (!items.length) return null;
+
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-medium">{title}</h3>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function MethodologyLibraryPage() {
   const [search, setSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [projectId, setProjectId] = useState("");
+  const [selectedRecord, setSelectedRecord] =
+    useState<MethodologyRecord | null>(null);
 
   const catalogQuery = useQuery({
     queryKey: ["methodology-catalog"],
@@ -114,6 +147,8 @@ export default function MethodologyLibraryPage() {
         record.version,
         ...record.eligibleActivityTypes,
         ...record.eligibleGeographies,
+        ...record.applicabilityCriteria,
+        record.quantificationApproach,
       ]
         .filter(Boolean)
         .join(" ")
@@ -436,57 +471,26 @@ export default function MethodologyLibraryPage() {
                   </Badge>
                 </div>
 
-                <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                  <div>
-                    <dt className="font-medium">Eligible activities</dt>
-                    <dd className="mt-1 text-muted-foreground">
-                      {record.eligibleActivityTypes.length
-                        ? record.eligibleActivityTypes.join(", ")
-                        : "Not assessed"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-medium">Geographies</dt>
-                    <dd className="mt-1 text-muted-foreground">
-                      {record.eligibleGeographies.length
-                        ? record.eligibleGeographies.join(", ")
-                        : "Not assessed"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-medium">Required parameters</dt>
-                    <dd className="mt-1 text-muted-foreground">
-                      {record.requiredParameters.length
-                        ? record.requiredParameters.join(" · ")
-                        : "Not entered"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-medium">Required evidence</dt>
-                    <dd className="mt-1 text-muted-foreground">
-                      {record.requiredEvidence.length
-                        ? record.requiredEvidence.join(" · ")
-                        : "Not entered"}
-                    </dd>
-                  </div>
-                </dl>
-
-                {record.reviewNotes ? (
-                  <p className="mt-4 rounded-md bg-muted p-3 text-sm text-muted-foreground">
-                    {record.reviewNotes}
+                {record.eligibleActivityTypes.length ? (
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    {record.eligibleActivityTypes.join(" · ")}
                   </p>
                 ) : null}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm">
-                  <span className="text-muted-foreground">
-                    Effective {record.effectiveFrom || "date not recorded"}
-                    {record.effectiveTo ? ` to ${record.effectiveTo}` : ""}
-                  </span>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelectedRecord(record)}
+                  >
+                    Protocol details
+                  </Button>
                   {record.sourceUrl ? (
                     <a
                       href={record.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center font-medium text-primary underline underline-offset-4"
+                      className="inline-flex items-center text-sm font-medium text-primary underline underline-offset-4"
                     >
                       Official source
                       <ArrowUpRight
@@ -501,6 +505,125 @@ export default function MethodologyLibraryPage() {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog
+        open={selectedRecord !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedRecord(null);
+        }}
+      >
+        {selectedRecord ? (
+          <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {selectedRecord.code
+                  ? `${selectedRecord.code} · ${selectedRecord.name}`
+                  : selectedRecord.name}
+              </DialogTitle>
+              <DialogDescription>
+                {[
+                  selectedRecord.sourceName,
+                  selectedRecord.version && `Version ${selectedRecord.version}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge
+                variant={
+                  selectedRecord.reviewStatus === "approved"
+                    ? "default"
+                    : "secondary"
+                }
+              >
+                {statusLabel(selectedRecord.reviewStatus)}
+              </Badge>
+              {selectedRecord.sourceUrl ? (
+                <a
+                  href={selectedRecord.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center text-sm font-medium text-primary underline underline-offset-4"
+                >
+                  Open official source
+                  <ArrowUpRight aria-hidden="true" className="ml-1 size-4" />
+                </a>
+              ) : null}
+            </div>
+
+            <Tabs defaultValue="overview" className="mt-2">
+              <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-5">
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="applicability">Applicability</TabsTrigger>
+                <TabsTrigger value="monitoring">
+                  Monitoring parameters
+                </TabsTrigger>
+                <TabsTrigger value="quantification">Quantification</TabsTrigger>
+                <TabsTrigger value="evidence">Evidence</TabsTrigger>
+              </TabsList>
+              <TabsContent value="overview" className="space-y-4 py-4">
+                <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="font-medium">Effective from</dt>
+                    <dd className="text-muted-foreground">
+                      {selectedRecord.effectiveFrom ?? ""}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium">Effective to</dt>
+                    <dd className="text-muted-foreground">
+                      {selectedRecord.effectiveTo ?? ""}
+                    </dd>
+                  </div>
+                </dl>
+                {selectedRecord.reviewNotes ? (
+                  <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
+                    {selectedRecord.reviewNotes}
+                  </p>
+                ) : null}
+              </TabsContent>
+              <TabsContent
+                value="applicability"
+                className="grid gap-5 py-4 sm:grid-cols-2"
+              >
+                <MethodologyDetailList
+                  title="Eligible activities"
+                  items={selectedRecord.eligibleActivityTypes}
+                />
+                <MethodologyDetailList
+                  title="Geographies"
+                  items={selectedRecord.eligibleGeographies}
+                />
+                <MethodologyDetailList
+                  title="Applicability criteria"
+                  items={selectedRecord.applicabilityCriteria}
+                />
+              </TabsContent>
+              <TabsContent value="monitoring" className="py-4">
+                <MethodologyDetailList
+                  title="Required parameters"
+                  items={selectedRecord.requiredParameters}
+                />
+              </TabsContent>
+              <TabsContent value="quantification" className="py-4">
+                {selectedRecord.quantificationApproach ? (
+                  <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                    {selectedRecord.quantificationApproach}
+                  </p>
+                ) : null}
+              </TabsContent>
+              <TabsContent value="evidence" className="py-4">
+                <MethodologyDetailList
+                  title="Required evidence"
+                  items={selectedRecord.requiredEvidence}
+                />
+              </TabsContent>
+            </Tabs>
+          </DialogContent>
+        ) : null}
+      </Dialog>
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CircleHelp } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,6 +15,11 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ProjectService } from "@/lib/services/project-service";
 
 const STAGES = [
@@ -35,6 +41,23 @@ const STATUSES = [
   "accepted",
   "rejected",
 ] as const;
+
+function FieldHelp({ label, text }: { label: string; text: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          className="inline-flex text-muted-foreground hover:text-foreground"
+        >
+          <CircleHelp aria-hidden="true" className="size-3.5" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs">{text}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export default function ProjectReadinessPage() {
   const { id } = useParams<{ id: string }>();
@@ -73,6 +96,8 @@ export default function ProjectReadinessPage() {
     version: "",
     activityTypes: "",
     geographies: "",
+    applicabilityCriteria: "",
+    quantificationApproach: "",
     effectiveFrom: "",
     effectiveTo: "",
     ownerId: "",
@@ -175,6 +200,8 @@ export default function ProjectReadinessPage() {
       version: "",
       activityTypes: "",
       geographies: "",
+      applicabilityCriteria: "",
+      quantificationApproach: "",
       effectiveFrom: "",
       effectiveTo: "",
       ownerId: "",
@@ -199,6 +226,10 @@ export default function ProjectReadinessPage() {
       version: optionalText(methodology.version),
       eligibleActivityTypes: lines(methodology.activityTypes),
       eligibleGeographies: lines(methodology.geographies),
+      applicabilityCriteria: lines(methodology.applicabilityCriteria),
+      quantificationApproach:
+        methodology.quantificationApproach.trim() ||
+        (includeEmpty ? null : undefined),
       effectiveFrom: optionalText(methodology.effectiveFrom),
       effectiveTo: optionalText(methodology.effectiveTo),
       ownerId: optionalText(methodology.ownerId),
@@ -833,6 +864,44 @@ export default function ProjectReadinessPage() {
               />
             </div>
             <div className="space-y-1 text-sm">
+              <div className="flex items-center gap-1">
+                Applicability criteria, one per line
+                <FieldHelp
+                  label="About applicability criteria"
+                  text="List the official conditions that determine whether a project can use this methodology. Keep the field blank until the source has been checked."
+                />
+              </div>
+              <Textarea
+                aria-label="Applicability criteria, one per line"
+                value={methodology.applicabilityCriteria}
+                onChange={(event) =>
+                  setMethodology((current) => ({
+                    ...current,
+                    applicabilityCriteria: event.target.value,
+                  }))
+                }
+              />
+            </div>
+            <div className="space-y-1 text-sm">
+              <div className="flex items-center gap-1">
+                Quantification approach
+                <FieldHelp
+                  label="About the quantification approach"
+                  text="Record the official calculation method and assumptions from the source document. A project-specific eligibility decision is recorded separately."
+                />
+              </div>
+              <Textarea
+                aria-label="Quantification approach"
+                value={methodology.quantificationApproach}
+                onChange={(event) =>
+                  setMethodology((current) => ({
+                    ...current,
+                    quantificationApproach: event.target.value,
+                  }))
+                }
+              />
+            </div>
+            <div className="space-y-1 text-sm">
               Required parameters, one per line
               <Textarea
                 aria-label="Required parameters, one per line"
@@ -928,6 +997,10 @@ export default function ProjectReadinessPage() {
                               method.eligibleActivityTypes?.join("\n") ?? "",
                             geographies:
                               method.eligibleGeographies?.join("\n") ?? "",
+                            applicabilityCriteria:
+                              method.applicabilityCriteria?.join("\n") ?? "",
+                            quantificationApproach:
+                              method.quantificationApproach ?? "",
                             effectiveFrom: method.effectiveFrom ?? "",
                             effectiveTo: method.effectiveTo ?? "",
                             ownerId: method.ownerId ?? "",
