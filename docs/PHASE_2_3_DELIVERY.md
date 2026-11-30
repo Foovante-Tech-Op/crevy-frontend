@@ -12,7 +12,7 @@ No sensor/provider adapter, site-zone catalogue, recurring scheduler, reminder d
 
 ## Phase 3: assessment and certification
 
-Crevy’s existing assessment manifest defines eleven modules and keeps each question field in the existing dynamic questionnaire system. The project readiness page adds manual requirement records and exposes monthly grade history, methodology records, and certification stages. The existing readiness score and calculation trail remain the project’s explainable 0–100 measure.
+Crevy’s existing modular questionnaire and registration flow remain in place. A new post-registration PDD readiness dossier captures the project boundary, crediting period, methodology applicability, rights and permits, double-counting checks, baseline, quantification, monitoring, safeguards, and evidence. Its fields are blank by default and can be saved as a draft. See [PDD readiness guide](PDD_READINESS_GUIDE.md). The project readiness page adds requirement records and exposes monthly grade history, methodology records, and certification stages. The existing readiness score and calculation trail remain the project’s explainable 0–100 measure.
 
 The new additive migration `0026_assessment_methodology_certification.sql` creates:
 
@@ -31,6 +31,6 @@ Methodology recommendations from the existing scoring engine remain recommendati
 - The canonical PDD-ready field mapping and approved methodology/source/version records for each actual project.
 - Reviewer permissions and the role-specific handoff policy for external validators and certification partners.
 
-Until these are set, the interfaces and records are available but remain empty or unapproved. The eleven-module manifest and current assessment fields are reused; additions to PDD content must be mapped to the source questionnaire or a reviewed methodology clause rather than guessed.
+Until these are set, the interfaces and records are available but remain empty or unapproved. The dossier captures the PDD categories listed in Phase 3, but the exact Foovante field-by-field mapping still needs a role walkthrough before the reference build can be retired.
 
 The work queue lists assigned gaps/stages, overdue monitoring readings, and returned measurement submissions. The field-agent app has its own queue entry; assigned collectors and stage/gap owners receive project access only for the projects they are assigned to. Review queues are returned only to users with the `project_documents:manage` permission. External verification partners can use the same assigned-stage flow when Operations provisions an account with the required reviewer permission.
