@@ -33,4 +33,6 @@ Methodology recommendations from the existing scoring engine remain recommendati
 
 Until these are set, the interfaces and records are available but remain empty or unapproved. The dossier captures the PDD categories listed in Phase 3, but the exact Foovante field-by-field mapping still needs a role walkthrough before the reference build can be retired.
 
+Crevy's monthly A–D rubric and grade history are implemented. A non-technical candidate rubric is documented in [Monthly data-integrity grade guide](INTEGRITY_GRADE_GUIDE.md); the live rubric and project grades remain empty until the Verification Lead/Projects Admin approve the criteria and cutoffs.
+
 The work queue lists assigned gaps/stages, overdue monitoring readings, and returned measurement submissions. The field-agent app has its own queue entry; assigned collectors and stage/gap owners receive project access only for the projects they are assigned to. Review queues are returned only to users with the `project_documents:manage` permission. External verification partners can use the same assigned-stage flow when Operations provisions an account with the required reviewer permission.
