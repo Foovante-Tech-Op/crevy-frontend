@@ -79,6 +79,7 @@ export default function ProjectReadinessPage() {
     requiredParameters: "",
     requiredEvidence: "",
   });
+  const [editingMethodologyId, setEditingMethodologyId] = useState("");
   const [integrityForm, setIntegrityForm] = useState({
     month: "",
     grade: "",
@@ -165,53 +166,65 @@ export default function ProjectReadinessPage() {
   });
   const invalidateCatalog = () =>
     queryClient.invalidateQueries({ queryKey: ["methodology-catalog"] });
+  const resetMethodology = () => {
+    setMethodology({
+      code: "",
+      name: "",
+      sourceName: "",
+      sourceUrl: "",
+      version: "",
+      activityTypes: "",
+      geographies: "",
+      effectiveFrom: "",
+      effectiveTo: "",
+      ownerId: "",
+      requiredParameters: "",
+      requiredEvidence: "",
+    });
+    setEditingMethodologyId("");
+  };
+  const methodologyPayload = (includeEmpty = false) => {
+    const optionalText = (value: string) =>
+      value.trim() || (includeEmpty ? null : undefined);
+    const lines = (value: string) =>
+      value
+        .split("\n")
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+    return {
+      code: optionalText(methodology.code),
+      name: methodology.name.trim(),
+      sourceName: optionalText(methodology.sourceName),
+      sourceUrl: optionalText(methodology.sourceUrl),
+      version: optionalText(methodology.version),
+      eligibleActivityTypes: lines(methodology.activityTypes),
+      eligibleGeographies: lines(methodology.geographies),
+      effectiveFrom: optionalText(methodology.effectiveFrom),
+      effectiveTo: optionalText(methodology.effectiveTo),
+      ownerId: optionalText(methodology.ownerId),
+      requiredParameters: lines(methodology.requiredParameters),
+      requiredEvidence: lines(methodology.requiredEvidence),
+    };
+  };
   const createMethodology = useMutation({
-    mutationFn: () =>
-      ProjectService.createMethodology({
-        code: methodology.code || undefined,
-        name: methodology.name,
-        sourceName: methodology.sourceName || undefined,
-        sourceUrl: methodology.sourceUrl || undefined,
-        version: methodology.version || undefined,
-        eligibleActivityTypes: methodology.activityTypes
-          .split("\n")
-          .map((value) => value.trim())
-          .filter(Boolean),
-        eligibleGeographies: methodology.geographies
-          .split("\n")
-          .map((value) => value.trim())
-          .filter(Boolean),
-        effectiveFrom: methodology.effectiveFrom || undefined,
-        effectiveTo: methodology.effectiveTo || undefined,
-        ownerId: methodology.ownerId || undefined,
-        requiredParameters: methodology.requiredParameters
-          .split("\n")
-          .map((value) => value.trim())
-          .filter(Boolean),
-        requiredEvidence: methodology.requiredEvidence
-          .split("\n")
-          .map((value) => value.trim())
-          .filter(Boolean),
-      }),
+    mutationFn: () => ProjectService.createMethodology(methodologyPayload()),
     onSuccess: async () => {
-      setMethodology({
-        code: "",
-        name: "",
-        sourceName: "",
-        sourceUrl: "",
-        version: "",
-        activityTypes: "",
-        geographies: "",
-        effectiveFrom: "",
-        effectiveTo: "",
-        ownerId: "",
-        requiredParameters: "",
-        requiredEvidence: "",
-      });
+      resetMethodology();
       await invalidateCatalog();
       toast.success("Methodology candidate added for review.");
     },
     onError: () => toast.error("The methodology candidate could not be saved."),
+  });
+  const updateMethodology = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
+      ProjectService.updateMethodology(id, data),
+    onSuccess: async () => {
+      resetMethodology();
+      await invalidateCatalog();
+      toast.success("Candidate source details updated.");
+    },
+    onError: () =>
+      toast.error("The methodology candidate could not be updated."),
   });
   const reviewMethodology = useMutation({
     mutationFn: ({
@@ -219,7 +232,12 @@ export default function ProjectReadinessPage() {
       status,
     }: {
       id: string;
-      status: "under_review" | "approved" | "rejected" | "retired";
+      status:
+        | "candidate"
+        | "under_review"
+        | "approved"
+        | "rejected"
+        | "retired";
     }) => ProjectService.reviewMethodology(id, { status }),
     onSuccess: async () => {
       await invalidateCatalog();
@@ -665,10 +683,18 @@ export default function ProjectReadinessPage() {
         </CardHeader>
         <CardContent className="space-y-3">
           <form
+            id="methodology-candidate-form"
             className="grid gap-3 md:grid-cols-2"
             onSubmit={(event) => {
               event.preventDefault();
-              createMethodology.mutate();
+              if (editingMethodologyId) {
+                updateMethodology.mutate({
+                  id: editingMethodologyId,
+                  data: methodologyPayload(true),
+                });
+              } else {
+                createMethodology.mutate();
+              }
             }}
           >
             <div className="space-y-1 text-sm">
@@ -832,9 +858,28 @@ export default function ProjectReadinessPage() {
                 }
               />
             </div>
-            <Button type="submit" disabled={createMethodology.isPending}>
-              {createMethodology.isPending ? "Saving…" : "Add candidate"}
+            <Button
+              type="submit"
+              disabled={
+                createMethodology.isPending || updateMethodology.isPending
+              }
+            >
+              {createMethodology.isPending || updateMethodology.isPending
+                ? "Saving…"
+                : editingMethodologyId
+                  ? "Save candidate details"
+                  : "Add candidate"}
             </Button>
+            {editingMethodologyId ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={resetMethodology}
+                disabled={updateMethodology.isPending}
+              >
+                Cancel edit
+              </Button>
+            ) : null}
           </form>
           {catalogQuery.isLoading ? (
             <p className="text-sm text-muted-foreground">
@@ -866,6 +911,57 @@ export default function ProjectReadinessPage() {
               method.reviewStatus === "under_review" ? (
                 <div className="flex gap-2">
                   {method.reviewStatus === "candidate" ? (
+                    <>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setEditingMethodologyId(method.id);
+                          setMethodology({
+                            code: method.code ?? "",
+                            name: method.name ?? "",
+                            sourceName: method.sourceName ?? "",
+                            sourceUrl: method.sourceUrl ?? "",
+                            version: method.version ?? "",
+                            activityTypes:
+                              method.eligibleActivityTypes?.join("\n") ?? "",
+                            geographies:
+                              method.eligibleGeographies?.join("\n") ?? "",
+                            effectiveFrom: method.effectiveFrom ?? "",
+                            effectiveTo: method.effectiveTo ?? "",
+                            ownerId: method.ownerId ?? "",
+                            requiredParameters:
+                              method.requiredParameters?.join("\n") ?? "",
+                            requiredEvidence:
+                              method.requiredEvidence?.join("\n") ?? "",
+                          });
+                          document
+                            .getElementById("methodology-candidate-form")
+                            ?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            });
+                        }}
+                      >
+                        Edit candidate
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={reviewMethodology.isPending}
+                        onClick={() =>
+                          reviewMethodology.mutate({
+                            id: method.id,
+                            status: "under_review",
+                          })
+                        }
+                      >
+                        Start review
+                      </Button>
+                    </>
+                  ) : (
                     <Button
                       type="button"
                       size="sm"
@@ -874,13 +970,13 @@ export default function ProjectReadinessPage() {
                       onClick={() =>
                         reviewMethodology.mutate({
                           id: method.id,
-                          status: "under_review",
+                          status: "candidate",
                         })
                       }
                     >
-                      Start review
+                      Return to candidate
                     </Button>
-                  ) : null}
+                  )}
                   <Button
                     type="button"
                     size="sm"

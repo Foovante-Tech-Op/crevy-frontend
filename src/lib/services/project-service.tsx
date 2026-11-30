@@ -459,10 +459,26 @@ export const ProjectService = {
     return response.data;
   },
 
+  updateMethodology: async (
+    methodologyId: string,
+    data: Record<string, unknown>,
+  ) => {
+    const response = await axiosClient.patch(
+      `/projects/methodologies/${methodologyId}`,
+      data,
+    );
+    return response.data;
+  },
+
   reviewMethodology: async (
     methodologyId: string,
     data: {
-      status: "under_review" | "approved" | "rejected" | "retired";
+      status:
+        | "candidate"
+        | "under_review"
+        | "approved"
+        | "rejected"
+        | "retired";
       reviewNotes?: string;
     },
   ) => {
