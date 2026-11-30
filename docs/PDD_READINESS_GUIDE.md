@@ -4,13 +4,17 @@ This is a project record for preparing a Project Design Document (PDD). It does 
 
 ## What to record
 
-- **Project boundary and period:** explain the sites and activities included, and enter the proposed crediting dates.
-- **Method and baseline:** select only a reviewed methodology record, explain why it applies, describe what would happen without the project, and record double-counting checks.
-- **Calculations:** document the approved formula, parameter sources and units, and how uncertainty is handled.
-- **Monitoring:** describe what is measured, who measures it, how often, which instruments are used, and how records are checked and protected from changes.
-- **Safeguards and benefits:** describe environmental and social safeguards, community consultation, grievance handling, and how SDG indicators are measured.
-- **Evidence for review:** attach available boundary maps, financial models, lab reports, product-use records, and verifier access-consent records.
+- **Project and activity:** identify the project activity category, sites and activities in the boundary, proposed crediting dates, and any category-specific process details.
+- **Method and eligibility:** explain why the method may apply, how feedstock meets its definition, and which certification programme is intended. Proposals and intent are not approvals; use a reviewed methodology catalog record for approved decisions.
+- **Rights and baseline:** describe rights to the site/feedstock, applicable laws and permits, prior registrations or overlapping claims, the counterfactual, regulatory surplus, investment barriers, common practice, and baseline factors.
+- **Calculations:** document the formula, parameter sources and units, process-specific or default emission factors, uncertainty method, and any supported baseline or annual reduction estimates. Leave estimates blank when they are not established.
+- **Monitoring:** describe expected activity volumes, what is measured, who measures it, how often, instruments, calibration and accuracy, sampling, sensor use, and how records are checked and protected from changes.
+- **Safeguards and benefits:** describe environmental and social risks, consultation, grievance handling, SDG indicators, product uptake, and any independent laboratory or scientific validation.
+- **Evidence for review:** record whether maps, financial models, consultation records, legal agreements, lab reports, and product-use records are available. Attach available evidence; a yes answer makes the corresponding upload required.
+- **Verification readiness:** identify a proposed verifier when known, record access consent, and state whether field data, samples, and sites can be made available.
+
+Crevy also asks two conditional questions for the selected category: treatment method and retention period for methane reduction; recovered product and displaced material for waste-to-value; treatment type and intake moisture for biomass; or material purity and originating process for byproduct recovery.
 
 Fields start blank. Save a draft while information is being gathered. Submission records that the dossier is ready for review; reviewers still have to approve the methodology, evidence, and certification stages separately.
 
-An unanswered required dossier field can be synchronized into the project requirements list. The requirement stays open until a project team member records and reviews the supporting information.
+An unanswered required dossier field can be synchronized into the project requirements list. The requirement stays open until a project team member records and reviews the supporting information. Crevy keeps this dossier after registration; it does not yet present the fields as Foovante's single multi-step registration wizard.
