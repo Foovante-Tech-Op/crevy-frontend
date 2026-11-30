@@ -67,4 +67,4 @@ For each stage, keep its owner, status, dated evidence, reviewer, and decision r
 
 **Review boundary:** Sources checked 21 November 2026. Recheck the official catalogue and version before encoding a methodology into production because programme rules can change.
 
-The public Crevy reference page displays only the official references above, links each card to its source, and labels project fit as unassessed. A versioned, admin-managed methodology catalogue and project-specific matching flow are still pending.
+The versioned, admin-managed methodology catalogue and project-specific matching review are implemented in Crevy. New catalogue records remain candidates; the production catalogue must stay empty until an authorized reviewer supplies the official source, version, applicability, geography, parameters, and evidence criteria. Existing scoring-engine suggestions remain candidates unless they match an approved catalogue record.

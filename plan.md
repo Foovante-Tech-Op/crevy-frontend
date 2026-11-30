@@ -7,7 +7,7 @@
 - Backend: `/Users/anwarsadat/Desktop/WORK/crevy-backend`
 - Database: backend Drizzle schema and migrations under `crevy-backend/drizzle`
 
-**Planning note:** Foovante Global is the parent company and Crevy is its flagship product. The authenticated, read-only walkthrough of the Foovante admin account was completed on October 4, 2026. The walkthrough covered the Admin navigation and major screens; separate project-owner, field-agent, buyer, and verification-lead accounts were not available, and the Auditor Lens control did not visibly change the page when selected. Confirm role-specific screens before closing the inventory phase. The UI labels some telemetry as simulated and some export formats as future work; demo values and controls are not proof of production behavior.
+**Planning note:** Foovante Global is the parent company and Crevy is its flagship product. The authenticated, read-only walkthrough of the Foovante admin account was completed on October 4, 2026 and reconfirmed on November 30, 2026. Foovante's role chooser lists project developer, field agent, buyer, verification lead, and admin, but signing in with the supplied Admin account still opens the Admin dashboard even after choosing Project Developer. Separate role accounts are needed to inspect their actual screens; the Auditor Lens control did not visibly change the page when selected. Confirm role-specific screens before closing the inventory phase. The current dashboard includes a “USABILITY TEST - Delete Me” project, simulated monitoring, and unverified estimates; demo values and controls are not proof of production behavior.
 
 ## 1. Parity scope from current discovery
 
