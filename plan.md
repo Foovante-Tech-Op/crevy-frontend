@@ -129,7 +129,7 @@ Crevy already has a 0–100 readiness assessment. SOP 2 separately requires a mo
 
 ### Phase 2 — Measure and monitor project/facility data
 
-Implementation is in progress. The new submissions, ingestion, activity, calibration, monitoring, and review surfaces are local changes; Phase 2 is not release-complete while the remaining checklist items are open. See `docs/PHASE_2_3_DELIVERY.md` for current data and configuration gates.
+Implementation is delivered on the `phase-2-3-parity` branch. Phase 2 pilot/release acceptance remains open until the real pilot metrics, sites/zones, and reminder owner/channel are approved and configured. See `docs/PHASE_2_3_DELIVERY.md` for the data and configuration gates.
 
 - [x] Establish the first auditable project-measurement vertical slice: blank-by-default metric definition and observation forms, project-scoped API access, validation, a forward-only additive Drizzle migration, source-reference duplicate protection, and saved-reading review. See `docs/MEASUREMENT_COLLECTION.md`. This is not a claim that monitoring-plan, telemetry, facility, quality, or field workflow work is complete.
 - [x] Replace the existing Transaction Log placeholder screen with a usable submission workflow: assigned project/site, activity and measurement forms, units, timestamp, collector, notes, attachments, validation, save/resume, and submission status. Keep fields empty until user-entered or approved-source data exists.
@@ -147,7 +147,7 @@ Implementation is in progress. The new submissions, ingestion, activity, calibra
 
 ### Phase 3 — Assess, methodology matching, and certification journey
 
-Implementation is in progress. The Phase 3 data model and project readiness UI are local changes; no official grade, methodology approval, or certification result has been created. See `docs/PHASE_2_3_DELIVERY.md` for the remaining governance decisions.
+Implementation is delivered on the `phase-2-3-parity` branch. No official grade, methodology approval, or certification result has been created. Exact field-by-field parity with Foovante's 55 answers and role-specific flows remains open pending the reference role walkthrough. See `docs/PHASE_2_3_DELIVERY.md` for the remaining governance decisions.
 
 - [x] Preserve the existing circular-bioeconomy 11-screen registration flow (project profile, 8 assessment modules, documents, review) and reuse its current project, assessment, evidence, readiness, and review components.
 - [ ] Compare the current questionnaire field by field against the reference's 55 answers and all required user roles; confirm the canonical form contract in the role walkthrough before claiming exact registration parity.
