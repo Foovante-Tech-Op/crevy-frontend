@@ -13,7 +13,9 @@ A metric definition records:
 - Whether each field submission needs evidence.
 - The project site and optional zone or process area, where applicable.
 
-An expected interval lets the project view flag a metric as overdue. Without one, freshness is shown as unconfigured rather than guessed.
+An expected interval lets the project view flag a metric as overdue. For a metric with no readings yet, the first interval begins when its definition is created; after the first reading, each interval begins at the latest reading. Without an expected interval, freshness is shown as unconfigured rather than guessed.
+
+The backend checks for overdue metrics every 15 minutes. It sends one in-app notification to the active collector assigned to that metric when an overdue episode begins. A new reading or collector reassignment permits a reminder for a later overdue episode. Crevy does not send email or SMS reminders for this workflow. If no collector is assigned, the metric remains visible as overdue but no personal reminder is sent.
 
 ## Record and review a measurement
 
@@ -50,8 +52,8 @@ All project subresources require an authenticated user, an appropriate project p
 
 ## Database and release order
 
-The backend migration `0025_measurement_submissions.sql` is additive. It extends metric definitions, observations, and operational activities; creates submission and evidence-link tables; and adds calibration history. No old measurement or activity rows are overwritten and no sample readings are inserted. Deploy the backend migration before deploying this frontend.
+The backend migrations `0025_measurement_submissions.sql` and `0027_measurement_reminder_delivery.sql` are additive. They extend metric definitions, observations, and operational activities; create submission, evidence-link, calibration-history, and reminder-delivery tables. No old measurement or activity rows are overwritten and no sample readings are inserted. Deploy the backend migrations before deploying this frontend.
 
 ## Items that remain governed by project-specific inputs
 
-Crevy supplies a provider-neutral ingestion contract, not a real hardware adapter. Expected intervals drive overdue status and the assigned work queue; scheduled notification delivery is not configured until Operations defines the owner and channel. Site/zone inventories and approved metrics must come from the project team. Calibration and observation screens remain empty until a user records actual data.
+Crevy supplies a provider-neutral ingestion contract, not a real hardware adapter. Expected intervals drive overdue status, the assigned work queue, and in-app reminders to the configured collector. Site/zone inventories and approved metrics must come from the project team. Calibration and observation screens remain empty until a user records actual data.

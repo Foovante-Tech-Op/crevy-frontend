@@ -8,7 +8,7 @@ The data-collection screen now supports blank-by-default monitoring definitions 
 
 Migration `0025_measurement_submissions.sql` is additive. It must run with the backend deployment before the frontend is released.
 
-No sensor/provider adapter, site-zone catalogue, recurring scheduler, reminder delivery, or automated missing-reading assignment is configured. These require confirmed pilot hardware, site inventory, collection calendars, and a notification owner. Do not populate these with Meldak values because that pilot was dropped.
+No sensor/provider adapter, site-zone catalogue, or automated missing-reading assignment is configured. These require confirmed pilot hardware, site inventory, and collection calendars. A backend sweep now checks every 15 minutes for overdue metrics and sends a single in-app notification to each metric's active assigned collector. It uses a database advisory lock across API replicas and records each reminder episode with the notification in one transaction. A new reading or collector reassignment permits one reminder for a later overdue episode. No collector means no personal reminder; the overdue state remains visible in the work queue. Email and SMS are not used. Do not populate telemetry or site records with Meldak values because that pilot was dropped.
 
 ## Phase 3: assessment and certification
 
@@ -26,7 +26,6 @@ Methodology recommendations from the existing scoring engine remain recommendati
 ## Decisions still required for a complete pilot configuration
 
 - A Data Lead-approved metric list, units, intervals, assignments, device providers, and site/zone inventory.
-- A named owner and channel for recurring reminders and overdue-data follow-up.
 - The A–D rubric and the definitions of its scoring criteria, approved by the Verification Lead/Projects Admin.
 - Approved methodology/source/version records for each actual project.
 - Reviewer permissions and the role-specific handoff policy for external validators and certification partners.
