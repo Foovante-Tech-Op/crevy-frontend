@@ -10,6 +10,8 @@ This review records the Foovante Admin onboarding flow that was visible during t
 - The reference includes seeded usability-test content and simulated monitoring. Those values and claims are not copied into Crevy.
 - Method names and certification programmes entered in Crevy are proposals or user intent. Eligibility and approval require an official, reviewed methodology record and authorized decision.
 
+The authenticated Admin comparison was extended on 30 November 2026 to the Data & Evidence, Field Visits & MRV, and Staff Review Queue screens. These views were read-only. Their active project was `USABILITY TEST - Delete Me`; visible counts, requirement examples, stage values, estimates, and presentation instructions are reference-app/demo content, not operational evidence or values to seed into Crevy.
+
 ## Field coverage
 
 | Foovante section or question group | Crevy mapping | Coverage |
@@ -29,6 +31,14 @@ This review records the Foovante Admin onboarding flow that was visible during t
 | Biomass extension: thermal treatment and intake moisture | `pddBiomassThermalTreatmentType`, `pddBiomassMoisturePercent`. | Captured conditionally |
 | Byproduct / Material Recovery extension: purity and originating process | `pddRecoveredMaterialPurityPercent`, `pddByproductOriginatingProcess`. | Captured conditionally |
 | Review of answers, validation, and submission | Crevy registration review plus PDD dossier submission and project requirement review. | Captured in the shared registration journey |
+
+## Other Phase 2–3 Admin screens observed
+
+| Foovante screen | Visible controls and data | Crevy parity note |
+| --- | --- | --- |
+| Data & Evidence | Project evidence vault; upload action; search; All, Verified, Pending Review, Rejected, and Expired filters; table columns for title/artifact, category, upload date, uploader, SHA-256, status, and actions. The test project showed no evidence rows. | Crevy supports project documents and measurement evidence with review state. File hashing/version history and evidence lifecycle are tracked separately as Phase 4 work; the empty Foovante table does not establish working hash verification. |
+| Field Visits & MRV | Pending Review and Reviewed Submissions queues; both showed zero items and empty-state messages. | Crevy has measurement submissions with draft, submit, review, and return states, plus assigned collector queues. The Foovante Admin screen did not expose a field-visit form or populated record to compare. |
+| Staff Review Queue | Active-project selector; readiness, integrity, net-creditable and blocker summary; open requirements with source references/status; evidence-awaiting-review section; a project-level reviewer status selector with Onboarding, Baseline Setup, Monitoring, Certification Preparation, Audit in Progress, and Certified; Save Review Decision; and Field Visit Review. The selected test project had 17 blockers and no pending evidence or field visits. | Crevy models requirements and evidence review separately from its eight certification stages, and records stage owners, prerequisites, evidence, decisions, and history. Preserve the more granular audit trail; do not import Foovante's demo blocker count or treat a stage selector as proof of certification. |
 
 ## Product differences to retain
 
