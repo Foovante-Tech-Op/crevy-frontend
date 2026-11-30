@@ -120,7 +120,17 @@ export default function MethodologyLibraryPage() {
     enabled: Boolean(projectId),
   });
 
-  const records = (catalogQuery.data?.data ?? []) as MethodologyRecord[];
+  const records = useMemo(
+    () =>
+      ((catalogQuery.data?.data ?? []) as MethodologyRecord[]).map(
+        (record) => ({
+          ...record,
+          applicabilityCriteria: record.applicabilityCriteria ?? [],
+          quantificationApproach: record.quantificationApproach ?? null,
+        }),
+      ),
+    [catalogQuery.data?.data],
+  );
   const projects = (projectsQuery.data?.data ?? []) as ProjectOption[];
   const matches = (readinessQuery.data?.data?.methodologyMatches ??
     []) as MethodologyMatch[];
