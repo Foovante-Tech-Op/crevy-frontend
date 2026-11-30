@@ -31,7 +31,7 @@ This review records the Foovante Admin onboarding flow that was visible during t
 
 ## Product differences to retain
 
-1. Crevy now includes PDD readiness in the shared registration wizard, after its core assessment modules and before documents/review. It remains one dossier step rather than mirroring Foovante's named step sequence; the same dossier is available later from the project page.
+1. Crevy now includes PDD readiness in the shared registration wizard, after its core assessment modules and before documents/review. Its nine navigable sections save as one dossier; the order and section count differ from Foovante's named steps. The same dossier is available later from the project page.
 2. Foovante's four activity groupings do not map cleanly to Crevy's project types. Crevy records them as a separate methodology-screening category and does not silently reclassify a project.
 3. Foovante displays methodology codes and eligibility statements that have not been validated as official for the current project. Crevy keeps proposed method text separate from reviewed catalog records and does not auto-approve eligibility.
 4. Numeric emissions and waste-volume estimates are blank and optional until established from approved methods and source data. The dashboard readiness score, estimated emissions, and A–D integrity grade are separate outputs with separate governance.

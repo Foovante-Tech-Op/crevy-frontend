@@ -9,7 +9,7 @@
 // look and behave identically. What is left in this file is only what is
 // specific to being a wizard step: fetch the module, save, submit, move on.
 
-import { ArrowLeft, CheckCircle, Save } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle, Save } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -166,6 +166,7 @@ const AssessmentModuleStep = ({
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [missingFields, setMissingFields] = useState<string[]>([]);
+  const [pddSectionIndex, setPddSectionIndex] = useState(0);
 
   // Fetch existing module state on mount
   useEffect(() => {
@@ -208,6 +209,19 @@ const AssessmentModuleStep = ({
     [answers],
   );
 
+  const visiblePddSections =
+    moduleKey === "pdd_readiness"
+      ? PDD_FIELD_SECTIONS.map((section) => ({
+          ...section,
+          visibleFields: fieldDefs?.filter(
+            ({ key, def }) =>
+              (section.fields as readonly string[]).includes(key) &&
+              isVisible(def),
+          ),
+        })).filter((section) => (section.visibleFields?.length ?? 0) > 0)
+      : [];
+  const activePddSection = visiblePddSections[pddSectionIndex];
+
   const updateAnswer = (fieldKey: string, value: any) => {
     setAnswers((prev) => ({ ...prev, [fieldKey]: value }));
     setMissingFields((prev) => prev.filter((f) => f !== fieldKey));
@@ -240,6 +254,37 @@ const AssessmentModuleStep = ({
           error,
           "We couldn't save this module. Please try again.",
         ),
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleContinuePddSection = async () => {
+    setIsSaving(true);
+    try {
+      const payload = await uploadPendingFiles(
+        answers,
+        manifest,
+        projectId,
+        moduleKey,
+      );
+      const res = await ProjectService.upsertAssessment(
+        projectId,
+        moduleKey,
+        payload,
+        "in_progress",
+      );
+      setAnswers(payload);
+      setStatus("in_progress");
+      toastAssessmentWarnings(res?.warnings);
+      onSave();
+      setPddSectionIndex((index) =>
+        Math.min(index + 1, visiblePddSections.length - 1),
+      );
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(error, "We couldn't save this section. Please retry."),
       );
     } finally {
       setIsSaving(false);
@@ -282,6 +327,12 @@ const AssessmentModuleStep = ({
       const missing = parseMissingRequiredFields(getRawErrorMessage(error));
       if (missing) {
         setMissingFields(missing);
+        const firstMissingSection = PDD_FIELD_SECTIONS.findIndex((section) =>
+          section.fields.some((fieldKey) => missing.includes(fieldKey)),
+        );
+        if (moduleKey === "pdd_readiness" && firstMissingSection >= 0) {
+          setPddSectionIndex(firstMissingSection);
+        }
         toast.error("Please complete all required fields before submitting");
       } else {
         toast.error(
@@ -364,27 +415,18 @@ const AssessmentModuleStep = ({
 
       {/* Fields */}
       {moduleKey === "pdd_readiness" ? (
-        <div className="space-y-10">
-          {PDD_FIELD_SECTIONS.map((section) => {
-            const sectionFields = fieldDefs?.filter(({ key }) =>
-              (section.fields as readonly string[]).includes(key),
-            );
-            const visibleFields = sectionFields?.filter(({ def }) =>
-              isVisible(def),
-            );
-            if (!visibleFields?.length) return null;
-            return (
-              <section key={section.title} className="space-y-6">
-                <h3 className="border-b border-slate-200 pb-3 text-sm font-semibold uppercase tracking-wide text-slate-700">
-                  {section.title}
-                </h3>
-                <div className="space-y-8">
-                  {visibleFields.map(renderField)}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+        <section className="space-y-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">
+            Section {Math.min(pddSectionIndex + 1, visiblePddSections.length)}{" "}
+            of {visiblePddSections.length}
+          </p>
+          <h3 className="border-b border-slate-200 pb-3 text-sm font-semibold uppercase tracking-wide text-slate-700">
+            {activePddSection?.title}
+          </h3>
+          <div className="space-y-8">
+            {activePddSection?.visibleFields?.map(renderField)}
+          </div>
+        </section>
       ) : (
         <div className="space-y-8">{fieldDefs?.map(renderField)}</div>
       )}
@@ -393,10 +435,19 @@ const AssessmentModuleStep = ({
       <div className="flex flex-col-reverse sm:flex-row gap-4 pt-8 border-t border-slate-100">
         <button
           type="button"
-          onClick={onPrev}
+          onClick={() => {
+            if (moduleKey === "pdd_readiness" && pddSectionIndex > 0) {
+              setPddSectionIndex((index) => index - 1);
+              return;
+            }
+            onPrev();
+          }}
           className="w-full sm:w-auto px-8 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-slate-900 border border-slate-200 hover:border-slate-400 transition-all flex items-center justify-center gap-2"
         >
-          <ArrowLeft size={14} /> Retreat
+          <ArrowLeft size={14} />
+          {moduleKey === "pdd_readiness" && pddSectionIndex > 0
+            ? "Previous section"
+            : "Retreat"}
         </button>
 
         <button
@@ -408,23 +459,36 @@ const AssessmentModuleStep = ({
           <Save size={14} /> {isSaving ? "Saving..." : "Save Progress"}
         </button>
 
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={isSaving || isSubmitting}
-          className="w-full sm:flex-1 bg-foreground hover:bg-brand text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-        >
-          {isSubmitting ? (
-            <span className="flex items-center gap-2">
-              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              Submitting...
-            </span>
-          ) : (
-            <>
-              <CheckCircle size={14} /> Submit Module
-            </>
-          )}
-        </button>
+        {moduleKey === "pdd_readiness" &&
+        pddSectionIndex < visiblePddSections.length - 1 ? (
+          <button
+            type="button"
+            onClick={handleContinuePddSection}
+            disabled={isSaving || isSubmitting}
+            className="w-full sm:flex-1 bg-foreground hover:bg-brand text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+          >
+            {isSaving ? "Saving..." : "Save & continue"}
+            {!isSaving && <ArrowRight size={14} />}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={isSaving || isSubmitting}
+            className="w-full sm:flex-1 bg-foreground hover:bg-brand text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+          >
+            {isSubmitting ? (
+              <span className="flex items-center gap-2">
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                Submitting...
+              </span>
+            ) : (
+              <>
+                <CheckCircle size={14} /> Submit Module
+              </>
+            )}
+          </button>
+        )}
       </div>
     </div>
   );
