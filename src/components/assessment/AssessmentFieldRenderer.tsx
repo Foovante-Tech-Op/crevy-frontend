@@ -16,8 +16,8 @@
 // names. That is why `date` opens a Calendar in a Popover rather than a
 // browser-native date input, and why `boolean` is two radios rather than a
 // switch — those are stated decisions with reasons attached, not local
-// styling choices. A `ui` block on a field supplies the details the
-// binding cannot know: placeholder, numeric range, date format.
+// styling choices. A `ui` block on a field supplies numeric and date
+// constraints that the binding cannot infer.
 //
 // Validation stays server-side. `ui.min` is a nicety for the stepper
 // arrows; the field's zodSchema is what decides whether an answer is
@@ -66,7 +66,6 @@ export type InputType =
   | "geo_point";
 
 export interface FieldUiHints {
-  placeholder?: string;
   rows?: number;
   min?: number;
   max?: number;
@@ -164,7 +163,6 @@ export function AssessmentFieldRenderer({
           type="text"
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={ui.placeholder ?? def.label}
           aria-invalid={hasError}
           className={cn(FIELD_CLASS, "h-10")}
         />
@@ -176,7 +174,6 @@ export function AssessmentFieldRenderer({
           id={fieldKey}
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={ui.placeholder ?? def.label}
           rows={ui.rows ?? 5}
           aria-invalid={hasError}
           className={cn(FIELD_CLASS, "resize-y")}
@@ -199,7 +196,6 @@ export function AssessmentFieldRenderer({
           onChange={(e) =>
             onChange(e.target.value === "" ? "" : e.target.valueAsNumber)
           }
-          placeholder={ui.placeholder ?? def.label}
           aria-invalid={hasError}
           className={cn(FIELD_CLASS, "h-10")}
         />
@@ -564,7 +560,7 @@ function DateField({
           <CalendarIcon className="mr-2 size-4 opacity-50" />
           {selected
             ? format(selected, ui.dateFormat ?? "d MMM yyyy")
-            : (ui.placeholder ?? "Pick a date")}
+            : "Pick a date"}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto rounded-none p-0" align="start">
