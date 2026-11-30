@@ -5,6 +5,7 @@ This review records the Foovante Admin onboarding flow that was visible during t
 ## Scope and limits
 
 - The inspected account opened the Admin dashboard even after choosing Project Developer. This review covers the visible Admin onboarding flow only; it does not establish what project developers, field agents, reviewers, or verification partners see.
+- The Admin sidebar's Auditor Lens control toggled its selected appearance, but did not visibly change the route, page content, or displayed controls in the onboarding view. Its intended access/filter behavior remains unknown without a dedicated auditor account or product explanation.
 - Foovante exposes the onboarding wizard as 11 named steps, with an additional category-specific branch after choosing a category. Its category screen includes Methane Reduction, Waste-to-Value, Biomass, and Byproduct / Material Recovery.
 - The reference includes seeded usability-test content and simulated monitoring. Those values and claims are not copied into Crevy.
 - Method names and certification programmes entered in Crevy are proposals or user intent. Eligibility and approval require an official, reviewed methodology record and authorized decision.

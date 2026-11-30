@@ -7,7 +7,7 @@
 - Backend: `/Users/anwarsadat/Desktop/WORK/crevy-backend`
 - Database: backend Drizzle schema and migrations under `crevy-backend/drizzle`
 
-**Planning note:** Foovante Global is the parent company and Crevy is its flagship product. The authenticated, read-only walkthrough of the Foovante admin account was completed on October 4, 2026 and reconfirmed on November 30, 2026. Foovante's role chooser lists project developer, field agent, buyer, verification lead, and admin, but signing in with the supplied Admin account still opens the Admin dashboard even after choosing Project Developer. Separate role accounts are needed to inspect their actual screens; the Auditor Lens control did not visibly change the page when selected. Confirm role-specific screens before closing the inventory phase. The current dashboard includes a “USABILITY TEST - Delete Me” project, simulated monitoring, and unverified estimates; demo values and controls are not proof of production behavior.
+**Planning note:** Foovante Global is the parent company and Crevy is its flagship product. The authenticated, read-only walkthrough of the Foovante admin account was completed on October 4, 2026 and reconfirmed on November 30, 2026. Foovante's role chooser lists project developer, field agent, buyer, verification lead, and admin, but signing in with the supplied Admin account still opens the Admin dashboard even after choosing Project Developer. The Auditor Lens button changes its selected appearance, but no route, page content, or visible permissions changed in the Admin onboarding view. Separate role accounts are needed to inspect their actual screens and confirm what Auditor Lens is intended to expose. The current dashboard includes a “USABILITY TEST - Delete Me” project, simulated monitoring, and unverified estimates; demo values and controls are not proof of production behavior.
 
 ## 1. Parity scope from current discovery
 
@@ -83,7 +83,7 @@ Crevy already has a 0–100 readiness assessment. SOP 2 separately requires a mo
 ### Phase 0 — Close the inventory and define acceptance
 
 - [x] Complete a read-only walkthrough of the Foovante Admin navigation and record the screens and functions above.
-- [ ] Obtain separate authorized walkthroughs for project owner, field agent, buyer, and verification lead, and clarify the Auditor Lens behavior; capture role-specific screens, empty/loading/error states, and principal interactions.
+- [ ] Obtain separate authorized walkthroughs for project owner, field agent, buyer, and verification lead; capture role-specific screens, empty/loading/error states, and principal interactions. Auditor Lens visibly toggles its selected appearance, but its intended data/access behavior remains unverified.
 - [x] Confirm brand hierarchy: Foovante Global is the parent company and Crevy is the flagship product.
 - [ ] Apply this hierarchy consistently across public, authenticated, support, and buyer-facing product surfaces.
 - [x] Build a screen-and-capability inventory mapping each reference screen to an existing Crevy route/component/service/API/schema or a clearly marked gap (matrix above).
