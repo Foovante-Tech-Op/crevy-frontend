@@ -347,9 +347,14 @@ function ProjectDetailContent() {
               {project.name}
             </h1>
             <p className="text-slate-500 font-light leading-relaxed max-w-lg whitespace-pre-wrap mb-6">
-              {project.description ||
-                "No thesis description provided by the developer."}
+              {project.description || ""}
             </p>
+            <Link
+              href={`/projects/${id}/readiness`}
+              className="inline-flex items-center border border-slate-300 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900"
+            >
+              Readiness and certification records
+            </Link>
 
             {/* SDGs Section */}
             {project.sdgs && project.sdgs.length > 0 && (

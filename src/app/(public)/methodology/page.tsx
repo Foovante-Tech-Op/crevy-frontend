@@ -21,218 +21,27 @@ import {
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button"; // Shadcn Button
 import MathRenderer from "@/components/ui/math-renderer";
+import {
+  FOUNDATIONAL_STANDARDS,
+  METHODOLOGY_CATALOG,
+} from "@/constants/methodologies";
 import "katex/dist/katex.min.css";
-
-// ─── DATA DOMAIN A: METHODOLOGIES ──────────────────────────────────────────────
-
-type Registry = "Verra" | "Gold Standard" | "ACR" | "CAR" | "Puro.earth";
-type Sector =
-  | "Agriculture"
-  | "Forestry"
-  | "Waste"
-  | "Renewable Energy"
-  | "Blue Carbon"
-  | "Engineered Removals";
-
-const FOUNDATIONAL_STANDARDS = [
-  {
-    id: "std-ghg",
-    title: "Greenhouse Gas Protocol",
-    scope: ["Agriculture", "Energy", "Forestry", "Waste", "Corporate"],
-    purpose:
-      "Provides the foundational baseline for emission source identification, scope categorization, and inventory development across all projects.",
-  },
-  {
-    id: "std-iso14064",
-    title: "ISO 14064 Series",
-    scope: ["Organizational Inventories", "Project-Level Reductions"],
-    purpose:
-      "Ensures global consistency in the quantification, monitoring, reporting, and verification of GHG emission reductions.",
-  },
-  {
-    id: "std-iso14067",
-    title: "ISO 14067",
-    scope: ["Agricultural Products", "Manufacturing", "Food Systems"],
-    purpose:
-      "Standardizes product-level carbon footprints, specifically targeted for agricultural exports like Cocoa, Coffee, and Cashew.",
-  },
-  {
-    id: "std-ipcc",
-    title: "IPCC Guidelines",
-    scope: ["AFOLU", "Energy", "Waste"],
-    purpose:
-      "Serves as the ultimate default emission factor database for baseline calculations when localized terrestrial data is unavailable.",
-  },
-];
-
-const METHODOLOGY_CATALOG = [
-  {
-    id: "meth-vm0042",
-    code: "VM0042",
-    registry: "Verra",
-    title: "Improved Agricultural Land Management",
-    sector: "Agriculture",
-    applicableTo: [
-      "Regenerative agriculture",
-      "Cover cropping",
-      "Reduced tillage",
-    ],
-    targetProjects: ["Cocoa", "Maize", "Rice", "Cashew"],
-  },
-  {
-    id: "meth-vm0044",
-    code: "VM0044",
-    registry: "Verra",
-    title: "Methodology for Biochar Utilization",
-    sector: "Waste",
-    applicableTo: ["Biochar production", "Soil application"],
-    targetProjects: ["Cocoa husks", "Rice husks", "Palm residues"],
-  },
-  {
-    id: "meth-vm0015",
-    code: "VM0015",
-    registry: "Verra",
-    title: "Avoided Unplanned Deforestation",
-    sector: "Forestry",
-    applicableTo: ["Forest protection projects", "Conservation"],
-    targetProjects: ["Forest restoration"],
-  },
-  {
-    id: "meth-vm0007",
-    code: "VM0007",
-    registry: "Verra",
-    title: "Afforestation and Reforestation",
-    sector: "Forestry",
-    applicableTo: ["Tree planting", "Restoration", "Agroforestry"],
-    targetProjects: ["Cocoa agroforestry", "Shea parklands"],
-  },
-  {
-    id: "meth-vm0022",
-    code: "VM0022",
-    registry: "Verra",
-    title: "Organic Waste Composting",
-    sector: "Waste",
-    applicableTo: ["Food waste", "Municipal waste", "Agricultural waste"],
-    targetProjects: ["Composting", "Organic waste diversion"],
-  },
-  {
-    id: "meth-vm0034",
-    code: "VM0034",
-    registry: "Verra",
-    title: "Methane Recovery",
-    sector: "Waste",
-    applicableTo: ["Landfills", "Anaerobic digestion"],
-    targetProjects: ["Methane avoidance"],
-  },
-  {
-    id: "meth-gs-alm",
-    code: "GS-ALM",
-    registry: "Gold Standard",
-    title: "Agricultural Land Management",
-    sector: "Agriculture",
-    applicableTo: ["Regenerative agriculture", "Soil management"],
-    targetProjects: ["Cocoa farms", "Maize farms"],
-  },
-  {
-    id: "meth-gs-soc",
-    code: "GS-SOC",
-    registry: "Gold Standard",
-    title: "Soil Organic Carbon",
-    sector: "Agriculture",
-    applicableTo: ["Soil carbon projects"],
-    targetProjects: ["Agroforestry", "Cashew farms"],
-  },
-  {
-    id: "meth-gs-re",
-    code: "GS-RE",
-    registry: "Gold Standard",
-    title: "Renewable Energy Protocol",
-    sector: "Renewable Energy",
-    applicableTo: ["Solar", "Wind", "Clean cooking"],
-    targetProjects: ["Solar irrigation", "Solar mini-grids"],
-  },
-  {
-    id: "meth-acr-sep",
-    code: "ACR-SEP",
-    registry: "ACR",
-    title: "Soil Enrichment Protocol",
-    sector: "Agriculture",
-    applicableTo: ["Regenerative agriculture"],
-    targetProjects: ["Cocoa", "Maize"],
-  },
-  {
-    id: "meth-car-ls",
-    code: "CAR-LS",
-    registry: "CAR",
-    title: "Livestock Protocol",
-    sector: "Agriculture",
-    applicableTo: ["Enteric methane reduction", "Improved manure management"],
-    targetProjects: ["Feed additives", "Livestock management"],
-  },
-  {
-    id: "meth-puro-bc",
-    code: "PURO-BC",
-    registry: "Puro.earth",
-    title: "Puro Biochar Methodology",
-    sector: "Engineered Removals",
-    applicableTo: ["Biochar projects"],
-    targetProjects: ["Cocoa husks", "Rice husks"],
-  },
-];
 
 // ─── MAIN PAGE LAYOUT ────────────────────────────────────────────────────────
 
 export default function MethodologyPage() {
-  const [activeDomain, setActiveDomain] = useState<"protocols" | "telemetry">(
-    "protocols",
-  );
-
   return (
     <div className="bg-white min-h-screen selection:bg-slate-900 selection:text-white">
-      <NotebookHero
-        activeDomain={activeDomain}
-        setActiveDomain={setActiveDomain}
-      />
-
-      <AnimatePresence mode="wait">
-        {activeDomain === "protocols" ? (
-          <motion.div
-            key="protocols"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-          >
-            <FoundationalStandards />
-            <MethodologyCatalog />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="telemetry"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-          >
-            <TelemetrySpecs />
-            <MathematicalSpecifications />
-            <TreeToTokenPipeline />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <NotebookHero />
+      <FoundationalStandards />
+      <MethodologyCatalog />
     </div>
   );
 }
 
 // ─── HERO & SEGMENTED CONTROL ────────────────────────────────────────────────
 
-function NotebookHero({
-  activeDomain,
-  setActiveDomain,
-}: {
-  activeDomain: "protocols" | "telemetry";
-  setActiveDomain: (v: "protocols" | "telemetry") => void;
-}) {
+function NotebookHero() {
   return (
     <section className="bg-white pt-32 pb-16 border-b border-slate-200">
       <div className="container mx-auto px-6 max-w-[1400px]">
@@ -245,63 +54,20 @@ function NotebookHero({
             <div className="w-8 h-[1px] bg-slate-900"></div>
             <span className="text-slate-900 text-[10px] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
               <GitCommit size={14} className="animate-pulse text-emerald-600" />
-              SCIENTIFIC_NOTEBOOK_V_2.4.1
+              OFFICIAL SOURCES REVIEWED
             </span>
             <div className="w-8 h-[1px] bg-slate-900"></div>
           </motion.div>
 
           <h1 className="text-5xl md:text-7xl text-slate-900 tracking-tight mb-8">
-            The Scientific <span className="italic text-brand">Notebook.</span>
+            Methodology <span className="italic text-brand">References.</span>
           </h1>
 
           <p className="text-slate-600 text-lg md:text-xl font-light leading-relaxed mb-12 max-w-3xl mx-auto">
-            Explore our exact data sources, foundational accounting standards,
-            hardware integrity protocols, and the immutable methodologies that
-            power every Crevy credit.
+            Explore official standards and methodology sources reviewed by
+            Crevy. A method's active status does not establish that it applies
+            to a particular project or guarantees certification or credits.
           </p>
-
-          {/* Segmented Control Toggle */}
-          <div className="inline-flex bg-brand/10 p-1.5 rounded-full shadow-inner">
-            {/* Tab 1 */}
-            <button
-              type="button"
-              onClick={() => setActiveDomain("protocols")}
-              className={`relative px-8 py-3 text-sm font-semibold rounded-full transition-colors duration-300 cursor-pointer ${
-                activeDomain === "protocols"
-                  ? "text-slate-900"
-                  : "text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              {activeDomain === "protocols" && (
-                <motion.div
-                  layoutId="active-pill"
-                  className="absolute inset-0 bg-white rounded-full shadow-sm border border-slate-200"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10">Methodologies & Protocols</span>
-            </button>
-
-            {/* Tab 2 */}
-            <button
-              type="button"
-              onClick={() => setActiveDomain("telemetry")}
-              className={`relative px-8 py-3 text-sm font-semibold rounded-full transition-colors duration-300 cursor-pointer ${
-                activeDomain === "telemetry"
-                  ? "text-slate-900"
-                  : "text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              {activeDomain === "telemetry" && (
-                <motion.div
-                  layoutId="active-pill"
-                  className="absolute inset-0 bg-white rounded-full shadow-sm border border-slate-200"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10">dMRV & Telemetry</span>
-            </button>
-          </div>
         </div>
       </div>
     </section>
@@ -322,15 +88,15 @@ function FoundationalStandards() {
                 size={28}
                 strokeWidth={1.5}
               />
-              Layer 1: Foundational Standards
+              Project Accounting Standard
             </h2>
           </div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 hidden md:block">
-            Global Carbon Accounting
+            Official source
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {FOUNDATIONAL_STANDARDS.map((std) => (
             <div
               key={std.id}
@@ -358,6 +124,14 @@ function FoundationalStandards() {
                   ))}
                 </div>
               </div>
+              <a
+                href={std.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-brand underline underline-offset-4"
+              >
+                View official source <ArrowRight aria-hidden="true" size={14} />
+              </a>
             </div>
           ))}
         </div>
@@ -369,14 +143,7 @@ function FoundationalStandards() {
 function MethodologyCatalog() {
   const [activeFilter, setActiveFilter] = useState<string>("All");
 
-  const sectors = [
-    "All",
-    "Agriculture",
-    "Forestry",
-    "Waste",
-    "Renewable Energy",
-    "Engineered Removals",
-  ];
+  const sectors = ["All", ...new Set(METHODOLOGY_CATALOG.map((m) => m.sector))];
 
   const filteredCatalog = useMemo(() => {
     if (activeFilter === "All") return METHODOLOGY_CATALOG;
@@ -389,12 +156,12 @@ function MethodologyCatalog() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-8">
           <div className="max-w-2xl">
             <h2 className="text-4xl text-slate-900 mb-4 leading-tight">
-              Registry Methodology Library.
+              Official Methodology References.
             </h2>
             <p className="text-slate-500 text-base">
-              The Crevy Intelligence Engine automatically maps your project
-              telemetry against these verified protocols to determine the most
-              profitable and compliant credit pathway.
+              These sources describe active methodologies. Crevy has not
+              assessed their fit for a project unless project facts and a
+              verifier review are recorded.
             </p>
           </div>
 
@@ -430,63 +197,72 @@ function MethodologyCatalog() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.2 }}
-                className="group relative bg-white border border-brand/20 p-8 flex flex-col h-full hover:shadow-xl hover:border-brand/30 transition-all cursor-pointer"
+                className="relative bg-white border border-brand/20 p-8 flex flex-col h-full hover:shadow-xl hover:border-brand/30 transition-all"
               >
                 {/* Header Row */}
                 <div className="flex justify-between items-start mb-6 pb-6 border-b border-slate-100">
-                  <span className="font-mono text-sm font-bold text-brand/90 bg-brand/10 px-3 py-1 rounded">
-                    {methodology.code}
-                  </span>
+                  {methodology.code ? (
+                    <span className="font-mono text-sm font-bold text-brand/90 bg-brand/10 px-3 py-1 rounded">
+                      {methodology.code}
+                    </span>
+                  ) : null}
                   <span
                     className={`text-[10px] font-bold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full border ${
-                      methodology.registry === "Verra"
+                      methodology.registry === "Verra VCS"
                         ? "border-brand/20 text-brand bg-brand/5"
-                        : methodology.registry === "Gold Standard"
-                          ? "border-amber-200 text-amber-700 bg-amber-50"
-                          : "border-blue-200 text-blue-700 bg-blue-50"
+                        : methodology.registry === "UNFCCC CDM"
+                          ? "border-blue-200 text-blue-700 bg-blue-50"
+                          : "border-amber-200 text-amber-800 bg-amber-50"
                     }`}
                   >
                     {methodology.registry}
                   </span>
                 </div>
 
-                <h3 className="text-xl font-bold text-slate-900 mb-6 leading-snug group-hover:text-brand transition-colors">
+                <div className="mb-5 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wide">
+                  <span className="border border-slate-200 px-2 py-1 text-slate-600">
+                    Version {methodology.version}
+                  </span>
+                  <span className="border border-emerald-200 bg-emerald-50 px-2 py-1 text-emerald-800">
+                    Official status: {methodology.officialStatus}
+                  </span>
+                  <span className="border border-slate-200 px-2 py-1 text-slate-600">
+                    Source reviewed: {methodology.reviewedOn}
+                  </span>
+                </div>
+
+                <h3 className="text-xl font-bold text-slate-900 mb-6 leading-snug">
                   {methodology.title}
                 </h3>
 
                 <div className="flex-grow space-y-6">
                   <div>
                     <h4 className="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-2">
-                      Intervention Type
+                      Official scope
                     </h4>
                     <p className="text-sm text-slate-600 leading-relaxed">
-                      {methodology.applicableTo.join(", ")}
+                      {methodology.officialScope}
                     </p>
                   </div>
                   <div>
                     <h4 className="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-2">
-                      Target Footprints
+                      Crevy project status
                     </h4>
-                    <div className="flex flex-wrap gap-1.5">
-                      {methodology.targetProjects.map((tp) => (
-                        <span
-                          key={tp}
-                          className="text-xs bg-slate-50 border border-slate-200 text-slate-600 px-2 py-0.5 rounded-sm"
-                        >
-                          {tp}
-                        </span>
-                      ))}
-                    </div>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {methodology.crevyStatus}
+                    </p>
                   </div>
                 </div>
 
-                {/* Hover Reveal Footer */}
-                <div className="mt-8 pt-4 border-t border-slate-100 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all flex items-center justify-between">
-                  <span className="text-xs font-bold text-brand/90 uppercase tracking-wider">
-                    View Protocol
-                  </span>
-                  <ArrowRight size={16} className="text-brand" />
-                </div>
+                <a
+                  href={methodology.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-8 flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-bold uppercase tracking-wider text-brand/90 underline-offset-4 hover:underline"
+                >
+                  View official source
+                  <ArrowRight aria-hidden="true" size={16} />
+                </a>
               </motion.div>
             ))}
           </AnimatePresence>
@@ -497,27 +273,24 @@ function MethodologyCatalog() {
           <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-emerald-400 via-transparent to-transparent"></div>
           <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-8">
             <div className="max-w-xl">
-              <h3 className="text-2xl mb-4">
-                Don't know which methodology applies?
-              </h3>
+              <h3 className="text-2xl mb-4">Project fit requires a review.</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                You don't need to. The Crevy Matching Engine evaluates your
-                baseline telemetry, sector constraints, and MRV readiness to
-                autonomously map your asset to the exact protocol with the
-                highest registry acceptance probability.
+                The project activity, feedstock, baseline, process, and output
+                determine which methods may fit. Crevy keeps a reference as a
+                candidate until an authorized reviewer confirms applicability.
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs font-mono text-brand">
               <div className="px-4 py-2 border border-brand bg-brand/10 rounded">
-                Baseline Screening
+                Project facts
               </div>
               <ArrowRight size={14} className="text-slate-600" />
               <div className="px-4 py-2 border border-brand bg-brand/10 rounded">
-                Eligibility Engine
+                Official source
               </div>
               <ArrowRight size={14} className="text-slate-600" />
-              <div className="px-4 py-2 border border-brand bg-brand/50 rounded font-bold text-white shadow-[0_0_15px_rgba(52,211,153,0.2)]">
-                Optimal Protocol Matched
+              <div className="px-4 py-2 border border-brand bg-brand/50 rounded font-bold text-white">
+                Reviewer decision
               </div>
             </div>
           </div>

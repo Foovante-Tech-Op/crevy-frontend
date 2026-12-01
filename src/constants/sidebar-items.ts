@@ -33,7 +33,11 @@ export const getSidebarConfig = (role: TRole): SidebarConfig => {
   ];
 
   const transparencyItems: SidebarItem[] = [
-    { title: "Methodology", url: "/methodology", icon: CalculateIcon },
+    {
+      title: "Methodology Library",
+      url: "/methodology-library",
+      icon: CalculateIcon,
+    },
     { title: "Credits Ledger", url: "/credits-ledger", icon: CheckListIcon },
     {
       title: "Carbon Calculator",
@@ -41,6 +45,12 @@ export const getSidebarConfig = (role: TRole): SidebarConfig => {
       icon: CalculateIcon,
     },
   ];
+
+  const workQueueItem: SidebarItem = {
+    title: "My Work Queue",
+    url: "/work-queue",
+    icon: CheckListIcon,
+  };
 
   // Shared by both `project_developer` (what the backend assigns) and the
   // legacy `project_owner` key, so the two can never drift apart.
@@ -55,6 +65,7 @@ export const getSidebarConfig = (role: TRole): SidebarConfig => {
         icon: PropertyAddIcon,
       },
       { title: "My Projects", url: "/projects", icon: ViewIcon },
+      workQueueItem,
       {
         title: "Track Verification",
         url: "/track-verification",
@@ -80,6 +91,7 @@ export const getSidebarConfig = (role: TRole): SidebarConfig => {
         { title: "Marketplace", url: "/marketplace", icon: DiscoverCircleIcon },
         { title: "Asset Portfolio", url: "/portfolio", icon: OrganicFoodIcon },
         { title: "Projects", url: "/projects", icon: ViewIcon },
+        workQueueItem,
         {
           title: "Track Verification",
           url: "/track-verification",
@@ -130,6 +142,7 @@ export const getSidebarConfig = (role: TRole): SidebarConfig => {
         { title: "Marketplace", url: "/marketplace", icon: DiscoverCircleIcon },
         { title: "Asset Portfolio", url: "/portfolio", icon: OrganicFoodIcon },
         { title: "Projects", url: "/projects", icon: ViewIcon },
+        workQueueItem,
         {
           title: "Track Verification",
           url: "/track-verification",
@@ -249,6 +262,7 @@ export const getSidebarConfig = (role: TRole): SidebarConfig => {
         { title: "Dashboard", url: "/dashboard", icon: DashboardSquareAddIcon },
         { title: "Marketplace", url: "/marketplace", icon: DiscoverCircleIcon },
         { title: "Projects", url: "/projects", icon: ViewIcon },
+        workQueueItem,
         {
           title: "Project Vetting",
           url: "/track-verification",
@@ -285,6 +299,7 @@ export const getSidebarConfig = (role: TRole): SidebarConfig => {
           icon: PropertyAddIcon,
         },
         { title: "Projects", url: "/projects", icon: ViewIcon },
+        workQueueItem,
         {
           title: "Project Vetting",
           url: "/track-verification",

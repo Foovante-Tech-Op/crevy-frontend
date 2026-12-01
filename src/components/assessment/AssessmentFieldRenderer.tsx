@@ -16,8 +16,8 @@
 // names. That is why `date` opens a Calendar in a Popover rather than a
 // browser-native date input, and why `boolean` is two radios rather than a
 // switch — those are stated decisions with reasons attached, not local
-// styling choices. A `ui` block on a field supplies the details the
-// binding cannot know: placeholder, numeric range, date format.
+// styling choices. A `ui` block on a field supplies numeric and date
+// constraints that the binding cannot infer.
 //
 // Validation stays server-side. `ui.min` is a nicety for the stepper
 // arrows; the field's zodSchema is what decides whether an answer is
@@ -25,7 +25,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 
 import { format, isValid, parseISO } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, CircleHelp } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 // ─── Manifest types (mirror of the backend's serialized manifest) ──────────
@@ -66,7 +72,6 @@ export type InputType =
   | "geo_point";
 
 export interface FieldUiHints {
-  placeholder?: string;
   rows?: number;
   min?: number;
   max?: number;
@@ -164,7 +169,6 @@ export function AssessmentFieldRenderer({
           type="text"
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={ui.placeholder ?? def.label}
           aria-invalid={hasError}
           className={cn(FIELD_CLASS, "h-10")}
         />
@@ -176,7 +180,6 @@ export function AssessmentFieldRenderer({
           id={fieldKey}
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={ui.placeholder ?? def.label}
           rows={ui.rows ?? 5}
           aria-invalid={hasError}
           className={cn(FIELD_CLASS, "resize-y")}
@@ -199,7 +202,6 @@ export function AssessmentFieldRenderer({
           onChange={(e) =>
             onChange(e.target.value === "" ? "" : e.target.valueAsNumber)
           }
-          placeholder={ui.placeholder ?? def.label}
           aria-invalid={hasError}
           className={cn(FIELD_CLASS, "h-10")}
         />
@@ -564,7 +566,7 @@ function DateField({
           <CalendarIcon className="mr-2 size-4 opacity-50" />
           {selected
             ? format(selected, ui.dateFormat ?? "d MMM yyyy")
-            : (ui.placeholder ?? "Pick a date")}
+            : "Pick a date"}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto rounded-none p-0" align="start">
@@ -612,38 +614,58 @@ export function AssessmentField({
   hasError?: boolean;
 }) {
   return (
-    <div className="space-y-2">
-      <Label
-        htmlFor={fieldKey}
-        className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900"
-      >
-        {def.label}
-        {def.required && <span className="ml-1 text-brand">*</span>}
-        {def.unit && (
-          <span className="ml-1 font-normal normal-case tracking-normal text-slate-400">
-            ({def.unit})
-          </span>
+    <TooltipProvider>
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5">
+          <Label
+            htmlFor={fieldKey}
+            className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900"
+          >
+            {def.label}
+            {def.required && <span className="ml-1 text-brand">*</span>}
+            {def.unit && (
+              <span className="ml-1 font-normal normal-case tracking-normal text-slate-400">
+                ({def.unit})
+              </span>
+            )}
+          </Label>
+          {def.helpText && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={`More information: ${def.label}`}
+                  className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
+                >
+                  <CircleHelp aria-hidden="true" className="size-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent
+                side="top"
+                align="start"
+                className="max-w-72 whitespace-normal font-sans text-xs leading-relaxed normal-case tracking-normal"
+              >
+                {def.helpText}
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </div>
+
+        <AssessmentFieldRenderer
+          fieldKey={fieldKey}
+          def={def}
+          value={value}
+          onChange={onChange}
+          hasError={hasError}
+        />
+
+        {hasError && (
+          <p className="font-mono text-xs text-red-500">
+            This field is required
+          </p>
         )}
-      </Label>
-
-      {def.helpText && (
-        <p className="text-[11px] leading-relaxed text-slate-400">
-          {def.helpText}
-        </p>
-      )}
-
-      <AssessmentFieldRenderer
-        fieldKey={fieldKey}
-        def={def}
-        value={value}
-        onChange={onChange}
-        hasError={hasError}
-      />
-
-      {hasError && (
-        <p className="font-mono text-xs text-red-500">This field is required</p>
-      )}
-    </div>
+      </div>
+    </TooltipProvider>
   );
 }
 

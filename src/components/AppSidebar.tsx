@@ -27,6 +27,7 @@ import type { TBetterAuthUser } from "@/types";
 import type { SidebarItem } from "@/types/sidebar.types";
 import { NavUser } from "./NavUser";
 import { Separator } from "./ui/separator";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 /**
  * One nav row, used by both the top items and the grouped sections — they
@@ -148,28 +149,44 @@ export function AppSidebar({
             </Link>
           </div>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleSidebar}
-            className="hidden md:flex text-white/50 hover:text-white hover:bg-white/10 rounded-none shrink-0"
-          >
-            {state === "expanded" ? (
-              <PanelLeftClose size={18} />
-            ) : (
-              <PanelLeftOpen size={18} />
-            )}
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleSidebar}
+                aria-label={
+                  state === "expanded" ? "Collapse sidebar" : "Expand sidebar"
+                }
+                className="hidden md:flex text-white/50 hover:text-white hover:bg-white/10 rounded-none shrink-0"
+              >
+                {state === "expanded" ? (
+                  <PanelLeftClose size={18} />
+                ) : (
+                  <PanelLeftOpen size={18} />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              {state === "expanded" ? "Collapse sidebar" : "Expand sidebar"}
+            </TooltipContent>
+          </Tooltip>
 
           {isMobile && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setOpenMobile(false)}
-              className="text-white hover:bg-white/10 rounded-none shrink-0"
-            >
-              <X className="h-5 w-5" />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setOpenMobile(false)}
+                  aria-label="Close navigation"
+                  className="text-white hover:bg-white/10 rounded-none shrink-0"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">Close navigation</TooltipContent>
+            </Tooltip>
           )}
         </div>
 
