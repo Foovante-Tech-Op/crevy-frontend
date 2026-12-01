@@ -6,28 +6,36 @@
 #     -> Service crevy-frontend-service:80
 #     -> pod :3000
 #
-# ─── TLS: CLOUDFLARE ORIGIN CA, BEHIND THE PROXY ────────────────────────────
-# This host serves a Cloudflare Origin CA certificate and is orange-clouded,
-# matching api. (Phase 5b of CLOUDFLARE_MIGRATION.md in crevy-backend). The two
-# hostnames must not diverge.
+# ─── TLS: LET'S ENCRYPT VIA CERT-MANAGER ────────────────────────────────────
+# Reverted from a Cloudflare Origin CA certificate on 2026-12-01, after that
+# setup took this host down. See DNS_AND_TLS_RECOVERY.md in crevy-backend.
 #
-# An Origin CA certificate is trusted ONLY by Cloudflare. The moment this host
-# is grey-clouded, or anyone reaches 169.58.154.18 directly, TLS fails with an
-# untrusted-issuer error. Flipping the cloud icon back is NOT a rollback.
+# WHAT WENT WRONG, so nobody reinstates it: an Origin CA certificate is trusted
+# ONLY by Cloudflare's edge, never by a browser. It is therefore safe solely
+# while the DNS record is orange-clouded and every visitor arrives through the
+# proxy. This host's record was DNS-only, so browsers connected straight to
+# 169.58.154.18, were handed a certificate signed by a CA they do not trust,
+# and refused it — NET::ERR_CERT_AUTHORITY_INVALID. The app itself was healthy
+# and returning 200 throughout, which made it look like a frontend bug rather
+# than a TLS one.
 #
-# secretName below refers to a Secret created by hand from the PEM pair
-# Cloudflare issues — ONE certificate whose SAN list covers both hostnames:
-#   kubectl create secret tls crevy-origin-tls \
-#     --cert=origin.pem --key=origin.key -n crevy
-# No cert-manager annotation and no ACME: the certificate is valid 15 years, so
-# there is no renewal to fail. Proxying is what breaks HTTP-01 renewal, and
-# that failure would otherwise surface ~60 days later, long after anyone
-# connects it to this change.
+# A Let's Encrypt certificate is publicly trusted, so it works proxied OR
+# DNS-only. That breaks the coupling between "which cloud icon is set in
+# Cloudflare" and "does the site load at all" — the coupling that caused the
+# outage. Renewal is HTTP-01 over port 80, so port 80 must stay reachable from
+# the internet; do NOT lock the firewall to Cloudflare's ranges while this
+# issuer is in use.
 #
-# ─── SET SSL MODE TO FULL (STRICT) BEFORE ORANGE-CLOUDING ───────────────────
-# Flexible talks to the origin over plain HTTP. Combined with the HTTP->HTTPS
-# redirect below that is an infinite redirect loop. Order: mode first, cloud
-# icon second.
+# cert-manager OWNS the Secret named below, including renewal ~30 days before
+# expiry. Do not create it by hand, and do not point two Ingresses at one
+# Secret — give each host its own, or their Certificates fight over it. That is
+# why this is crevy-frontend-tls and the backend keeps crevy-backend-tls,
+# rather than the single shared SAN certificate the Origin CA setup used.
+#
+# The cert-manager.io/cluster-issuer annotation is what drives issuance. Strip
+# it and nothing breaks today: the existing certificate keeps serving until it
+# silently expires ~90 days later. Keep the annotation and the secretName
+# together — changing one without the other is how this drifts.
 #
 # Admin-applied — the deploy ServiceAccount's Role does not cover
 # networking.k8s.io:
@@ -39,6 +47,7 @@ metadata:
   labels:
     app: crevy-frontend
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
@@ -46,10 +55,9 @@ spec:
   tls:
     - hosts:
         - crevy.foovanteglobal.earth
-      # Shared with the backend Ingress — one Origin CA certificate covering
-      # both api. and crevy., so there is one Secret to create and one thing
-      # to replace in 15 years.
-      secretName: crevy-origin-tls
+      # Owned and renewed by cert-manager. Distinct from the backend's
+      # crevy-backend-tls on purpose: one Secret per Ingress.
+      secretName: crevy-frontend-tls
   rules:
     - host: crevy.foovanteglobal.earth
       http:
@@ -73,11 +81,14 @@ spec:
 ---
 # HTTP-only Ingress whose only job is the redirect.
 #
-# Behind the proxy on Full (strict), Cloudflare always speaks HTTPS to the
-# origin, so this router only ever sees direct-to-IP plain HTTP — and once the
-# firewall is locked to Cloudflare's ranges it sees nothing at all. Kept
-# because it costs nothing and is correct if the host is ever exposed again,
-# not because anything depends on it today.
+# This is load-bearing now, not vestigial. The record is DNS-only, so visitors
+# arrive here directly on port 80 and this is what sends them to HTTPS.
+#
+# It does not block certificate renewal. Let's Encrypt follows redirects when
+# validating an HTTP-01 challenge and deliberately does not verify the
+# certificate it lands on — and in any case cert-manager's temporary solver
+# Ingress matches an exact /.well-known/acme-challenge/<token> path, which
+# Traefik prioritises over this PathPrefix(`/`), so the solver wins the match.
 #
 # A separate resource because
 # the router above is TLS-only on every entrypoint it binds to, so plain HTTP
