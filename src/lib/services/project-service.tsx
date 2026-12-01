@@ -130,10 +130,10 @@ export const ProjectService = {
 
   /**
    * Upload a single project document.
-   * The file is first uploaded to Supabase/S3 by the caller to obtain a URL,
-   * then this method stores the metadata on Crevy's backend.
+   * The file is first uploaded to private R2 storage by the caller, then this
+   * method stores its project-scoped object key and metadata on Crevy.
    *
-   * Storage is now wired via StorageService — pass the resolved public URL.
+   * Storage is wired through StorageService — pass the private object key.
    *
    */
   uploadDocument: async (
@@ -144,6 +144,10 @@ export const ProjectService = {
       fileUrl: string;
       fileSize: number;
       mimeType?: string;
+      source?: string;
+      stageKey?: string;
+      metadata?: Record<string, unknown>;
+      previousVersionId?: string;
     },
   ) => {
     const response = await axiosClient.post(
@@ -155,6 +159,39 @@ export const ProjectService = {
 
   listDocuments: async (projectId: string) => {
     const response = await axiosClient.get(`/projects/${projectId}/documents`);
+    return response.data;
+  },
+
+  getEvidenceDownload: async (projectId: string, documentId: string) => {
+    const response = await axiosClient.get(
+      `/projects/${projectId}/documents/${documentId}/download`,
+    );
+    return response.data;
+  },
+
+  setEvidenceStatus: async (
+    projectId: string,
+    documentId: string,
+    status: "pending" | "verified" | "rejected" | "expired",
+  ) => {
+    const response = await axiosClient.patch(
+      `/projects/${projectId}/documents/${documentId}/status`,
+      { status },
+    );
+    return response.data;
+  },
+
+  archiveEvidence: async (projectId: string, documentId: string) => {
+    const response = await axiosClient.delete(
+      `/projects/${projectId}/documents/${documentId}`,
+    );
+    return response.data;
+  },
+
+  getVerificationPack: async (projectId: string) => {
+    const response = await axiosClient.get(
+      `/projects/${projectId}/verification-pack`,
+    );
     return response.data;
   },
 

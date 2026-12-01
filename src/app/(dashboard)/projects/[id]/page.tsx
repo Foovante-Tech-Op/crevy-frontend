@@ -355,6 +355,12 @@ function ProjectDetailContent() {
             >
               Readiness and certification records
             </Link>
+            <Link
+              href={`/projects/${id}/evidence`}
+              className="ml-3 inline-flex items-center border border-slate-300 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900"
+            >
+              Evidence vault
+            </Link>
 
             {/* SDGs Section */}
             {project.sdgs && project.sdgs.length > 0 && (

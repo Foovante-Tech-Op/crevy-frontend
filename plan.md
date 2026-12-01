@@ -167,12 +167,12 @@ Implementation is merged into `main` at `7a4a7f3` and the temporary `phase-2-3-p
 
 ### Phase 4 — Evidence vault, audit trail, and verification packs
 
-- [ ] Extend existing storage and MRV integrity features to fingerprint each evidence file with SHA-256 at upload, verify it on retrieval/export, and retain file version, uploader, timestamp, source, project/stage, and metadata.
+- [x] Extend existing storage and MRV integrity features to fingerprint each evidence file with SHA-256 at upload, verify it on retrieval/export, and retain file version, uploader, timestamp, source, project/stage, and metadata. Legacy files without a private object key or saved fingerprint remain marked unverified.
 - [ ] Define evidence lifecycle, retention, access, backup/restore, and deletion policy with the Data Ownership and Confidentiality Policy owner.
-- [ ] Provide a project evidence vault with search/filter, preview/download where authorized, upload status, version history, integrity result, stage association, and verified/pending/rejected/expired states.
-- [ ] Generate a verification-ready pack containing the agreed monitoring report, baseline and methodology references, calculations, evidence index/hashes, data gaps, integrity/readiness history, and audit log.
-- [ ] Keep existing blockchain anchoring as an optional/related integrity mechanism; document exactly what it proves and do not present it as a replacement for validating source evidence.
-- [ ] Add access/audit events for upload, view, download, change, review, stage transition, export, and permission changes.
+- [x] Provide a project evidence vault with search/filter, preview/download where authorized, upload status, version history, integrity result, stage association, and verified/pending/rejected/expired states. Supported file previews use the browser's private signed link.
+- [x] Generate a JSON verification pack containing persisted monitoring records, saved baseline/readiness and methodology references, calculation trails already stored in Crevy, evidence index/hashes, data gaps, integrity/readiness history, and related audit events. The export does not invent calculations or claim certification.
+- [x] Keep existing blockchain anchoring as an optional/related integrity mechanism; document exactly what it proves and do not present it as a replacement for validating source evidence. See `docs/PHASE_4_EVIDENCE_VAULT.md`.
+- [x] Add access/audit events for evidence upload, vault view, download, change, review, stage transition, and export. Existing RBAC changes remain in the platform audit log; per-project packs include only events tied to the project and its records.
 - **Acceptance:** export and in-app views agree; each item can be traced to a project and source; unauthorized users cannot access evidence; integrity failures are surfaced and block the relevant verification step.
 
 ### Phase 5 — Dashboards, analytics, reporting, and buyer views
