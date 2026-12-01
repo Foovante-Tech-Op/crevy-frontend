@@ -2,6 +2,8 @@
 
 This note records the current product surface and the rules that prevent Crevy from presenting inferred information as approved data.
 
+The Phase 2–3 frontend implementation is merged into `main` at `7a4a7f3`. The phase branch has been removed. This completes the implementation handoff; the acceptance items below remain open until the responsible Foovante leads provide or approve the required inputs.
+
 ## Phase 2: monitoring and project operations
 
 The data-collection screen now supports blank-by-default monitoring definitions (metric, unit, site/zone, collector, frequency, expected interval, and evidence requirement), manual readings, resumable drafts, project evidence uploads, submission review, freshness windows, six-stage material-flow activities, and calibration records. The API enforces project relationships, definition ownership, evidence project scope, required-evidence checks, assigned collectors, site/project matching, and idempotent device/file ingestion. See [Measurement collection and monitoring](MEASUREMENT_COLLECTION.md), the [bio-circular candidate measurement plan](PHASE_2_METRIC_CATALOG_PROPOSAL.md), and the [baseline measurement playbook](BASELINE_MEASUREMENT_PLAYBOOK.md) for unapproved, reusable project-type planning guides.
@@ -27,10 +29,13 @@ The authenticated Methodology Library is backed by this catalog, filters by sour
 
 ## Decisions still required for a complete pilot configuration
 
-- A Data Lead-approved metric list, units, intervals, assignments, device providers, and site/zone inventory.
-- The A–D rubric and the definitions of its scoring criteria, approved by the Verification Lead/Projects Admin.
-- Approved methodology/source/version records for each actual project.
-- Reviewer permissions and the role-specific handoff policy for external validators and certification partners.
+- Data Lead: approve the replacement-pilot metric list, units, intervals, assignments, device providers, and site/zone inventory. Meldak was dropped; do not use its values.
+- Verification Lead / Projects Admin: approve the A–D integrity rubric, scoring criteria, and cutoffs.
+- Verification Lead: approve methodology/source/version records and project-specific eligibility for each real project.
+- Operations / Reviewers: confirm reviewer permissions, role handoffs, and external validator/certification-partner accounts.
+- Product owner / Operations: complete the Foovante reference-role and matching Crevy local/staging walkthroughs for project developer, field agent, internal reviewer, and external verifier.
+
+The frontend push to `main` at `7a4a7f3` triggered CI run [#13](https://github.com/Foovante-Tech-Op/crevy-frontend/actions/runs/46573747532). The build stopped at the Trivy filesystem CRITICAL/HIGH gate, so the deploy job was skipped. Fix this pipeline failure and obtain a successful deployment before treating the frontend rollout as complete.
 
 Until these are set, the interfaces and records are available but remain empty or unapproved. The visible Admin onboarding questions have been mapped into Crevy's registration journey, though Crevy groups them differently from Foovante's named steps. Role walkthroughs require two sets of access: authorized Foovante role accounts or a guided reference walkthrough to see Foovante's project developer, field agent, internal reviewer, and external verifier screens; and separate local or staging Crevy accounts with corresponding roles and project assignments to validate Crevy's implemented routes, permissions, handoffs, and notifications. The Foovante Admin account cannot stand in for either set of role-specific views.
 
