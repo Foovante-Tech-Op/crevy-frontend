@@ -2,10 +2,11 @@
 
 import { Clock, MapPin } from "lucide-react";
 import Image from "next/image";
+import type { MarketplaceProject } from "@/lib/services/project-service";
 import RequestProjectInfoButton from "./RequestProjectInfoButton";
 
 interface ProjectDetailProps {
-  project: Record<string, any>;
+  project: MarketplaceProject;
   visual: { heroImage: string };
 }
 
@@ -54,7 +55,8 @@ export default function ProjectHero({ project, visual }: ProjectDetailProps) {
             ) : null}
             {registries.length ? (
               <span className="border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-300">
-                {registries.length > 1 ? "Registries: " : "Registry: "}{registries.join(", ")}
+                {registries.length > 1 ? "Registries: " : "Registry: "}
+                {registries.join(", ")}
               </span>
             ) : null}
             <span className="border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-300">
@@ -75,7 +77,8 @@ export default function ProjectHero({ project, visual }: ProjectDetailProps) {
             {vintages.length ? (
               <p className="flex items-center gap-2 text-slate-200">
                 <Clock size={14} className="text-brand" />
-                {vintages.length > 1 ? "Vintages" : "Vintage"} {vintages.join(", ")}
+                {vintages.length > 1 ? "Vintages" : "Vintage"}{" "}
+                {vintages.join(", ")}
               </p>
             ) : null}
           </div>
@@ -91,31 +94,43 @@ export default function ProjectHero({ project, visual }: ProjectDetailProps) {
           <div className="space-y-4">
             {availableCredits ? (
               <div className="flex items-end justify-between gap-4">
-                <span className="text-xs uppercase tracking-widest text-slate-400">Available credits</span>
+                <span className="text-xs uppercase tracking-widest text-slate-400">
+                  Available credits
+                </span>
                 <span className="font-mono text-xl font-bold tabular-nums">
-                  {availableCredits} <span className="text-xs font-normal text-slate-400">tCO₂e</span>
+                  {availableCredits}{" "}
+                  <span className="text-xs font-normal text-slate-400">
+                    tCO₂e
+                  </span>
                 </span>
               </div>
             ) : null}
             {price ? (
               <div className="flex items-end justify-between gap-4 border-t border-slate-800 pt-4">
-                <span className="text-xs uppercase tracking-widest text-slate-400">Recorded price</span>
+                <span className="text-xs uppercase tracking-widest text-slate-400">
+                  Recorded price
+                </span>
                 <span className="font-mono text-xl font-bold tabular-nums">
-                  {project.currencyCode ? `${project.currencyCode} ` : ""}{price}
-                  <span className="ml-1 text-xs font-normal text-slate-400">per credit</span>
+                  {project.currencyCode ? `${project.currencyCode} ` : ""}
+                  {price}
+                  <span className="ml-1 text-xs font-normal text-slate-400">
+                    per credit
+                  </span>
                 </span>
               </div>
             ) : null}
             {!availableCredits && !price ? (
               <p className="text-sm leading-relaxed text-slate-300">
-                Credit availability and pricing have not been published for this project.
+                Credit availability and pricing have not been published for this
+                project.
               </p>
             ) : null}
           </div>
 
           <RequestProjectInfoButton project={project} />
           <p className="text-center text-xs leading-relaxed text-slate-400">
-            This listing is for review and inquiries. It does not offer online purchase or contracting.
+            This listing is for review and inquiries. It does not offer online
+            purchase or contracting.
           </p>
         </aside>
       </div>

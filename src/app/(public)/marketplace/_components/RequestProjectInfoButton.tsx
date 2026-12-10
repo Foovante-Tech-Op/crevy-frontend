@@ -26,7 +26,8 @@ export default function RequestProjectInfoButton({
         category: "partnership_inquiry",
         title: `Project information request: ${project.name}`,
         description:
-          message.trim() || `Please contact me with information about ${project.name}.`,
+          message.trim() ||
+          `Please contact me with information about ${project.name}.`,
         contactEmail: contactEmail.trim(),
         metadata: {
           source: "marketplace_project_profile",
@@ -43,11 +44,16 @@ export default function RequestProjectInfoButton({
 
   if (submitted) {
     return (
-      <div className="border border-emerald-200 bg-emerald-50 p-5 text-emerald-950" role="status">
+      <div
+        className="border border-emerald-200 bg-emerald-50 p-5 text-emerald-950"
+        role="status"
+      >
         <p className="flex items-center gap-2 font-semibold">
           <CheckCircle2 size={18} /> Request received
         </p>
-        <p className="mt-1 text-sm">The team can follow up at {contactEmail}.</p>
+        <p className="mt-1 text-sm">
+          The team can follow up at {contactEmail}.
+        </p>
       </div>
     );
   }
@@ -73,7 +79,8 @@ export default function RequestProjectInfoButton({
           className="space-y-3 border border-slate-700 bg-slate-950 p-4"
         >
           <p className="text-sm text-slate-300">
-            Send an inquiry about {project.name}. A contact email is required so the team can reply.
+            Send an inquiry about {project.name}. A contact email is required so
+            the team can reply.
           </p>
           <label className="block space-y-1 text-xs text-slate-300">
             <span>Email</span>
@@ -102,7 +109,9 @@ export default function RequestProjectInfoButton({
             disabled={mutation.isPending}
             className="w-full rounded-none bg-white text-xs font-bold uppercase tracking-widest text-slate-950 hover:bg-brand"
           >
-            {mutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            {mutation.isPending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : null}
             Send request
           </Button>
         </form>

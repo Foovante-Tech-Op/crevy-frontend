@@ -46,6 +46,13 @@ export type MissingMeasurementPeriod = {
   missingReadings: number;
 };
 
+export type MarketplaceProject = {
+  id: string;
+  name: string;
+  code?: string | null;
+  [key: string]: any;
+};
+
 export const ProjectService = {
   // ─── Projects ──────────────────────────────────────────────────────────────
 
@@ -117,7 +124,7 @@ export const ProjectService = {
   getProjectMarketplaceDetail: async (id: string) => {
     // This will be used for the high-fidelity marketplace project detail page
     const response = await axiosClient.get(`/projects/marketplace/${id}`);
-    return response.data;
+    return response.data as { success: boolean; data: MarketplaceProject };
   },
 
   getProjectPriceHistory: async (projectId: string) => {
@@ -291,11 +298,12 @@ export const ProjectService = {
     projectId: string,
     limit = 50,
     window: "24h" | "7d" | "30d" | "90d" = "30d",
+    offset = 0,
   ) => {
     const response = await axiosClient.get(
       `/projects/${projectId}/measurements`,
       {
-        params: { limit, window },
+        params: { limit, window, offset },
       },
     );
     return response.data as {
@@ -304,6 +312,13 @@ export const ProjectService = {
         definitions: MeasurementDefinition[];
         observations: MeasurementObservation[];
         missingPeriods: MissingMeasurementPeriod[];
+        pagination: {
+          limit: number;
+          offset: number;
+          hasMore: boolean;
+          nextOffset: number | null;
+          truncated: boolean;
+        };
       };
     };
   },

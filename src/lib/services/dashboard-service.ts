@@ -3,8 +3,8 @@ import type {
   TDashboardAnalytics,
   TFinancialDashboard,
   TMrvDashboard,
-  TProjectOperationsDashboard,
   TOrganizationDashboard,
+  TProjectOperationsDashboard,
   TSuperAdminDashboard,
 } from "@/types/dashboard.types";
 import { axiosClient } from "../axiosClient";
@@ -48,10 +48,11 @@ export const DashboardService = {
     const response = await axiosClient.get("/dashboards/organization");
     return response.data.data;
   },
-  getProjectOperationsDashboard: async (): Promise<TProjectOperationsDashboard> => {
-    const response = await axiosClient.get("/dashboards/admin");
-    return response.data.data;
-  },
+  getProjectOperationsDashboard:
+    async (): Promise<TProjectOperationsDashboard> => {
+      const response = await axiosClient.get("/dashboards/admin");
+      return response.data.data;
+    },
   getMrvDashboard: async (): Promise<TMrvDashboard> => {
     const response = await axiosClient.get("/dashboards/mrv");
     return response.data.data;
@@ -61,7 +62,9 @@ export const DashboardService = {
     return response.data.data;
   },
   getAnalytics: async (days: 30 | 90 | 180): Promise<TDashboardAnalytics> => {
-    const response = await axiosClient.get("/dashboards/analytics", { params: { days } });
+    const response = await axiosClient.get("/dashboards/analytics", {
+      params: { days },
+    });
     return response.data.data;
   },
   /**

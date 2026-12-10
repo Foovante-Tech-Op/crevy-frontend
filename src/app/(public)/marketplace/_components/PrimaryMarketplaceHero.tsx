@@ -56,7 +56,9 @@ export default function PrimaryMarketplaceHero() {
 
             <h1 className="font-extrabold text-5xl md:text-7xl text-white leading-[1.05] tracking-tight mb-6 drop-shadow-lg">
               Environmental <br />
-              <span className="text-brand italic font-light pr-4">Projects.</span>
+              <span className="text-brand italic font-light pr-4">
+                Projects.
+              </span>
             </h1>
 
             <p className="text-lg md:text-xl text-slate-300 font-light leading-relaxed max-w-xl mb-10 drop-shadow-md">
@@ -74,7 +76,6 @@ export default function PrimaryMarketplaceHero() {
                 Dashboard
               </Link>
             </div>
-
           </div>
 
           {/* Right Column: Parallax Floating Bento Media */}

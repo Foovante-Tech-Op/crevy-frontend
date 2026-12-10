@@ -10,8 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ProjectService } from "@/lib/services/project-service";
 import { authClient } from "@/lib/auth";
+import { ProjectService } from "@/lib/services/project-service";
 
 type QueueItem = {
   id: string;
@@ -44,7 +44,11 @@ export default function ReviewerDashboard({ userName }: { userName: string }) {
       "measurement",
     ],
     ["Evidence awaiting review", queue?.documentsForReview ?? [], "evidence"],
-    ["Requirements assigned to you", queue?.assignedRequirements ?? [], "stage"],
+    [
+      "Requirements assigned to you",
+      queue?.assignedRequirements ?? [],
+      "stage",
+    ],
   ];
   const reviewCount =
     (queue?.submittedStagesForReview?.length ?? 0) +
@@ -62,7 +66,8 @@ export default function ReviewerDashboard({ userName }: { userName: string }) {
             Review queue
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {userName}, review submitted evidence and certification decisions assigned to authorized reviewers.
+            {userName}, review submitted evidence and certification decisions
+            assigned to authorized reviewers.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -74,15 +79,19 @@ export default function ReviewerDashboard({ userName }: { userName: string }) {
         <CardHeader>
           <CardTitle>Items awaiting your review</CardTitle>
           <CardDescription>
-            Counts are loaded from persisted submissions available to the reviewer role.
+            Counts are loaded from persisted submissions available to the
+            reviewer role.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {query.isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading review items.</p>
+            <p className="text-sm text-muted-foreground">
+              Loading review items.
+            </p>
           ) : query.isError ? (
             <p className="text-sm text-destructive" role="alert">
-              Review items could not be loaded. Check your review permissions or try again.
+              Review items could not be loaded. Check your review permissions or
+              try again.
             </p>
           ) : (
             <p className="text-4xl font-semibold tabular-nums">{reviewCount}</p>
@@ -95,7 +104,9 @@ export default function ReviewerDashboard({ userName }: { userName: string }) {
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
               <CardTitle>{title}</CardTitle>
-              <span className="text-xs text-muted-foreground">{items.length}</span>
+              <span className="text-xs text-muted-foreground">
+                {items.length}
+              </span>
             </div>
             <CardDescription>
               Project names and statuses come from the saved queue records.
@@ -103,18 +114,29 @@ export default function ReviewerDashboard({ userName }: { userName: string }) {
           </CardHeader>
           <CardContent className="space-y-2">
             {items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No items in this queue.</p>
+              <p className="text-sm text-muted-foreground">
+                No items in this queue.
+              </p>
             ) : (
               items.map((item) => (
-                <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
+                >
                   <div>
                     <p className="font-medium">
-                      {item.title ?? item.stageKey?.replace(/_/g, " ") ?? "Measurement submission"}
+                      {item.title ??
+                        item.stageKey?.replace(/_/g, " ") ??
+                        "Measurement submission"}
                     </p>
                     <p className="text-xs capitalize text-muted-foreground">
                       {item.project?.code ?? item.project?.name ?? ""}
-                      {item.status ? ` · ${item.status.replace(/_/g, " ")}` : ""}
-                      {item.dueAt ? ` · Due ${new Date(item.dueAt).toLocaleDateString()}` : ""}
+                      {item.status
+                        ? ` · ${item.status.replace(/_/g, " ")}`
+                        : ""}
+                      {item.dueAt
+                        ? ` · Due ${new Date(item.dueAt).toLocaleDateString()}`
+                        : ""}
                     </p>
                   </div>
                   {item.project?.id ? (

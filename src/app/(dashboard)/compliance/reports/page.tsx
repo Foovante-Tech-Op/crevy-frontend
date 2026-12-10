@@ -5,7 +5,13 @@ import { Download, FileSpreadsheet, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -23,6 +29,8 @@ import { getErrorMessage } from "@/lib/errors";
 import { ProjectService } from "@/lib/services/project-service";
 
 type ReportRow = Record<string, unknown>;
+const MEASUREMENT_PAGE_SIZE = 100;
+const MAX_REPORT_OBSERVATIONS = 10_000;
 const REPORT_COLUMNS = [
   "record_type",
   "project_name",
@@ -51,14 +59,19 @@ const REPORT_COLUMNS = [
 function csvValue(value: unknown) {
   if (value === null || value === undefined) return "";
   let text = typeof value === "object" ? JSON.stringify(value) : String(value);
-  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) text = `'${text}`;
+  const firstSignificantCharacter = text.trimStart()[0];
+  if (firstSignificantCharacter && "=+-@".includes(firstSignificantCharacter)) {
+    text = `'${text}`;
+  }
   return `"${text.replace(/"/g, '""')}"`;
 }
 
 function downloadCsv(filename: string, rows: ReportRow[]) {
   const csv = [
     REPORT_COLUMNS.join(","),
-    ...rows.map((row) => REPORT_COLUMNS.map((column) => csvValue(row[column])).join(",")),
+    ...rows.map((row) =>
+      REPORT_COLUMNS.map((column) => csvValue(row[column])).join(","),
+    ),
   ].join("\r\n");
   const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -84,18 +97,53 @@ export default function ComplianceReportsPage() {
     if (!projectId && projects.length) setProjectId(projects[0].id);
   }, [projectId, projects]);
 
-  const selectedProject = projects.find((project: any) => project.id === projectId);
+  const selectedProject = projects.find(
+    (project: any) => project.id === projectId,
+  );
 
   const handleExport = async () => {
     if (!selectedProject) return;
     setIsExporting(true);
     try {
-      const [measurementResponse, readinessResponse] = await Promise.all([
-        ProjectService.getProjectMeasurements(selectedProject.id, 100, window),
+      const [firstMeasurementPage, readinessResponse] = await Promise.all([
+        ProjectService.getProjectMeasurements(
+          selectedProject.id,
+          MEASUREMENT_PAGE_SIZE,
+          window,
+        ),
         ProjectService.getProjectReadiness(selectedProject.id),
       ]);
       const generatedAt = new Date().toISOString();
-      const measurementData = measurementResponse.data;
+      const measurementData = { ...firstMeasurementPage.data };
+      const observations = [...measurementData.observations];
+      let nextOffset = measurementData.pagination.nextOffset;
+      let pageDepthReached = measurementData.pagination.truncated;
+
+      while (nextOffset !== null) {
+        const page = await ProjectService.getProjectMeasurements(
+          selectedProject.id,
+          MEASUREMENT_PAGE_SIZE,
+          window,
+          nextOffset,
+        );
+        if (
+          observations.length + page.data.observations.length >
+          MAX_REPORT_OBSERVATIONS
+        ) {
+          throw new Error(
+            `This export exceeds ${MAX_REPORT_OBSERVATIONS.toLocaleString()} observations. Narrow the date window before exporting.`,
+          );
+        }
+        observations.push(...page.data.observations);
+        nextOffset = page.data.pagination.nextOffset;
+        pageDepthReached = page.data.pagination.truncated;
+      }
+      if (pageDepthReached) {
+        throw new Error(
+          "The API page-depth limit was reached. Narrow the date window before exporting.",
+        );
+      }
+      measurementData.observations = observations;
       const readiness = readinessResponse.data;
       const rows: ReportRow[] = [
         {
@@ -103,7 +151,7 @@ export default function ComplianceReportsPage() {
           project_name: selectedProject.name,
           project_code: selectedProject.code,
           generated_at: generatedAt,
-          notes: `Project-scoped source data export. Measurements include up to 100 records from the last ${window === "30d" ? "30" : "90"} days; no new calculations are performed.`,
+          notes: `Project-scoped source data export. Includes ${observations.length} measurement observations from the last ${window === "30d" ? "30" : "90"} days (maximum ${MAX_REPORT_OBSERVATIONS.toLocaleString()}); no new calculations are performed.`,
         },
         ...measurementData.definitions.map((definition) => ({
           record_type: "measurement_definition",
@@ -127,7 +175,9 @@ export default function ComplianceReportsPage() {
           name_or_metric: observation.metricName,
           value: observation.value,
           unit: observation.unit,
-          source_type: measurementData.definitions.find((definition) => definition.id === observation.definitionId)?.sourceType,
+          source_type: measurementData.definitions.find(
+            (definition) => definition.id === observation.definitionId,
+          )?.sourceType,
           source_reference: observation.sourceReference,
           recorded_by: observation.recordedBy,
           quality_status: observation.qualityStatus,
@@ -141,7 +191,9 @@ export default function ComplianceReportsPage() {
           project_code: selectedProject.code,
           generated_at: generatedAt,
           recorded_at: `${period.gapStart} to ${period.gapEnd}`,
-          name_or_metric: measurementData.definitions.find((definition) => definition.id === period.definitionId)?.name,
+          name_or_metric: measurementData.definitions.find(
+            (definition) => definition.id === period.definitionId,
+          )?.name,
           value: period.missingReadings,
           unit: "missing readings",
         })),
@@ -185,7 +237,11 @@ export default function ComplianceReportsPage() {
         })),
         ...(readiness.scoring
           ? Object.entries(readiness.scoring)
-              .filter(([, value]) => value === null || ["string", "number", "boolean"].includes(typeof value))
+              .filter(
+                ([, value]) =>
+                  value === null ||
+                  ["string", "number", "boolean"].includes(typeof value),
+              )
               .map(([key, value]) => ({
                 record_type: "saved_assessment_score",
                 project_name: selectedProject.name,
@@ -194,7 +250,8 @@ export default function ComplianceReportsPage() {
                 name_or_metric: key,
                 value,
                 recorded_at: readiness.scoring.calculatedAt,
-                notes: "Saved score value; refer to its calculation trail for inputs and interpretation.",
+                notes:
+                  "Saved score value; refer to its calculation trail for inputs and interpretation.",
               }))
           : []),
       ];
@@ -205,7 +262,10 @@ export default function ComplianceReportsPage() {
       );
     } catch (error) {
       toast.error("Report export failed", {
-        description: getErrorMessage(error, "The project report could not be generated."),
+        description: getErrorMessage(
+          error,
+          "The project report could not be generated.",
+        ),
       });
     } finally {
       setIsExporting(false);
@@ -219,9 +279,13 @@ export default function ComplianceReportsPage() {
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             <FileSpreadsheet className="h-4 w-4" /> Project reporting
           </p>
-          <h1 className="text-4xl font-semibold tracking-tight">Reports and data exports</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">
+            Reports and data exports
+          </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Export saved measurements, quality reviews, requirement gaps, certification stages, and integrity assessments for a project you can access.
+            Export saved measurements, quality reviews, requirement gaps,
+            certification stages, and integrity assessments for a project you
+            can access.
           </p>
         </header>
 
@@ -229,22 +293,35 @@ export default function ComplianceReportsPage() {
           <CardHeader>
             <CardTitle>Project source-data report</CardTitle>
             <CardDescription>
-              The CSV contains record definitions, source timestamps, responsible accounts, review state, and evidence references where saved.
+              The CSV contains record definitions, source timestamps,
+              responsible accounts, review state, and evidence references where
+              saved. It fetches measurements in pages and caps one export at
+              10,000 observations.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             {projectsQuery.isLoading ? (
-              <p className="text-sm text-muted-foreground">Loading projects you can access.</p>
+              <p className="text-sm text-muted-foreground">
+                Loading projects you can access.
+              </p>
             ) : projectsQuery.isError ? (
-              <p role="alert" className="text-sm text-destructive">Projects could not be loaded.</p>
+              <p role="alert" className="text-sm text-destructive">
+                Projects could not be loaded.
+              </p>
             ) : projects.length === 0 ? (
-              <p className="text-sm text-muted-foreground">There are no project records available to export for this account.</p>
+              <p className="text-sm text-muted-foreground">
+                There are no project records available to export for this
+                account.
+              </p>
             ) : (
               <div className="flex flex-wrap items-end gap-4">
-                <label className="grid min-w-64 gap-2 text-sm font-medium">
+                <label
+                  htmlFor="report-project"
+                  className="grid min-w-64 gap-2 text-sm font-medium"
+                >
                   Project
                   <Select value={projectId} onValueChange={setProjectId}>
-                    <SelectTrigger>
+                    <SelectTrigger id="report-project">
                       <SelectValue placeholder="Choose a project" />
                     </SelectTrigger>
                     <SelectContent>
@@ -256,17 +333,28 @@ export default function ComplianceReportsPage() {
                     </SelectContent>
                   </Select>
                 </label>
-                <label className="grid min-w-40 gap-2 text-sm font-medium">
+                <label
+                  htmlFor="report-window"
+                  className="grid min-w-40 gap-2 text-sm font-medium"
+                >
                   Reporting window
-                  <Select value={window} onValueChange={(value) => setWindow(value as "30d" | "90d")}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Select
+                    value={window}
+                    onValueChange={(value) => setWindow(value as "30d" | "90d")}
+                  >
+                    <SelectTrigger id="report-window">
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="30d">Last 30 days</SelectItem>
                       <SelectItem value="90d">Last 90 days</SelectItem>
                     </SelectContent>
                   </Select>
                 </label>
-                <Button onClick={handleExport} disabled={!selectedProject || isExporting}>
+                <Button
+                  onClick={handleExport}
+                  disabled={!selectedProject || isExporting}
+                >
                   <Download className="mr-2 h-4 w-4" />
                   {isExporting ? "Preparing CSV…" : "Download source-data CSV"}
                 </Button>
@@ -279,16 +367,24 @@ export default function ComplianceReportsPage() {
           <CardContent className="flex items-start gap-3 py-5 text-sm text-muted-foreground">
             <Tooltip>
               <TooltipTrigger asChild>
-                <button type="button" aria-label="Report coverage details" className="mt-0.5 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Report coverage details"
+                  className="mt-0.5 shrink-0"
+                >
                   <Info className="h-4 w-4" />
                 </button>
               </TooltipTrigger>
               <TooltipContent className="max-w-sm">
-                The source database does not contain an approved report template or complete pilot inputs for these outputs.
+                The source database does not contain an approved report template
+                or complete pilot inputs for these outputs.
               </TooltipContent>
             </Tooltip>
             <p>
-              This export reports stored source records only. It does not calculate methane/GHG totals, product efficacy, or a PDD. PDF/PDD generation remains out of scope until templates, calculations, and sign-off are agreed.
+              This export reports stored source records only. It does not
+              calculate methane/GHG totals, product efficacy, or a PDD. PDF/PDD
+              generation remains out of scope until templates, calculations, and
+              sign-off are agreed.
             </p>
           </CardContent>
         </Card>

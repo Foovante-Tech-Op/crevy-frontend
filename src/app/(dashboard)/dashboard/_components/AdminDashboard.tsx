@@ -107,7 +107,8 @@ export default function AdminDashboard({
   const displayCount = (
     query: { isLoading: boolean; isError: boolean },
     value: number | undefined,
-  ) => (query.isLoading ? "—" : query.isError ? "Unavailable" : String(value ?? 0));
+  ) =>
+    query.isLoading ? "—" : query.isError ? "Unavailable" : String(value ?? 0);
   const displayAmounts = (
     rows: { code: string; amount: string }[] | undefined,
   ) =>
@@ -229,7 +230,10 @@ export default function AdminDashboard({
             className="space-y-12"
           >
             {operationsQuery.isError && (
-              <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+              <p
+                role="alert"
+                className="border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+              >
                 Project operations metrics could not be loaded.
               </p>
             )}
@@ -246,7 +250,8 @@ export default function AdminDashboard({
                   label="Assigned Developers"
                   value={displayCount(
                     operationsQuery,
-                    operationsQuery.data?.kpi.assignedOriginators ?? totalDevelopers,
+                    operationsQuery.data?.kpi.assignedOriginators ??
+                      totalDevelopers,
                   )}
                   icon={Users}
                   trend="Registered project developers"
@@ -310,7 +315,10 @@ export default function AdminDashboard({
             className="space-y-12"
           >
             {mrvQuery.isError && (
-              <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+              <p
+                role="alert"
+                className="border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+              >
                 MRV metrics could not be loaded.
               </p>
             )}
@@ -338,7 +346,13 @@ export default function AdminDashboard({
                 />
                 <StatCard
                   label="AI Confidence (Avg)"
-                  value={mrvQuery.isLoading ? "—" : mrvQuery.isError ? "Unavailable" : mrvQuery.data?.kpi.aiConfidenceAvg ?? "—"}
+                  value={
+                    mrvQuery.isLoading
+                      ? "—"
+                      : mrvQuery.isError
+                        ? "Unavailable"
+                        : (mrvQuery.data?.kpi.aiConfidenceAvg ?? "—")
+                  }
                   unit={mrvQuery.data?.kpi.aiConfidenceAvg == null ? "" : "%"}
                   icon={ShieldCheck}
                   trend="Average saved confidence score"
@@ -364,7 +378,10 @@ export default function AdminDashboard({
             className="space-y-12"
           >
             {financialQuery.isError && (
-              <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+              <p
+                role="alert"
+                className="border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+              >
                 Financial metrics could not be loaded.
               </p>
             )}
@@ -381,13 +398,29 @@ export default function AdminDashboard({
               />
               <StatCard
                 label="Total Outstanding"
-                value={financialQuery.isLoading ? "—" : financialQuery.isError ? "Unavailable" : displayAmounts(financialQuery.data?.kpi.outstandingByCurrency)}
+                value={
+                  financialQuery.isLoading
+                    ? "—"
+                    : financialQuery.isError
+                      ? "Unavailable"
+                      : displayAmounts(
+                          financialQuery.data?.kpi.outstandingByCurrency,
+                        )
+                }
                 icon={Banknote}
                 trend="Outstanding total by recorded currency"
               />
               <StatCard
                 label="Platform Revenue"
-                value={financialQuery.isLoading ? "—" : financialQuery.isError ? "Unavailable" : displayAmounts(financialQuery.data?.kpi.platformRevenueByCurrency)}
+                value={
+                  financialQuery.isLoading
+                    ? "—"
+                    : financialQuery.isError
+                      ? "Unavailable"
+                      : displayAmounts(
+                          financialQuery.data?.kpi.platformRevenueByCurrency,
+                        )
+                }
                 icon={Banknote}
                 trend="Platform fees this month by currency"
               />

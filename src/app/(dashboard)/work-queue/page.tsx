@@ -99,7 +99,8 @@ export default function WorkQueuePage() {
                         href={
                           title === "Evidence awaiting review"
                             ? `/projects/${item.project.id}/evidence`
-                            : title.toLowerCase().includes("measurement") || title.toLowerCase().includes("reading")
+                            : title.toLowerCase().includes("measurement") ||
+                                title.toLowerCase().includes("reading")
                               ? `/data-collection?projectId=${item.project.id}`
                               : `/projects/${item.project.id}/readiness`
                         }

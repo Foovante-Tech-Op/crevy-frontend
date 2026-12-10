@@ -120,8 +120,14 @@ export interface TDashboardAnalytics {
       deviceDefinitions: number;
       fileImportDefinitions: number;
     };
-    onboardingWithin14Days: { percentage: number | null; unavailableReason: string | null };
-    submissionTimeliness: { percentage: number | null; unavailableReason: string | null };
+    onboardingWithin14Days: {
+      percentage: number | null;
+      unavailableReason: string | null;
+    };
+    submissionTimeliness: {
+      percentage: number | null;
+      unavailableReason: string | null;
+    };
   };
 }
 

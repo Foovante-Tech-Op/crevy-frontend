@@ -10,7 +10,8 @@ const displayValue = (value: unknown) => {
 };
 
 const displayList = (value: unknown) => {
-  if (Array.isArray(value)) return value.length ? value.map(String).join(", ") : null;
+  if (Array.isArray(value))
+    return value.length ? value.map(String).join(", ") : null;
   return displayValue(value);
 };
 
@@ -42,7 +43,9 @@ export default function ProjectStory({ project }: ProjectStoryProps) {
           </p>
         )}
         <p className="mt-8 max-w-2xl text-sm leading-relaxed text-slate-500">
-          Information on this page is limited to project and credit records currently available in Crevy. Request further details from the team if you need supporting documentation.
+          Information on this page is limited to project and credit records
+          currently available in Crevy. Request further details from the team if
+          you need supporting documentation.
         </p>
       </section>
 
@@ -53,14 +56,21 @@ export default function ProjectStory({ project }: ProjectStoryProps) {
         {facts.length ? (
           <dl className="space-y-4">
             {facts.map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-4 border-b border-slate-100 pb-3 last:border-0">
+              <div
+                key={label}
+                className="flex justify-between gap-4 border-b border-slate-100 pb-3 last:border-0"
+              >
                 <dt className="text-xs text-slate-500">{label}</dt>
-                <dd className="text-right text-xs font-semibold capitalize text-slate-900">{value}</dd>
+                <dd className="text-right text-xs font-semibold capitalize text-slate-900">
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
         ) : (
-          <p className="text-sm text-slate-500">No additional project details have been published.</p>
+          <p className="text-sm text-slate-500">
+            No additional project details have been published.
+          </p>
         )}
       </aside>
     </main>

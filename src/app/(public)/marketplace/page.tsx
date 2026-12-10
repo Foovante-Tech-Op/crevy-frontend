@@ -118,9 +118,7 @@ export default function MarketplacePage() {
   >[];
 
   const activeFilterCount = useMemo(
-    () =>
-      (filters.projectType ? 1 : 0) +
-      filters.sdgs.length,
+    () => (filters.projectType ? 1 : 0) + filters.sdgs.length,
     [filters.projectType, filters.sdgs],
   );
 

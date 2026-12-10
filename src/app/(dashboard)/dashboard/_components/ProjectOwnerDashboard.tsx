@@ -2,7 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { Activity, ArrowUpRight, FolderKanban, Plus, Waves } from "lucide-react";
+import {
+  Activity,
+  ArrowUpRight,
+  FolderKanban,
+  Plus,
+  Waves,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -20,7 +26,11 @@ const asNumber = (value: string | number | null | undefined) => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-export default function ProjectOwnerDashboard({ userName }: { userName: string }) {
+export default function ProjectOwnerDashboard({
+  userName,
+}: {
+  userName: string;
+}) {
   const { data: session } = authClient.useSession();
   const user = session?.user as TBetterAuthUser | undefined;
   const router = useRouter();
@@ -44,14 +54,19 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
   const projects = dashboard?.projects ?? [];
   const activities = dashboard?.activities ?? [];
   const creditByProject = useMemo(
-    () => new Map((dashboard?.credits ?? []).map((credit) => [credit.projectId, credit])),
+    () =>
+      new Map(
+        (dashboard?.credits ?? []).map((credit) => [credit.projectId, credit]),
+      ),
     [dashboard?.credits],
   );
   const projectById = useMemo(
     () => new Map(projects.map((project) => [project.id, project])),
     [projects],
   );
-  const activeProjects = projects.filter((project) => project.projectStatus === "active").length;
+  const activeProjects = projects.filter(
+    (project) => project.projectStatus === "active",
+  ).length;
   const assessmentValues = projects
     .map((project) => asNumber(project.assessmentCompletion))
     .filter((value): value is number => value !== null);
@@ -74,7 +89,8 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
             Welcome, {userName.split(" ")[0]}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Project status, assessment records, credit records, and assigned work.
+            Project status, assessment records, credit records, and assigned
+            work.
           </p>
         </div>
         {needsProfileCompletion ? (
@@ -83,7 +99,10 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
           </Button>
         ) : (
           <Button asChild>
-            <Link href="/projects/new"><Plus className="mr-2 h-4 w-4" />Register project</Link>
+            <Link href="/projects/new">
+              <Plus className="mr-2 h-4 w-4" />
+              Register project
+            </Link>
           </Button>
         )}
       </header>
@@ -94,7 +113,10 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
         </p>
       ) : null}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Project summary">
+      <section
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        aria-label="Project summary"
+      >
         <SummaryCard
           label="Projects in portfolio"
           value={dashboardQuery.isLoading ? "…" : String(projects.length)}
@@ -109,7 +131,11 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
           label="Assessment completion"
           value={dashboardQuery.isLoading ? "…" : meanAssessment}
           icon={<Activity className="h-4 w-4" />}
-          detail={assessmentValues.length ? `Mean of ${assessmentValues.length} saved project values` : "No saved assessment completion"}
+          detail={
+            assessmentValues.length
+              ? `Mean of ${assessmentValues.length} saved project values`
+              : "No saved assessment completion"
+          }
         />
         <SummaryCard
           label="Credits issued"
@@ -127,9 +153,13 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
           </CardHeader>
           <CardContent>
             {dashboardQuery.isLoading ? (
-              <p className="text-sm text-muted-foreground">Loading project records.</p>
+              <p className="text-sm text-muted-foreground">
+                Loading project records.
+              </p>
             ) : projects.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No projects are linked to this developer account yet.</p>
+              <p className="text-sm text-muted-foreground">
+                No projects are linked to this developer account yet.
+              </p>
             ) : (
               <div className="space-y-3">
                 {projects.map((project) => {
@@ -143,13 +173,20 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
                       className="flex w-full flex-wrap items-center justify-between gap-4 rounded-md border p-4 text-left hover:bg-muted/40"
                     >
                       <span>
-                        <span className="block font-medium">{project.name}</span>
+                        <span className="block font-medium">
+                          {project.name}
+                        </span>
                         <span className="text-xs text-muted-foreground">
-                          {project.code} · {project.projectType.replace(/_/g, " ")} · {project.projectStatus.replace(/_/g, " ")}
+                          {project.code} ·{" "}
+                          {project.projectType.replace(/_/g, " ")} ·{" "}
+                          {project.projectStatus.replace(/_/g, " ")}
                         </span>
                       </span>
                       <span className="text-right text-xs text-muted-foreground">
-                        <span className="block">Assessment {completion === null ? "—" : `${completion}%`}</span>
+                        <span className="block">
+                          Assessment{" "}
+                          {completion === null ? "—" : `${completion}%`}
+                        </span>
                         <span className="block">
                           {credits?.totalIssued
                             ? `${Number(credits.totalIssued).toLocaleString()} tCO₂e issued`
@@ -173,15 +210,39 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
           </CardHeader>
           <CardContent>
             {queueQuery.isLoading ? (
-              <p className="text-sm text-muted-foreground">Loading assigned work.</p>
+              <p className="text-sm text-muted-foreground">
+                Loading assigned work.
+              </p>
             ) : queueQuery.isError ? (
-              <p className="text-sm text-destructive">Work queue could not be loaded.</p>
+              <p className="text-sm text-destructive">
+                Work queue could not be loaded.
+              </p>
             ) : (
               <ul className="space-y-3 text-sm">
-                <li className="flex justify-between gap-2"><span>Open requirements</span><strong>{queueQuery.data?.data?.assignedRequirements?.length ?? 0}</strong></li>
-                <li className="flex justify-between gap-2"><span>Stages assigned</span><strong>{queueQuery.data?.data?.assignedStages?.length ?? 0}</strong></li>
-                <li className="flex justify-between gap-2"><span>Returned submissions</span><strong>{queueQuery.data?.data?.returnedMeasurements?.length ?? 0}</strong></li>
-                <li className="flex justify-between gap-2"><span>Overdue readings</span><strong>{queueQuery.data?.data?.dueMeasurements?.length ?? 0}</strong></li>
+                <li className="flex justify-between gap-2">
+                  <span>Open requirements</span>
+                  <strong>
+                    {queueQuery.data?.data?.assignedRequirements?.length ?? 0}
+                  </strong>
+                </li>
+                <li className="flex justify-between gap-2">
+                  <span>Stages assigned</span>
+                  <strong>
+                    {queueQuery.data?.data?.assignedStages?.length ?? 0}
+                  </strong>
+                </li>
+                <li className="flex justify-between gap-2">
+                  <span>Returned submissions</span>
+                  <strong>
+                    {queueQuery.data?.data?.returnedMeasurements?.length ?? 0}
+                  </strong>
+                </li>
+                <li className="flex justify-between gap-2">
+                  <span>Overdue readings</span>
+                  <strong>
+                    {queueQuery.data?.data?.dueMeasurements?.length ?? 0}
+                  </strong>
+                </li>
               </ul>
             )}
           </CardContent>
@@ -189,19 +250,32 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
       </section>
 
       <Card>
-        <CardHeader><CardTitle>Recent project activity</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Recent project activity</CardTitle>
+        </CardHeader>
         <CardContent>
           {dashboardQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading activity records.</p>
+            <p className="text-sm text-muted-foreground">
+              Loading activity records.
+            </p>
           ) : activities.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No project activities are recorded.</p>
+            <p className="text-sm text-muted-foreground">
+              No project activities are recorded.
+            </p>
           ) : (
             <ul className="divide-y">
               {activities.slice(0, 10).map((activity, index) => (
-                <li key={`${activity.projectId}-${activity.activityDate}-${index}`} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
-                  <span>{activity.name} · {projectById.get(activity.projectId)?.name ?? "Project"}</span>
+                <li
+                  key={`${activity.projectId}-${activity.activityDate}-${index}`}
+                  className="flex flex-wrap justify-between gap-2 py-3 text-sm"
+                >
+                  <span>
+                    {activity.name} ·{" "}
+                    {projectById.get(activity.projectId)?.name ?? "Project"}
+                  </span>
                   <span className="text-muted-foreground">
-                    {activity.activityStatus.replace(/_/g, " ")} · {format(new Date(activity.activityDate), "dd MMM yyyy")}
+                    {activity.activityStatus.replace(/_/g, " ")} ·{" "}
+                    {format(new Date(activity.activityDate), "dd MMM yyyy")}
                   </span>
                 </li>
               ))}
@@ -210,7 +284,9 @@ export default function ProjectOwnerDashboard({ userName }: { userName: string }
         </CardContent>
       </Card>
 
-      {profileModalOpen ? <CompleteProfileModal onClose={() => setProfileModalOpen(false)} /> : null}
+      {profileModalOpen ? (
+        <CompleteProfileModal onClose={() => setProfileModalOpen(false)} />
+      ) : null}
     </main>
   );
 }
@@ -236,9 +312,16 @@ function SummaryCard({
       </CardHeader>
       <CardContent>
         <p className="text-2xl font-semibold tabular-nums">
-          {value}{unit ? <span className="ml-2 text-xs font-normal text-muted-foreground">{unit}</span> : null}
+          {value}
+          {unit ? (
+            <span className="ml-2 text-xs font-normal text-muted-foreground">
+              {unit}
+            </span>
+          ) : null}
         </p>
-        {detail ? <p className="mt-2 text-xs text-muted-foreground">{detail}</p> : null}
+        {detail ? (
+          <p className="mt-2 text-xs text-muted-foreground">{detail}</p>
+        ) : null}
       </CardContent>
     </Card>
   );

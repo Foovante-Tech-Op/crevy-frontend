@@ -197,14 +197,33 @@ Implementation is merged into `main` at `7a4a7f3` and the temporary `phase-2-3-p
 
 ### Phase 6 — Integration, release hardening, and retirement readiness
 
+**Current status:** Phase 6 engineering work is on `phase-6-integration-hardening`.
+The backend build and TypeScript checks pass, as does frontend lint. A focused
+backend contract-test run passed before the dependency refresh; the latest rerun
+could not start because the shared test setup could not connect to PostgreSQL
+at `localhost:5433`. The frontend build reached static page generation but
+could not finish standalone tracing because the local disk filled. Operational
+acceptance also requires a replacement-pilot dataset, role-specific walkthrough
+accounts, and approved backup/restore policy. See
+[`docs/PHASE_6_RELEASE_GATES.md`](docs/PHASE_6_RELEASE_GATES.md).
+
 - [ ] Add approved source records for agreement-signing dates, reporting SLAs/submission due dates, field visits and reviewer dispositions, and device identity/heartbeat only after each data owner confirms definitions and retention.
 - [ ] Define assignment capacity, facility operating status, and the denominator/acceptance rule for any verification-readiness KPI before storing or displaying those values.
 - [ ] Agree the scoring policy, change authority, and versioning rules before exposing any runtime scoring-weight controls; preserve historical calculations and snapshots.
 - [ ] Add pagination or a reviewed full-period export path for large project CSV reports; create PDF/PDD and quantification templates only after method owners approve formulas, units, inputs, and disclosure text.
+  - [x] Add bounded offset pagination to measurement observations and have the CSV exporter fetch pages; exports are capped at 10,000 observations and include the exported count. Larger archival exports remain a later job/template decision.
 - [ ] Define and document typed frontend/backend contracts for new and changed endpoints, validation errors, pagination/filtering, and state transitions.
+  - [x] Document current analytics, work-queue, readiness, and measurement contracts; validate analytics, work-queue, and measurement responses at backend controller boundaries; see `docs/PHASE_6_CONTRACTS.md`.
+  - [x] Validate evidence list/download and state-transition response shapes; strip internal storage object keys from evidence records returned to clients.
+  - [ ] Add corresponding response contracts, pagination/filtering, and automated drift checks for every dashboard, queue, evidence, and measurement endpoint before production-scale use.
 - [ ] Add Drizzle schema changes only for validated persistent concepts (facility/zone, devices/sources, telemetry observations, monitoring plans/submissions, methodology versions, integrity grades, certification-stage history, file fingerprints/metadata); provide migrations, indexes, constraints, and rollback/recovery notes.
 - [ ] Backfill or map existing Crevy records safely; preserve existing project IDs, assessments, MRV records, evidence, audit events, and credit records.
 - [ ] Add unit/integration/contract/access-control coverage for calculations, ingestion, workflows, evidence integrity, and role/organization isolation.
+  - [x] Add focused analytics response-contract, date-range, authentication, and permission tests.
+  - [x] Add measurement pagination schema tests for defaults, coercion, and bounds.
+  - [x] Add measurement/queue response-contract tests for pagination and project/reviewer attribution.
+  - [x] Allow the `mrv_admin` reviewer to open only the readiness, measurement, submission, and evidence review surfaces for projects in the reviewer queue; keep project-admin scoping and write/assignment rules intact.
+  - [ ] Add boundary tests for project/organization isolation and every saved workflow transition.
 - [ ] Validate on replacement pilot data once available; exercise provider outage, stale data, invalid units, duplicate submissions, incomplete evidence, and unauthorized access.
 - [ ] Review backups and restore procedure, uptime/health instrumentation, alerting, secrets, performance, and security findings before launch.
 - [ ] Run a side-by-side role-by-role acceptance review against the approved parity matrix; log and close all P0/P1 differences and critical bugs.

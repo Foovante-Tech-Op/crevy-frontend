@@ -8,13 +8,18 @@ import { DashboardService } from "@/lib/services/dashboard-service";
 import { SectionLabel, StatCard } from "./Shared";
 
 function quantity(value: string | undefined) {
-  return value == null ? "—" : Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return value == null
+    ? "—"
+    : Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
 
 function currencyTotals(rows: { code: string; amount: string }[] | undefined) {
   if (!rows?.length) return "No purchases recorded";
   return rows
-    .map(({ code, amount }) => `${code} ${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)
+    .map(
+      ({ code, amount }) =>
+        `${code} ${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+    )
     .join(" · ");
 }
 
@@ -45,17 +50,21 @@ export default function OrgAdminDashboard({
         >
           <div className="max-w-2xl">
             <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-              {isAuditor ? "Organization auditor · Read only" : "Buyer portfolio"}
+              {isAuditor
+                ? "Organization auditor · Read only"
+                : "Buyer portfolio"}
             </p>
             <h1 className="text-4xl tracking-tight text-slate-900 md:text-5xl">
               {dashboard?.organization?.name ?? "Organization portfolio"}
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
-              View credit purchases, retired credits, and project records held by your organization.
+              View credit purchases, retired credits, and project records held
+              by your organization.
             </p>
             {dashboard?.organization && (
               <p className="mt-3 text-xs text-slate-500">
-                {dashboard.organization.memberCount} organization members · Signed in as {userName}
+                {dashboard.organization.memberCount} organization members ·
+                Signed in as {userName}
               </p>
             )}
           </div>
@@ -70,21 +79,33 @@ export default function OrgAdminDashboard({
         </motion.header>
 
         {dashboardQuery.isLoading && (
-          <p className="text-sm text-slate-500">Loading your organization records…</p>
+          <p className="text-sm text-slate-500">
+            Loading your organization records…
+          </p>
         )}
         {dashboardQuery.isError && (
-          <div role="alert" className="flex items-center justify-between border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div
+            role="alert"
+            className="flex items-center justify-between border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          >
             <span>Your organization dashboard could not be loaded.</span>
-            <button type="button" className="underline" onClick={() => void dashboardQuery.refetch()}>
+            <button
+              type="button"
+              className="underline"
+              onClick={() => void dashboardQuery.refetch()}
+            >
               Try again
             </button>
           </div>
         )}
-        {!dashboardQuery.isLoading && !dashboardQuery.isError && !dashboard?.organization && (
-          <div className="border border-slate-200 bg-white p-8 text-sm text-slate-600">
-            This account is not linked to an organization yet. Contact your organization administrator to request access.
-          </div>
-        )}
+        {!dashboardQuery.isLoading &&
+          !dashboardQuery.isError &&
+          !dashboard?.organization && (
+            <div className="border border-slate-200 bg-white p-8 text-sm text-slate-600">
+              This account is not linked to an organization yet. Contact your
+              organization administrator to request access.
+            </div>
+          )}
 
         {dashboard?.organization && (
           <>
@@ -113,29 +134,56 @@ export default function OrgAdminDashboard({
                 />
                 <StatCard
                   label="Net-zero progress"
-                  value={dashboard.netZero.percentage == null ? "—" : `${dashboard.netZero.percentage}%`}
+                  value={
+                    dashboard.netZero.percentage == null
+                      ? "—"
+                      : `${dashboard.netZero.percentage}%`
+                  }
                   icon={FileCheck2}
-                  trend={dashboard.netZero.goal == null ? "Set a target to calculate progress" : `${quantity(String(dashboard.netZero.current))} of ${quantity(String(dashboard.netZero.goal))} ${dashboard.netZero.unit}`}
+                  trend={
+                    dashboard.netZero.goal == null
+                      ? "Set a target to calculate progress"
+                      : `${quantity(String(dashboard.netZero.current))} of ${quantity(String(dashboard.netZero.goal))} ${dashboard.netZero.unit}`
+                  }
                 />
               </div>
             </section>
 
             <div className="grid gap-8 lg:grid-cols-2">
               <section className="border border-slate-200 bg-white p-6">
-                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-800">Portfolio projects</h2>
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-800">
+                  Portfolio projects
+                </h2>
                 {dashboard.portfolio.length === 0 ? (
-                  <p className="mt-5 text-sm text-slate-500">Completed credit purchases have not linked any projects to this portfolio yet.</p>
+                  <p className="mt-5 text-sm text-slate-500">
+                    Completed credit purchases have not linked any projects to
+                    this portfolio yet.
+                  </p>
                 ) : (
                   <ul className="mt-4 divide-y divide-slate-100">
                     {dashboard.portfolio.map((project) => (
-                      <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                      <li
+                        key={project.id}
+                        className="flex flex-wrap items-center justify-between gap-3 py-4"
+                      >
                         <div>
-                          <p className="font-medium text-slate-900">{project.name ?? "Project"}</p>
+                          <p className="font-medium text-slate-900">
+                            {project.name ?? "Project"}
+                          </p>
                           <p className="mt-1 text-xs capitalize text-slate-500">
-                            {[project.code, project.sector, project.projectStatus?.replaceAll("_", " ")].filter(Boolean).join(" · ")}
+                            {[
+                              project.code,
+                              project.sector,
+                              project.projectStatus?.replaceAll("_", " "),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </p>
                         </div>
-                        <Link href={`/marketplace/detail?id=${project.id}`} className="text-xs font-semibold text-brand-800 underline underline-offset-4">
+                        <Link
+                          href={`/marketplace/detail?id=${project.id}`}
+                          className="text-xs font-semibold text-brand-800 underline underline-offset-4"
+                        >
                           View project
                         </Link>
                       </li>
@@ -147,29 +195,52 @@ export default function OrgAdminDashboard({
               <section className="border border-slate-200 bg-white p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-800">Recent credit ledger</h2>
-                    <p className="mt-1 text-xs text-slate-500">Amounts remain grouped by their recorded currency.</p>
+                    <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-800">
+                      Recent credit ledger
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Amounts remain grouped by their recorded currency.
+                    </p>
                   </div>
-                  <Link href="/compliance/reports" className="text-xs font-semibold text-brand-800 underline underline-offset-4">
+                  <Link
+                    href="/compliance/reports"
+                    className="text-xs font-semibold text-brand-800 underline underline-offset-4"
+                  >
                     Reports
                   </Link>
                 </div>
                 {dashboard.transactions.length === 0 ? (
-                  <p className="mt-5 text-sm text-slate-500">No credit transactions are recorded for this organization.</p>
+                  <p className="mt-5 text-sm text-slate-500">
+                    No credit transactions are recorded for this organization.
+                  </p>
                 ) : (
                   <ul className="mt-4 divide-y divide-slate-100">
                     {dashboard.transactions.map((transaction) => (
-                      <li key={transaction.id} className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
+                      <li
+                        key={transaction.id}
+                        className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm"
+                      >
                         <div>
-                          <p className="font-medium text-slate-900">{quantity(transaction.quantity)} tCO₂e · {transaction.currency} {quantity(transaction.amount)}</p>
-                          <p className="mt-1 text-xs text-slate-500">{transaction.transactionRef} · {new Date(transaction.transactionDate).toLocaleDateString()} · {transaction.status}</p>
+                          <p className="font-medium text-slate-900">
+                            {quantity(transaction.quantity)} tCO₂e ·{" "}
+                            {transaction.currency}{" "}
+                            {quantity(transaction.amount)}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            {transaction.transactionRef} ·{" "}
+                            {new Date(
+                              transaction.transactionDate,
+                            ).toLocaleDateString()}{" "}
+                            · {transaction.status}
+                          </p>
                         </div>
                       </li>
                     ))}
                   </ul>
                 )}
                 <p className="mt-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                  Purchase value by currency: {currencyTotals(holdings?.spendByCurrency)}
+                  Purchase value by currency:{" "}
+                  {currencyTotals(holdings?.spendByCurrency)}
                 </p>
               </section>
             </div>

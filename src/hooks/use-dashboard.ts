@@ -1,7 +1,10 @@
 // src/hooks/use-dashboard.ts
 import { useQuery } from "@tanstack/react-query";
 import { DashboardService } from "@/lib/services/dashboard-service";
-import type { TDashboardAnalytics, TSuperAdminDashboard } from "@/types/dashboard.types";
+import type {
+  TDashboardAnalytics,
+  TSuperAdminDashboard,
+} from "@/types/dashboard.types";
 
 export function useDashboardAnalytics(days: 30 | 90 | 180) {
   return useQuery<TDashboardAnalytics>({

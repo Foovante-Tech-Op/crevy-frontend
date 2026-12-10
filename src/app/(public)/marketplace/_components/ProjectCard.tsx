@@ -35,7 +35,8 @@ export const ProjectCard = memo(function ProjectCard({
 }) {
   const projectType = String(project.projectType || "");
   const imageUrl = useMemo(
-    () => project.imageUrl || DEFAULT_IMAGES[projectType] || DEFAULT_IMAGES.default,
+    () =>
+      project.imageUrl || DEFAULT_IMAGES[projectType] || DEFAULT_IMAGES.default,
     [project.imageUrl, projectType],
   );
   const location = [project.region, project.country].filter(Boolean).join(", ");
@@ -61,7 +62,9 @@ export const ProjectCard = memo(function ProjectCard({
               <span className="border border-slate-800 bg-slate-950/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-white">
                 {projectType.replace(/_/g, " ")}
               </span>
-            ) : <span />}
+            ) : (
+              <span />
+            )}
             <span className="border border-slate-700 bg-slate-950/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-slate-200">
               Marketplace listing
             </span>
