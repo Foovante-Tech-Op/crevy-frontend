@@ -1,147 +1,124 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  Clock,
-  Info,
-  MapPin,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
+import { Clock, MapPin } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import RequestProjectInfoButton from "./RequestProjectInfoButton";
 
 interface ProjectDetailProps {
-  project: any;
-  visual: any;
+  project: Record<string, any>;
+  visual: { heroImage: string };
 }
 
+const formatNumber = (value: unknown) => {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toLocaleString() : null;
+};
+
 export default function ProjectHero({ project, visual }: ProjectDetailProps) {
+  const price = formatNumber(project.pricePerCredit);
+  const availableCredits = formatNumber(project.availableCredits);
+  const vintages: string[] = Array.isArray(project.vintages)
+    ? project.vintages.map(String)
+    : project.vintage
+      ? [String(project.vintage)]
+      : [];
+  const registries: string[] = Array.isArray(project.registries)
+    ? project.registries.map(String)
+    : project.registry
+      ? [String(project.registry)]
+      : [];
+  const location = [project.region, project.country].filter(Boolean).join(", ");
+
   return (
-    <div className="relative flex min-h-[90vh] flex-col justify-end overflow-hidden bg-slate-950 group border-b border-slate-900">
-      {/* ── Background Layer ── */}
-      <div className="absolute inset-0 z-0">
+    <section className="relative flex min-h-[80vh] flex-col justify-end overflow-hidden border-b border-slate-900 bg-slate-950 text-white">
+      <div className="absolute inset-0">
         <Image
           src={visual.heroImage}
-          alt={project.name}
+          alt=""
           fill
           priority
-          className="object-cover mix-blend-luminosity opacity-50 transition-transform duration-[3000ms] ease-out group-hover:scale-105"
+          sizes="100vw"
+          className="object-cover opacity-40 mix-blend-luminosity"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
       </div>
 
-      {/* ── Content Layer ── */}
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-end gap-16 p-8 lg:grid-cols-2 lg:p-20">
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-10 duration-1000">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="border border-slate-700 bg-slate-900/80 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-brand backdrop-blur-md rounded-none">
-              {project.projectType?.replace("_", " ")}
-            </span>
-            <span className="border border-slate-800 bg-slate-950/80 px-4 py-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-slate-300 backdrop-blur-md rounded-none">
-              Registry: VERRA
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-12 p-6 pb-16 lg:grid-cols-[1fr_24rem] lg:items-end lg:p-16">
+        <div className="space-y-7">
+          <div className="flex flex-wrap items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em]">
+            {project.projectType ? (
+              <span className="border border-slate-700 bg-slate-900/80 px-3 py-2 text-brand">
+                {String(project.projectType).replace(/_/g, " ")}
+              </span>
+            ) : null}
+            {registries.length ? (
+              <span className="border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-300">
+                {registries.length > 1 ? "Registries: " : "Registry: "}{registries.join(", ")}
+              </span>
+            ) : null}
+            <span className="border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-300">
+              Marketplace listing
             </span>
           </div>
 
-          <h1 className="text-5xl font-extrabold uppercase leading-[1.05] tracking-tight text-white lg:text-7xl">
-            {project.name.split(" ").map((word: string, i: number) => (
-              <span key={i} className={i === 0 ? "text-brand" : ""}>
-                {word}{" "}
-              </span>
-            ))}
+          <h1 className="max-w-4xl text-4xl font-extrabold uppercase leading-tight tracking-tight sm:text-6xl lg:text-7xl">
+            {project.name}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-8 border-l-2 border-brand pl-8">
-            <div>
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-                Geography
+          <div className="flex flex-wrap gap-x-8 gap-y-4 border-l-2 border-brand pl-5 text-sm">
+            {location ? (
+              <p className="flex items-center gap-2 text-slate-200">
+                <MapPin size={14} className="text-brand" /> {location}
               </p>
-              <p className="flex items-center gap-2 font-bold text-white uppercase text-sm tracking-wide">
-                <MapPin size={14} className="text-brand" /> {project.region},{" "}
-                {project.country}
+            ) : null}
+            {vintages.length ? (
+              <p className="flex items-center gap-2 text-slate-200">
+                <Clock size={14} className="text-brand" />
+                {vintages.length > 1 ? "Vintages" : "Vintage"} {vintages.join(", ")}
               </p>
-            </div>
-            <div>
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-                Vintage
-              </p>
-              <p className="flex items-center gap-2 font-mono font-bold text-white text-sm">
-                <Clock size={14} className="text-brand" /> 2024
-              </p>
-            </div>
-            <div>
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-                Status
-              </p>
-              <p className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-brand">
-                <ShieldCheck size={14} /> Institutionally Verified
-              </p>
-            </div>
+            ) : null}
           </div>
-        </div>
 
-        <div className="animate-in fade-in slide-in-from-right-10 duration-1000 delay-300">
-          <div className="relative space-y-8 overflow-hidden border border-slate-800 bg-slate-900/90 p-10 shadow-2xl backdrop-blur-xl group/card rounded-none">
-            <div className="absolute right-0 top-0 p-8 opacity-5 transition-transform duration-700 group-hover/card:rotate-6">
-              <Zap size={120} className="text-brand" />
-            </div>
-
-            <div className="flex justify-between items-start relative z-10">
-              <div>
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand">
-                  Market Price
-                </p>
-                <div className="flex items-baseline gap-2">
-                  <h3 className="text-5xl font-mono font-bold tracking-tight text-white tabular-nums">
-                    $52.00
-                  </h3>
-                  <span className="font-mono font-bold text-slate-400 text-sm">
-                    USD
-                  </span>
-                </div>
-                <p className="mt-1 text-[10px] font-mono uppercase tracking-widest text-slate-400">
-                  per verified tCO2e reduction
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 relative z-10">
-              <div className="border border-slate-800 bg-slate-950 p-4 rounded-none">
-                <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                  Available Supply
-                </p>
-                <p className="text-lg font-mono font-bold text-white tracking-tight tabular-nums">
-                  28,420 t
-                </p>
-              </div>
-              <div className="border border-slate-800 bg-slate-950 p-4 rounded-none">
-                <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                  Project Yield
-                </p>
-                <p className="text-lg font-mono font-bold text-white tracking-tight tabular-nums">
-                  4,800 t/yr
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href={`/marketplace/checkout?projectId=${project.id}`}
-              className="flex h-16 w-full items-center justify-center gap-3 bg-brand font-bold uppercase tracking-[0.2em] text-slate-900 text-xs shadow-xl transition-colors hover:bg-white rounded-none group/btn relative z-10"
-            >
-              Initiate Credit Acquisition
-              <ArrowUpRight
-                size={18}
-                className="transition-transform group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1"
-              />
-            </Link>
-
-            <p className="flex items-center justify-center gap-2 text-center text-[9px] font-mono uppercase tracking-widest text-slate-400 relative z-10">
-              <Info size={12} className="text-brand" /> Transactions anchored on
-              Polygon Mainnet
+          {project.description ? (
+            <p className="max-w-3xl text-base leading-relaxed text-slate-300">
+              {project.description}
             </p>
-          </div>
+          ) : null}
         </div>
+
+        <aside className="space-y-6 border border-slate-700 bg-slate-950/90 p-6 shadow-xl backdrop-blur">
+          <div className="space-y-4">
+            {availableCredits ? (
+              <div className="flex items-end justify-between gap-4">
+                <span className="text-xs uppercase tracking-widest text-slate-400">Available credits</span>
+                <span className="font-mono text-xl font-bold tabular-nums">
+                  {availableCredits} <span className="text-xs font-normal text-slate-400">tCO₂e</span>
+                </span>
+              </div>
+            ) : null}
+            {price ? (
+              <div className="flex items-end justify-between gap-4 border-t border-slate-800 pt-4">
+                <span className="text-xs uppercase tracking-widest text-slate-400">Recorded price</span>
+                <span className="font-mono text-xl font-bold tabular-nums">
+                  {project.currencyCode ? `${project.currencyCode} ` : ""}{price}
+                  <span className="ml-1 text-xs font-normal text-slate-400">per credit</span>
+                </span>
+              </div>
+            ) : null}
+            {!availableCredits && !price ? (
+              <p className="text-sm leading-relaxed text-slate-300">
+                Credit availability and pricing have not been published for this project.
+              </p>
+            ) : null}
+          </div>
+
+          <RequestProjectInfoButton project={project} />
+          <p className="text-center text-xs leading-relaxed text-slate-400">
+            This listing is for review and inquiries. It does not offer online purchase or contracting.
+          </p>
+        </aside>
       </div>
-    </div>
+    </section>
   );
 }

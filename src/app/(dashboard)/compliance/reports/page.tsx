@@ -1,137 +1,298 @@
 "use client";
 
-import { Download, FileText, Filter, Search, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Download, FileSpreadsheet, Info } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { getErrorMessage } from "@/lib/errors";
+import { ProjectService } from "@/lib/services/project-service";
+
+type ReportRow = Record<string, unknown>;
+const REPORT_COLUMNS = [
+  "record_type",
+  "project_name",
+  "project_code",
+  "generated_at",
+  "recorded_at",
+  "name_or_metric",
+  "value",
+  "unit",
+  "source_type",
+  "source_reference",
+  "recorded_by",
+  "quality_status",
+  "reviewed_by",
+  "reviewed_at",
+  "status",
+  "assignee_or_owner",
+  "due_at",
+  "rubric_version",
+  "evidence_references",
+  "notes",
+  "collection_frequency",
+  "expected_interval_minutes",
+];
+
+function csvValue(value: unknown) {
+  if (value === null || value === undefined) return "";
+  let text = typeof value === "object" ? JSON.stringify(value) : String(value);
+  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function downloadCsv(filename: string, rows: ReportRow[]) {
+  const csv = [
+    REPORT_COLUMNS.join(","),
+    ...rows.map((row) => REPORT_COLUMNS.map((column) => csvValue(row[column])).join(",")),
+  ].join("\r\n");
+  const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
 
 export default function ComplianceReportsPage() {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [projectId, setProjectId] = useState("");
+  const [window, setWindow] = useState<"30d" | "90d">("30d");
+  const [isExporting, setIsExporting] = useState(false);
+  const projectsQuery = useQuery({
+    queryKey: ["project-report-accessible-projects"],
+    queryFn: () => ProjectService.getProjects({ limit: 100 }),
+    staleTime: 60_000,
+  });
+  const projects = projectsQuery.data?.data ?? [];
 
-  // Empty until wired to real data. These were three invented reports, each
-  // labelled "Verified" with a plausible reference and tonnage — the most
-  // dangerous kind of placeholder on a compliance screen, since a buyer could
-  // reasonably read them as genuine audit artifacts.
-  const reports: {
-    ref: string;
-    period: string;
-    amount: string;
-    date: string;
-    status: string;
-  }[] = [];
+  useEffect(() => {
+    if (!projectId && projects.length) setProjectId(projects[0].id);
+  }, [projectId, projects]);
+
+  const selectedProject = projects.find((project: any) => project.id === projectId);
+
+  const handleExport = async () => {
+    if (!selectedProject) return;
+    setIsExporting(true);
+    try {
+      const [measurementResponse, readinessResponse] = await Promise.all([
+        ProjectService.getProjectMeasurements(selectedProject.id, 100, window),
+        ProjectService.getProjectReadiness(selectedProject.id),
+      ]);
+      const generatedAt = new Date().toISOString();
+      const measurementData = measurementResponse.data;
+      const readiness = readinessResponse.data;
+      const rows: ReportRow[] = [
+        {
+          record_type: "report_metadata",
+          project_name: selectedProject.name,
+          project_code: selectedProject.code,
+          generated_at: generatedAt,
+          notes: `Project-scoped source data export. Measurements include up to 100 records from the last ${window === "30d" ? "30" : "90"} days; no new calculations are performed.`,
+        },
+        ...measurementData.definitions.map((definition) => ({
+          record_type: "measurement_definition",
+          project_name: selectedProject.name,
+          project_code: selectedProject.code,
+          generated_at: generatedAt,
+          name_or_metric: definition.name,
+          unit: definition.unit,
+          source_type: definition.sourceType,
+          assignee_or_owner: definition.assignedCollectorId,
+          notes: definition.freshness,
+          collection_frequency: definition.collectionFrequency,
+          expected_interval_minutes: definition.expectedIntervalMinutes,
+        })),
+        ...measurementData.observations.map((observation) => ({
+          record_type: "measurement_observation",
+          project_name: selectedProject.name,
+          project_code: selectedProject.code,
+          generated_at: generatedAt,
+          recorded_at: observation.observedAt,
+          name_or_metric: observation.metricName,
+          value: observation.value,
+          unit: observation.unit,
+          source_type: measurementData.definitions.find((definition) => definition.id === observation.definitionId)?.sourceType,
+          source_reference: observation.sourceReference,
+          recorded_by: observation.recordedBy,
+          quality_status: observation.qualityStatus,
+          reviewed_by: observation.reviewedBy,
+          reviewed_at: observation.reviewedAt,
+          notes: observation.qualityNote || observation.notes,
+        })),
+        ...measurementData.missingPeriods.map((period) => ({
+          record_type: "measurement_gap",
+          project_name: selectedProject.name,
+          project_code: selectedProject.code,
+          generated_at: generatedAt,
+          recorded_at: `${period.gapStart} to ${period.gapEnd}`,
+          name_or_metric: measurementData.definitions.find((definition) => definition.id === period.definitionId)?.name,
+          value: period.missingReadings,
+          unit: "missing readings",
+        })),
+        ...(readiness.gaps ?? []).map((gap: any) => ({
+          record_type: "requirement_gap",
+          project_name: selectedProject.name,
+          project_code: selectedProject.code,
+          generated_at: generatedAt,
+          recorded_at: gap.updatedAt,
+          name_or_metric: gap.title,
+          status: gap.status,
+          assignee_or_owner: gap.assigneeId,
+          due_at: gap.dueAt,
+          evidence_references: gap.evidenceReferences,
+          notes: gap.description,
+        })),
+        ...(readiness.stages ?? []).map((stage: any) => ({
+          record_type: "certification_stage",
+          project_name: selectedProject.name,
+          project_code: selectedProject.code,
+          generated_at: generatedAt,
+          recorded_at: stage.updatedAt,
+          name_or_metric: stage.stageKey,
+          status: stage.status,
+          assignee_or_owner: stage.ownerId,
+          due_at: stage.dueAt,
+          evidence_references: stage.evidenceReferences,
+          notes: stage.blocker,
+        })),
+        ...(readiness.integrityHistory ?? []).map((grade: any) => ({
+          record_type: "integrity_assessment",
+          project_name: selectedProject.name,
+          project_code: selectedProject.code,
+          generated_at: generatedAt,
+          recorded_at: grade.assessmentMonth,
+          name_or_metric: grade.grade,
+          recorded_by: grade.reviewerId,
+          rubric_version: grade.rubricVersion,
+          evidence_references: grade.evidenceReferences,
+          notes: grade.notes,
+        })),
+        ...(readiness.scoring
+          ? Object.entries(readiness.scoring)
+              .filter(([, value]) => value === null || ["string", "number", "boolean"].includes(typeof value))
+              .map(([key, value]) => ({
+                record_type: "saved_assessment_score",
+                project_name: selectedProject.name,
+                project_code: selectedProject.code,
+                generated_at: generatedAt,
+                name_or_metric: key,
+                value,
+                recorded_at: readiness.scoring.calculatedAt,
+                notes: "Saved score value; refer to its calculation trail for inputs and interpretation.",
+              }))
+          : []),
+      ];
+
+      downloadCsv(
+        `${selectedProject.code || selectedProject.id}-source-data-${generatedAt.slice(0, 10)}.csv`,
+        rows,
+      );
+    } catch (error) {
+      toast.error("Report export failed", {
+        description: getErrorMessage(error, "The project report could not be generated."),
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   return (
-    <div className="max-w-7xl mx-auto py-12 px-6 space-y-12 animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row justify-between items-end gap-6 border-b border-slate-200 pb-12">
-        <div className="max-w-2xl">
-          <p className="text-brand-500 text-[10px] font-black uppercase tracking-[0.3em] mb-4 flex items-center gap-2">
-            <FileText size={14} /> Institutional Compliance Artifacts
+    <TooltipProvider>
+      <main className="mx-auto max-w-7xl space-y-8 px-6 py-12">
+        <header className="max-w-3xl space-y-3">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <FileSpreadsheet className="h-4 w-4" /> Project reporting
           </p>
-          <h1 className="text-5xl font-black text-slate-900 leading-[1.1] tracking-tighter uppercase italic">
-            Compliance <br /> Reports
-          </h1>
-          <p className="text-slate-500 font-medium text-lg mt-6 leading-relaxed">
-            Access and manage all generated ESG disclosure reports and impact
-            assessments.
+          <h1 className="text-4xl font-semibold tracking-tight">Reports and data exports</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Export saved measurements, quality reviews, requirement gaps, certification stages, and integrity assessments for a project you can access.
           </p>
-        </div>
-      </div>
+        </header>
 
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[300px]">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <Input
-              placeholder="Search by reference or reporting window..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-12 h-12 rounded-2xl border-slate-200 focus:ring-brand-500/20"
-            />
-          </div>
-          <Button
-            variant="outline"
-            className="h-12 px-6 rounded-2xl border-slate-200 font-bold text-xs gap-2"
-          >
-            <Filter size={16} /> Filter Results
-          </Button>
-        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>Project source-data report</CardTitle>
+            <CardDescription>
+              The CSV contains record definitions, source timestamps, responsible accounts, review state, and evidence references where saved.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {projectsQuery.isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading projects you can access.</p>
+            ) : projectsQuery.isError ? (
+              <p role="alert" className="text-sm text-destructive">Projects could not be loaded.</p>
+            ) : projects.length === 0 ? (
+              <p className="text-sm text-muted-foreground">There are no project records available to export for this account.</p>
+            ) : (
+              <div className="flex flex-wrap items-end gap-4">
+                <label className="grid min-w-64 gap-2 text-sm font-medium">
+                  Project
+                  <Select value={projectId} onValueChange={setProjectId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a project" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {projects.map((project: any) => (
+                        <SelectItem key={project.id} value={project.id}>
+                          {project.name} ({project.code})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </label>
+                <label className="grid min-w-40 gap-2 text-sm font-medium">
+                  Reporting window
+                  <Select value={window} onValueChange={(value) => setWindow(value as "30d" | "90d")}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="30d">Last 30 days</SelectItem>
+                      <SelectItem value="90d">Last 90 days</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </label>
+                <Button onClick={handleExport} disabled={!selectedProject || isExporting}>
+                  <Download className="mr-2 h-4 w-4" />
+                  {isExporting ? "Preparing CSV…" : "Download source-data CSV"}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-        <div className="bg-white border border-slate-200 rounded-[3rem] overflow-hidden shadow-sm">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-100">
-                <th className="px-10 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-                  Registry Reference
-                </th>
-                <th className="px-10 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-                  Reporting Window
-                </th>
-                <th className="px-10 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-                  Institutional Impact
-                </th>
-                <th className="px-10 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">
-                  Action
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50">
-              {reports.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={4}
-                    className="px-10 py-16 text-center text-sm text-slate-400"
-                  >
-                    No compliance reports yet. They'll appear here once credits
-                    have been retired against your portfolio.
-                  </td>
-                </tr>
-              )}
-              {reports.map((row, i) => (
-                <tr
-                  key={i}
-                  className="hover:bg-slate-50/50 transition-all group"
-                >
-                  <td className="px-10 py-8">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition-all shadow-sm">
-                        <FileText size={18} />
-                      </div>
-                      <div>
-                        <p className="font-black text-slate-900 tracking-tighter uppercase italic">
-                          {row.ref}
-                        </p>
-                        <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1 italic">
-                          Published: {row.date}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-10 py-8 uppercase tracking-[0.15em] font-bold text-slate-500 text-[10px]">
-                    {row.period}
-                  </td>
-                  <td className="px-10 py-8 text-slate-900 font-black tracking-tight">
-                    {row.amount}
-                  </td>
-                  <td className="px-10 py-8 text-right">
-                    <Button
-                      variant="outline"
-                      className="border-slate-200 text-slate-600 hover:bg-brand-600 hover:text-white px-6 py-2.5 h-auto rounded-xl transition-all font-black uppercase text-[10px] tracking-widest shadow-lg active:scale-95"
-                    >
-                      Download Artifact <Download size={14} className="ml-2" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="p-10 bg-slate-50 flex justify-center border-t border-slate-100">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-3">
-              <ShieldCheck size={16} className="text-brand-500" /> All artifacts
-              are cryptographically hashed and anchored to Polygon Mainnet.
+        <Card className="border-dashed">
+          <CardContent className="flex items-start gap-3 py-5 text-sm text-muted-foreground">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button type="button" aria-label="Report coverage details" className="mt-0.5 shrink-0">
+                  <Info className="h-4 w-4" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-sm">
+                The source database does not contain an approved report template or complete pilot inputs for these outputs.
+              </TooltipContent>
+            </Tooltip>
+            <p>
+              This export reports stored source records only. It does not calculate methane/GHG totals, product efficacy, or a PDD. PDF/PDD generation remains out of scope until templates, calculations, and sign-off are agreed.
             </p>
-          </div>
-        </div>
-      </div>
-    </div>
+          </CardContent>
+        </Card>
+      </main>
+    </TooltipProvider>
   );
 }

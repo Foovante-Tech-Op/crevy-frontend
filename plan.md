@@ -177,22 +177,30 @@ Implementation is merged into `main` at `7a4a7f3` and the temporary `phase-2-3-p
 
 ### Phase 5 — Dashboards, analytics, reporting, and buyer views
 
-- [ ] Replace hard-coded analytics data with backend aggregates from real project, measurement, verification, and user activity records.
-- [ ] Add role-specific dashboard cards and drilldowns for project owners, field agents, admins, reviewers, and buyers; show active users by role monthly.
-- [ ] Add a reviewer work queue for open requirements, evidence awaiting review, certification/lifecycle decisions, and field-visit acceptance or follow-up.
-- [ ] Provide admin-controlled user roles/approval, project-specific field-agent assignment and capacity, methodology records, governed scoring weights, and searchable audit history, subject to confirmed Crevy role design.
-- [ ] Include operational metrics: onboarding within 14 days of signing, data submissions complete/on time (target ≥90%), A/B integrity before verification, data gaps older than 14 days (target 0), stage aging, and verification readiness.
-- [ ] Add methodology/certification progress, facility/device status, readings freshness, data-quality trends, and exceptions with filters and time ranges.
-- [ ] Build project profiles for buyer review using only approved project type, credit type, vintage, volume, price/availability, standards, and confirmed integrity grade; never imply unconfirmed supply.
-- [ ] Add the reference report set where validated data exists: readiness/gap dossier, methane/GHG quantification, IoT/data-quality audit, circular mass-balance/product-efficacy report, and executive evidence pack.
-- [ ] Keep buyer marketplace V1 read-only with request-info/interest capture unless commercial leadership separately approves payment, settlement, or contracting scope.
-- [ ] Confirm CSV vs PDF/PDD report delivery milestones against actual validated generation needs.
-- [ ] Extend existing ESG/verification/retirement reports only where the new workflow requires fields or evidence; avoid duplicate report implementations.
-- [ ] Add exportable monthly/project reports with metric definitions, source timestamps, and data owner/reviewer attribution.
-- **Acceptance:** every KPI has a documented query/definition and updates from persisted data; access follows role and organization scopes; sample/demo values are removed from production paths.
+- [x] Replace hard-coded analytics data with backend aggregates from real project, measurement, verification, and user activity records. The Phase 5 analytics page/API is documented in `docs/PHASE_5_ANALYTICS.md`.
+- [x] Add role-specific dashboard cards and drilldowns for project owners, field agents, admins, reviewers, and buyers; show active users by role monthly.
+  - [x] Admin operations, MRV, finance, and organization dashboards now use persisted, permission-scoped records.
+- [x] Complete project-owner, field-agent, reviewer, and buyer acceptance views and document monthly active-user data quality. Buyer access is a public, read-only marketplace in V1, not an authenticated buyer dashboard; monthly active accounts use session activity and each account's current role.
+- [x] Add a reviewer work queue for assigned open requirements, pending evidence, submitted certification stages, and measurement submissions. Field-visit acceptance/follow-up is deferred because the current schema has no visit review or disposition record.
+- [x] Provide existing admin controls for user roles/approval, project-specific field-agent assignment, methodology records, and searchable audit history, subject to confirmed Crevy role design. Scoring weights remain code-versioned with saved calculation trails; runtime editing is deferred until the scoring policy and approval owner are agreed. Assignment capacity limits are not recorded and are deferred.
+- [x] Include supported operational metrics: A/B integrity before verification, data gaps older than 14 days (target 0), stage aging, and measurement freshness. Onboarding within 14 days of signing and submission timeliness (target ≥90%) remain explicitly unavailable because the database has no signed-agreement date or approved submission SLA; the dashboard leaves these blank with explanations. A separate verification-readiness percentage is deferred until its numerator, denominator, and acceptance rule are approved.
+- [x] Add methodology/certification progress, registered facility counts by saved type, readings freshness, data-quality trends, and exceptions with filters and time ranges. No device connectivity/heartbeat status is claimed because no device registry or heartbeat data exists.
+- [x] Build buyer project profiles from available saved project and credit records only, including published availability, recorded price/currency, registry, and vintage where present. Unconfirmed standards, integrity grades, and supply are omitted.
+- [x] Deliver the supported report set: project source-data CSV with timestamps, attribution, reviews, readiness gaps, stages, integrity history, and saved scores, plus the Phase 4 JSON evidence pack. Methane/GHG and circular mass-balance/product-efficacy calculations remain unavailable until validated methods and source data are approved; no derived values are fabricated.
+- [x] Keep buyer marketplace V1 read-only with request-info/interest capture unless commercial leadership separately approves payment, settlement, or contracting scope. Marketplace checkout and false purchase-success routes now redirect to the listings; profile/listing claims are limited to saved project and credit records. See `docs/PHASE_5_ANALYTICS.md`.
+- [x] Set report delivery for the validated current scope: CSV source-data export and Phase 4 JSON evidence pack. PDF/PDD generation is deferred until an approved template and validated calculation basis exist.
+- [x] Review existing ESG/verification/retirement reporting; use the existing evidence pack and source records without creating a duplicate report generator. Add future fields only when an approved reporting requirement needs them.
+- [x] Add exportable project reports with metric/record definitions, source timestamps, and data owner/reviewer attribution. The current CSV includes up to 100 observations in the selected 30- or 90-day window and states this limit in its metadata.
+- **Acceptance:** complete for the persisted-data scope. KPI definitions and known source gaps are documented; role-scoped pages/APIs use saved data; buyer claims are restricted to saved records. Unsupported metrics and calculations stay blank or absent and are carried into Phase 6 with their missing data/approval dependencies.
+
+**Phase 5 completion note:** remaining decisions are not represented as shipped capabilities. Phase 6 carries the missing visit disposition model, approved SLA/agreement-signing fields, assignment capacity policy, device registry/heartbeat and facility operating state, scoring-policy approval before any runtime weight editor, verification-readiness definition, full report pagination/templates, and end-to-end role acceptance on approved replacement-pilot data.
 
 ### Phase 6 — Integration, release hardening, and retirement readiness
 
+- [ ] Add approved source records for agreement-signing dates, reporting SLAs/submission due dates, field visits and reviewer dispositions, and device identity/heartbeat only after each data owner confirms definitions and retention.
+- [ ] Define assignment capacity, facility operating status, and the denominator/acceptance rule for any verification-readiness KPI before storing or displaying those values.
+- [ ] Agree the scoring policy, change authority, and versioning rules before exposing any runtime scoring-weight controls; preserve historical calculations and snapshots.
+- [ ] Add pagination or a reviewed full-period export path for large project CSV reports; create PDF/PDD and quantification templates only after method owners approve formulas, units, inputs, and disclosure text.
 - [ ] Define and document typed frontend/backend contracts for new and changed endpoints, validation errors, pagination/filtering, and state transitions.
 - [ ] Add Drizzle schema changes only for validated persistent concepts (facility/zone, devices/sources, telemetry observations, monitoring plans/submissions, methodology versions, integrity grades, certification-stage history, file fingerprints/metadata); provide migrations, indexes, constraints, and rollback/recovery notes.
 - [ ] Backfill or map existing Crevy records safely; preserve existing project IDs, assessments, MRV records, evidence, audit events, and credit records.

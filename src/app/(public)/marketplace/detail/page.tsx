@@ -9,7 +9,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectService } from "@/lib/services/project-service";
 import MarketplaceSEO from "../_components/MarketplaceSEO";
 import ProjectHero from "../_components/ProjectHero";
-import ProjectPriceChart from "../_components/ProjectPriceChart";
 import ProjectStory from "../_components/ProjectStory";
 
 // ─── Visual Mapping ──────────────────────────────────────────────────────────
@@ -57,26 +56,6 @@ function MarketplaceProjectDetailContent() {
     return PROJECT_VISUAL[project?.projectType] || PROJECT_VISUAL.default;
   }, [project?.projectType]);
 
-  // 2. Fetch Price History Data for Chart
-  const { data: priceHistoryRes } = useQuery({
-    queryKey: ["project-price-history", projectId],
-    queryFn: () => ProjectService.getProjectPriceHistory(projectId!),
-    enabled: !!projectRes,
-  });
-
-  // Mock price data if real history is unavailable for demo
-  const priceData = useMemo(() => {
-    if (priceHistoryRes?.data?.length > 0) return priceHistoryRes.data;
-    return [
-      { month: "Jul", price: 42.5 },
-      { month: "Aug", price: 44.2 },
-      { month: "Sep", price: 46.8 },
-      { month: "Oct", price: 45.0 },
-      { month: "Nov", price: 48.2 },
-      { month: "Dec", price: 52.0 },
-    ];
-  }, [priceHistoryRes]);
-
   if (isLoading) return <ProjectLoadingSkeleton />;
   if (isError || !project) return <ProjectNotFoundState />;
 
@@ -88,19 +67,12 @@ function MarketplaceProjectDetailContent() {
         description={project.description || ""}
         image={visual.heroImage}
         projectId={projectId!}
-        price="52.00"
       />
 
       {/* ── Institutional Hero ── */}
       <ProjectHero project={project} visual={visual} />
 
       <main className="relative z-20 bg-white border-t border-slate-200">
-        {/* ── Price Insight Section ── */}
-        <div className="max-w-7xl mx-auto px-6 lg:px-20 pt-16">
-          <ProjectPriceChart data={priceData} />
-        </div>
-
-        {/* ── Impact Narrative & Compliance ── */}
         <ProjectStory project={project} />
 
         <div className="pb-32 flex justify-center">

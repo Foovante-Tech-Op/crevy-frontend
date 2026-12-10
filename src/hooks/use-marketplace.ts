@@ -4,10 +4,9 @@ import { ProjectService } from "@/lib/services/project-service";
 export interface MarketplaceFilters {
   page?: number;
   limit?: number;
-  status?: string;
   projectType?: string;
   region?: string;
-  sdgs?: string;
+  sdg?: string;
   search?: string;
 }
 

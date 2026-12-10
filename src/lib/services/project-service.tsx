@@ -35,6 +35,8 @@ export type MeasurementObservation = {
   createdAt: string;
   qualityStatus?: "unreviewed" | "accepted" | "flagged" | "rejected";
   qualityNote?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
 };
 
 export type MissingMeasurementPeriod = {

@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { type Column, DataTable } from "@/components/DataTable";
+import { DashboardService } from "@/lib/services/dashboard-service";
 import {
   type ProjectOwnerRecord,
   ProjectOwnerService,
@@ -79,11 +80,45 @@ export default function AdminDashboard({
     staleTime: 30_000,
   });
 
+  const operationsQuery = useQuery({
+    queryKey: ["dashboard", "project-operations"],
+    queryFn: DashboardService.getProjectOperationsDashboard,
+    enabled: isProjectManager,
+    staleTime: 120_000,
+  });
+  const mrvQuery = useQuery({
+    queryKey: ["dashboard", "mrv"],
+    queryFn: DashboardService.getMrvDashboard,
+    enabled: isMrvAdmin,
+    staleTime: 120_000,
+  });
+  const financialQuery = useQuery({
+    queryKey: ["dashboard", "financials"],
+    queryFn: DashboardService.getFinancialDashboard,
+    enabled: isFinancialAdmin,
+    staleTime: 120_000,
+  });
+
   const developers: ProjectOwnerRecord[] = developersRes?.data ?? [];
   const totalDevelopers = developersRes?.total ?? 0;
   const pendingKycCount = developers.filter(
     (d) => d.verificationStatus === "pending",
   ).length;
+  const displayCount = (
+    query: { isLoading: boolean; isError: boolean },
+    value: number | undefined,
+  ) => (query.isLoading ? "—" : query.isError ? "Unavailable" : String(value ?? 0));
+  const displayAmounts = (
+    rows: { code: string; amount: string }[] | undefined,
+  ) =>
+    rows?.length
+      ? rows
+          .map(
+            ({ code, amount }) =>
+              `${code} ${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+          )
+          .join(" · ")
+      : "0";
 
   const developerColumns = useMemo<Column<ProjectOwnerRecord>[]>(
     () => [
@@ -193,6 +228,11 @@ export default function AdminDashboard({
             animate={{ opacity: 1 }}
             className="space-y-12"
           >
+            {operationsQuery.isError && (
+              <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                Project operations metrics could not be loaded.
+              </p>
+            )}
             <div>
               <SectionLabel
                 label="Project Vetting Overview"
@@ -204,27 +244,39 @@ export default function AdminDashboard({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200">
                 <StatCard
                   label="Assigned Developers"
-                  value={loadingDevelopers ? "—" : totalDevelopers.toString()}
+                  value={displayCount(
+                    operationsQuery,
+                    operationsQuery.data?.kpi.assignedOriginators ?? totalDevelopers,
+                  )}
                   icon={Users}
-                  trend="Active Entities"
+                  trend="Registered project developers"
                 />
                 <StatCard
                   label="Under Review"
-                  value={loadingDevelopers ? "—" : pendingKycCount.toString()}
+                  value={displayCount(
+                    operationsQuery,
+                    operationsQuery.data?.kpi.underReview,
+                  )}
                   icon={Layers}
-                  trend="Requires Action"
+                  trend="Projects with an open assessment"
                 />
                 <StatCard
                   label="Site Visits"
-                  value="—"
+                  value={displayCount(
+                    operationsQuery,
+                    operationsQuery.data?.kpi.siteVisits,
+                  )}
                   icon={ShieldCheck}
-                  trend="Not yet integrated"
+                  trend="Scheduled future field visits"
                 />
                 <StatCard
                   label="Pending KYC"
-                  value={loadingDevelopers ? "—" : pendingKycCount.toString()}
+                  value={displayCount(
+                    operationsQuery,
+                    operationsQuery.data?.kpi.pendingKyc ?? pendingKycCount,
+                  )}
                   icon={AlertTriangle}
-                  trend="Identities unchecked"
+                  trend="Project developers with pending verification"
                 />
               </div>
             </div>
@@ -257,34 +309,48 @@ export default function AdminDashboard({
             animate={{ opacity: 1 }}
             className="space-y-12"
           >
+            {mrvQuery.isError && (
+              <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                MRV metrics could not be loaded.
+              </p>
+            )}
             <div>
               <SectionLabel label="Verification Engine Telemetry" />
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200">
                 <StatCard
                   label="Pending Audits"
-                  value="12"
+                  value={displayCount(
+                    mrvQuery,
+                    mrvQuery.data?.kpi.pendingAudits,
+                  )}
                   icon={Radio}
-                  trend="Requires validation"
+                  trend="Flagged verification records"
                 />
                 <StatCard
-                  label="Yield to Issue"
-                  value="14"
-                  unit="Batches"
+                  label="Successful MRV checks"
+                  value={displayCount(
+                    mrvQuery,
+                    mrvQuery.data?.kpi.yieldToIssue,
+                  )}
+                  unit="Records"
                   icon={Leaf}
-                  trend="Awaiting anchor"
+                  trend="Persisted successful results"
                 />
                 <StatCard
                   label="AI Confidence (Avg)"
-                  value="98.2"
-                  unit="%"
+                  value={mrvQuery.isLoading ? "—" : mrvQuery.isError ? "Unavailable" : mrvQuery.data?.kpi.aiConfidenceAvg ?? "—"}
+                  unit={mrvQuery.data?.kpi.aiConfidenceAvg == null ? "" : "%"}
                   icon={ShieldCheck}
-                  trend="Highly secure"
+                  trend="Average saved confidence score"
                 />
                 <StatCard
                   label="Anomalous Flags"
-                  value="2"
+                  value={displayCount(
+                    mrvQuery,
+                    mrvQuery.data?.kpi.anomalousFlags,
+                  )}
                   icon={AlertTriangle}
-                  trend="Hardware alerts"
+                  trend="Saved anomalous result flags"
                 />
               </div>
             </div>
@@ -297,31 +363,42 @@ export default function AdminDashboard({
             animate={{ opacity: 1 }}
             className="space-y-12"
           >
+            {financialQuery.isError && (
+              <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                Financial metrics could not be loaded.
+              </p>
+            )}
             <SectionLabel label="Settlement & Liquidity" />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200">
               <StatCard
                 label="Pending Payouts"
-                value="8"
+                value={displayCount(
+                  financialQuery,
+                  financialQuery.data?.kpi.pendingPayouts,
+                )}
                 icon={Banknote}
-                trend="Awaiting release"
+                trend="Pending payout records"
               />
               <StatCard
                 label="Total Outstanding"
-                value="$42,800"
+                value={financialQuery.isLoading ? "—" : financialQuery.isError ? "Unavailable" : displayAmounts(financialQuery.data?.kpi.outstandingByCurrency)}
                 icon={Banknote}
-                trend="USD Equivalent"
+                trend="Outstanding total by recorded currency"
               />
               <StatCard
                 label="Platform Revenue"
-                value="$18,400"
+                value={financialQuery.isLoading ? "—" : financialQuery.isError ? "Unavailable" : displayAmounts(financialQuery.data?.kpi.platformRevenueByCurrency)}
                 icon={Banknote}
-                trend="Month-to-date"
+                trend="Platform fees this month by currency"
               />
               <StatCard
                 label="Active Frameworks"
-                value="14"
+                value={displayCount(
+                  financialQuery,
+                  financialQuery.data?.kpi.activeFrameworks,
+                )}
                 icon={Layers}
-                trend="Contracts"
+                trend="Active contracts"
               />
             </div>
           </motion.div>

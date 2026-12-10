@@ -7,7 +7,6 @@ interface MarketplaceSEOProps {
   description: string;
   image: string;
   projectId: string;
-  price: string;
 }
 
 export default function MarketplaceSEO({
@@ -15,7 +14,6 @@ export default function MarketplaceSEO({
   description,
   image,
   projectId,
-  price,
 }: MarketplaceSEOProps) {
   const fullTitle = `${title} — Crevy Carbon Marketplace`;
   const url = `https://crevy.app/marketplace/detail?id=${projectId}`;
@@ -26,7 +24,7 @@ export default function MarketplaceSEO({
       <meta name="description" content={description} />
 
       {/* Open Graph */}
-      <meta property="og:type" content="product" />
+      <meta property="og:type" content="website" />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={image} />
@@ -38,10 +36,6 @@ export default function MarketplaceSEO({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
-
-      {/* Product schema */}
-      <meta property="product:price:amount" content={price} />
-      <meta property="product:price:currency" content="USD" />
 
       <link rel="canonical" href={url} />
     </Head>

@@ -23,6 +23,7 @@ export default function WorkQueuePage() {
     ["Certification stages assigned to you", queue?.assignedStages ?? []],
     ["Monitoring readings overdue", queue?.dueMeasurements ?? []],
     ["Stages submitted for review", queue?.submittedStagesForReview ?? []],
+    ["Evidence awaiting review", queue?.documentsForReview ?? []],
     [
       "Measurement submissions for review",
       queue?.submittedMeasurementsForReview ?? [],
@@ -94,7 +95,15 @@ export default function WorkQueuePage() {
                   </div>
                   {item.project?.id ? (
                     <Button asChild size="sm" variant="outline">
-                      <Link href={`/projects/${item.project.id}/readiness`}>
+                      <Link
+                        href={
+                          title === "Evidence awaiting review"
+                            ? `/projects/${item.project.id}/evidence`
+                            : title.toLowerCase().includes("measurement") || title.toLowerCase().includes("reading")
+                              ? `/data-collection?projectId=${item.project.id}`
+                              : `/projects/${item.project.id}/readiness`
+                        }
+                      >
                         Open project
                       </Link>
                     </Button>

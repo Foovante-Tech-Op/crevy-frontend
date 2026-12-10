@@ -4,8 +4,10 @@ import { authClient } from "@/lib/auth";
 import { getDisplayName } from "@/lib/utils";
 import type { TBetterAuthUser } from "@/types/user.types";
 import AdminDashboard from "./_components/AdminDashboard";
+import FieldAgentDashboard from "./_components/FieldAgentDashboard";
 import OrgAdminDashboard from "./_components/OrgAdminDashboard";
 import ProjectOwnerDashboard from "./_components/ProjectOwnerDashboard";
+import ReviewerDashboard from "./_components/ReviewerDashboard";
 import SuperAdminDashboard from "./_components/SuperAdminDashboard";
 
 const LOADING_UI = (
@@ -64,9 +66,12 @@ export default function DashboardRouter() {
     case "admin":
     case "project_admin":
     case "project_manager":
-    case "mrv_admin":
     case "financial_admin":
       return <AdminDashboard userName={userName} role={role} />;
+    case "mrv_admin":
+      return <ReviewerDashboard userName={userName} />;
+    case "field_agent":
+      return <FieldAgentDashboard userName={userName} />;
     case "org_admin":
     case "sustainability_manager":
     case "org_auditor":
@@ -75,7 +80,7 @@ export default function DashboardRouter() {
     // `project_owner` is the older name kept for any session still carrying it.
     case "project_developer":
     case "project_owner":
-      return <ProjectOwnerDashboard userName={userName} role={role} />;
+      return <ProjectOwnerDashboard userName={userName} />;
     default:
       // Unknown role string coming from the DB — log it and fail visibly.
       console.error("[DashboardRouter] Unrecognised role:", role);

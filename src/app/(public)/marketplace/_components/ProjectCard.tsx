@@ -4,18 +4,6 @@ import { MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { memo, useMemo } from "react";
-import { cn } from "@/lib/utils";
-
-// ─── Types & Configuration (Cards) ──────────────────────────────────────────
-
-const TYPE_CONFIG: Record<string, { label: string }> = {
-  regenerative_agriculture: { label: "Regen. Agriculture" },
-  reforestation: { label: "Reforestation" },
-  renewable_energy: { label: "Renewable Energy" },
-  biochar: { label: "Biochar" },
-  blue_carbon: { label: "Blue Carbon" },
-  waste_management: { label: "Waste Management" },
-};
 
 const DEFAULT_IMAGES: Record<string, string> = {
   regenerative_agriculture:
@@ -34,175 +22,90 @@ const DEFAULT_IMAGES: Record<string, string> = {
     "https://images.pexels.com/photos/1072824/pexels-photo-1072824.jpeg?auto=compress&cs=tinysrgb&w=800",
 };
 
-const STATUS_CONFIG: Record<
-  string,
-  { label: string; style: string; dot: string }
-> = {
-  approved: {
-    label: "Verified",
-    style: "border-brand bg-brand/10 text-slate-900 font-bold",
-    dot: "bg-brand animate-pulse",
-  },
-  submitted: {
-    label: "Pending Review",
-    style: "border-slate-300 bg-slate-100 text-slate-600",
-    dot: "bg-slate-400",
-  },
-  active: {
-    label: "Pre-Verified",
-    style: "border-slate-800 bg-slate-900 text-white",
-    dot: "bg-brand animate-pulse",
-  },
-  verified: {
-    label: "Verified",
-    style: "border-brand bg-brand/10 text-slate-900 font-bold",
-    dot: "bg-brand animate-pulse",
-  },
+const formatNumber = (value: unknown) => {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toLocaleString() : null;
 };
-
-// ─── Project Card Component ───────────────────────────────────────────────────
 
 export const ProjectCard = memo(function ProjectCard({
   project,
 }: {
   project: Record<string, any>;
 }) {
-  const typeConfig = useMemo(
-    () =>
-      TYPE_CONFIG[project.projectType] ?? TYPE_CONFIG.regenerative_agriculture,
-    [project.projectType],
-  );
-  const statusConfig = useMemo(
-    () => STATUS_CONFIG[project.status] ?? STATUS_CONFIG.submitted,
-    [project.status],
-  );
+  const projectType = String(project.projectType || "");
   const imageUrl = useMemo(
-    () =>
-      project.imageUrl ||
-      DEFAULT_IMAGES[project.projectType] ||
-      DEFAULT_IMAGES.default,
-    [project.imageUrl, project.projectType],
+    () => project.imageUrl || DEFAULT_IMAGES[projectType] || DEFAULT_IMAGES.default,
+    [project.imageUrl, projectType],
   );
-
-  const price = useMemo(
-    () =>
-      parseFloat(
-        project.pricePerCredit || project.pricePerTonne || "0",
-      ).toFixed(2),
-    [project.pricePerCredit, project.pricePerTonne],
-  );
-  const volume = useMemo(
-    () => parseFloat(project.availableCredits || "0").toLocaleString(),
-    [project.availableCredits],
-  );
+  const location = [project.region, project.country].filter(Boolean).join(", ");
+  const volume = formatNumber(project.availableCredits);
+  const price = formatNumber(project.pricePerCredit || project.pricePerTonne);
 
   return (
     <Link
-      href={`/marketplace/project/${project.slug || project.id}`}
-      className="block group outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+      href={`/marketplace/detail?id=${encodeURIComponent(project.id)}`}
+      className="group block h-full outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
     >
-      <article className="bg-white border border-slate-200 hover:border-slate-900 transition-colors duration-300 h-full flex flex-col relative rounded-none shadow-sm hover:shadow-md">
-        {/* ── Editorial Image Header ─────────────────────────────────────── */}
+      <article className="relative flex h-full flex-col border border-slate-200 bg-white shadow-sm transition-colors hover:border-slate-900 hover:shadow-md">
         <div className="relative h-64 overflow-hidden bg-slate-950">
           <Image
             src={imageUrl}
-            alt={project.name}
+            alt=""
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-            className="object-cover mix-blend-luminosity opacity-80 transition-transform duration-1000 group-hover:scale-105 group-hover:mix-blend-normal group-hover:opacity-100"
+            className="object-cover opacity-80 transition duration-700 group-hover:scale-105 group-hover:opacity-100"
           />
-
-          <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-10">
-            <span className="bg-slate-950/90 text-white px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] border border-slate-800 rounded-none">
-              {typeConfig.label}
-            </span>
-            <span
-              className={cn(
-                "px-2.5 py-1 text-[9px] uppercase tracking-[0.2em] border flex items-center gap-1.5 rounded-none font-mono",
-                statusConfig.style,
-              )}
-            >
-              <span
-                className={cn("w-1.5 h-1.5 rounded-none", statusConfig.dot)}
-              ></span>
-              {statusConfig.label}
+          <div className="absolute left-4 right-4 top-4 flex justify-between gap-2">
+            {projectType ? (
+              <span className="border border-slate-800 bg-slate-950/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-white">
+                {projectType.replace(/_/g, " ")}
+              </span>
+            ) : <span />}
+            <span className="border border-slate-700 bg-slate-950/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-slate-200">
+              Marketplace listing
             </span>
           </div>
         </div>
 
-        {/* ── Data Dossier ──────────────────────────────────────────────── */}
-        <div className="p-6 flex-1 flex flex-col">
-          <div className="mb-6 flex-1">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-500 uppercase tracking-[0.2em] mb-3">
-              <MapPin className="w-3.5 h-3.5 text-brand" />
-              {project.region || project.location || "Africa Region"}
-            </div>
-            <h3 className="font-extrabold text-2xl text-slate-900 leading-tight tracking-tight mb-3 line-clamp-2 group-hover:text-brand transition-colors">
-              {project.name}
-            </h3>
-            <p className="text-slate-600 text-sm leading-relaxed line-clamp-2 font-light">
-              {project.description ||
-                "High-integrity carbon sequestration executing verified nature-based methodology."}
+        <div className="flex flex-1 flex-col p-6">
+          {location ? (
+            <p className="mb-3 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.15em] text-slate-500">
+              <MapPin className="h-3.5 w-3.5 text-brand" /> {location}
             </p>
-          </div>
+          ) : null}
+          <h2 className="mb-3 line-clamp-2 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 transition-colors group-hover:text-brand">
+            {project.name}
+          </h2>
+          {project.description ? (
+            <p className="mb-6 line-clamp-3 text-sm leading-relaxed text-slate-600">
+              {project.description}
+            </p>
+          ) : null}
 
-          {/* Metrics Grid */}
-          <div className="grid grid-cols-2 gap-px bg-slate-200 border border-slate-200 mb-6">
-            <div className="bg-slate-50 p-3">
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-1">
-                Available Vol.
-              </p>
-              <p className="font-mono text-slate-900 font-bold tabular-nums">
-                {volume}{" "}
-                <span className="text-[10px] text-slate-500 font-normal">
-                  tCO₂e
-                </span>
-              </p>
-            </div>
-            <div className="bg-slate-50 p-3">
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-1">
-                Area Coverage
-              </p>
-              <p className="font-mono text-slate-900 font-bold tabular-nums">
-                {Number(project.totalAreaHectares || 0).toLocaleString()}{" "}
-                <span className="text-[10px] text-slate-500 font-normal">
-                  ha
-                </span>
-              </p>
-            </div>
-          </div>
-
-          {/* Acquisition Footer */}
-          <div className="flex items-end justify-between pt-4 border-t border-slate-200 mt-auto">
+          <div className="mt-auto grid grid-cols-2 gap-3 border-y border-slate-200 py-4">
             <div>
-              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">
-                Asset Price
+              <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Available credits
               </p>
-              <div className="flex items-baseline gap-1">
-                <span className="text-2xl font-mono text-slate-900 font-bold tabular-nums">
-                  ${price}
-                </span>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  / Tonne
-                </span>
-              </div>
+              <p className="font-mono font-bold tabular-nums text-slate-900">
+                {volume ? `${volume} tCO₂e` : "Not published"}
+              </p>
             </div>
-
-            <button
-              type="button"
-              tabIndex={-1}
-              className={cn(
-                "px-5 py-3 text-[10px] font-bold uppercase tracking-[0.2em] transition-all rounded-none",
-                project.status === "approved" || project.status === "verified"
-                  ? "bg-brand text-slate-900 hover:bg-slate-900 hover:text-white"
-                  : "bg-slate-900 text-white hover:bg-brand hover:text-slate-900",
-              )}
-            >
-              {project.status === "approved" || project.status === "verified"
-                ? "Acquire Asset"
-                : "View Prospectus"}
-            </button>
+            <div>
+              <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Recorded price
+              </p>
+              <p className="font-mono font-bold tabular-nums text-slate-900">
+                {price
+                  ? `${project.currencyCode ? `${project.currencyCode} ` : ""}${price}`
+                  : "Not published"}
+              </p>
+            </div>
           </div>
+          <span className="mt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-700 group-hover:text-slate-950">
+            View project details →
+          </span>
         </div>
       </article>
     </Link>

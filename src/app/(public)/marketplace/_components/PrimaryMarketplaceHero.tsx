@@ -1,30 +1,12 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Activity, Globe2, History, LucideLayoutDashboard } from "lucide-react";
+import { LucideLayoutDashboard } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 // Add your LiquidEther import here
 import LiquidEther from "@/components/LiquidEther";
-
-const HERO_STATS = [
-  {
-    value: "100%",
-    label: "Digital dMRV Pipeline",
-    icon: <Activity size={16} />,
-  },
-  {
-    value: "0%",
-    label: "Double-Counting Risk",
-    icon: <Globe2 size={16} />,
-  },
-  {
-    value: "100Y",
-    label: "Target Durability Epoch",
-    icon: <History size={16} />,
-  },
-];
 
 export default function PrimaryMarketplaceHero() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -68,19 +50,19 @@ export default function PrimaryMarketplaceHero() {
             <div className="inline-flex items-center gap-3 px-4 py-2 border border-slate-700 bg-foreground/80 mb-8 max-w-max rounded-none backdrop-blur-md">
               <span className="w-2 h-2 bg-brand animate-pulse rounded-none" />
               <span className="text-white text-[10px] font-mono font-bold tracking-[0.2em] uppercase">
-                Pre-Pilot Telemetry: Primary Marketplace Intent
+                Project listings for review and inquiry
               </span>
             </div>
 
             <h1 className="font-extrabold text-5xl md:text-7xl text-white leading-[1.05] tracking-tight mb-6 drop-shadow-lg">
-              Curated Environmental <br />
-              <span className="text-brand italic font-light pr-4">Assets.</span>
+              Environmental <br />
+              <span className="text-brand italic font-light pr-4">Projects.</span>
             </h1>
 
             <p className="text-lg md:text-xl text-slate-300 font-light leading-relaxed max-w-xl mb-10 drop-shadow-md">
-              Acquire verified carbon credits directly from high-integrity
-              projects. Every asset is planned to be strictly audited,
-              satellite-verified, and structured for immutable retirement.
+              Explore project information currently published in Crevy and send
+              the team a request for additional details. Listings are for review
+              and inquiry; online purchase and contracting are not available.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 mb-16">
@@ -93,22 +75,6 @@ export default function PrimaryMarketplaceHero() {
               </Link>
             </div>
 
-            {/* Stats Block */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-8 border-t border-slate-800/80">
-              {HERO_STATS.map((s, idx) => (
-                <div key={idx} className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 text-brand mb-1">
-                    {s.icon}
-                    <span className="text-2xl font-mono text-white font-bold tabular-nums leading-none">
-                      {s.value}
-                    </span>
-                  </div>
-                  <p className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-muted-foreground">
-                    {s.label}
-                  </p>
-                </div>
-              ))}
-            </div>
           </div>
 
           {/* Right Column: Parallax Floating Bento Media */}

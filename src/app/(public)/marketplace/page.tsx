@@ -20,7 +20,6 @@ import {
 } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { PROJECT_TYPES, SDGS } from "@/constants/new-project";
 import { useMarketplace } from "@/hooks/use-marketplace";
 import { cn } from "@/lib/utils";
@@ -32,7 +31,6 @@ import { ProjectCard } from "./_components/ProjectCard";
 interface FilterState {
   region: string;
   projectType: string;
-  status: string;
   search: string;
   sdgs: string[];
 }
@@ -45,7 +43,6 @@ type FilterAction =
 const INITIAL_FILTERS: FilterState = {
   region: "",
   projectType: "",
-  status: "",
   search: "",
   sdgs: [],
 };
@@ -71,12 +68,6 @@ function filterReducer(state: FilterState, action: FilterAction): FilterState {
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 // const _REGIONS = ["Africa", "West Africa", "East Africa", "Southern Africa"];
-const STATUSES = [
-  { value: "approved", label: "Verified" },
-  { value: "submitted", label: "Pending Review" },
-  { value: "active", label: "Pre-Verified" },
-];
-
 // ─── Page Component ───────────────────────────────────────────────────────────
 
 export default function MarketplacePage() {
@@ -100,7 +91,6 @@ export default function MarketplacePage() {
       lenis?.start();
     };
   }, [mobileFiltersOpen, lenis]);
-  const [sortBy, setSortBy] = useState<"newest" | "impact" | "price">("newest");
   const searchRef = useRef<HTMLInputElement>(null);
 
   const deferredSearch = useDeferredValue(filters.search);
@@ -109,14 +99,12 @@ export default function MarketplacePage() {
     () => ({
       // region: filters.region || undefined,
       projectType: filters.projectType || undefined,
-      status: filters.status || undefined,
       search: deferredSearch.trim() || undefined,
-      sdgs: filters.sdgs.length > 0 ? filters.sdgs.join(",") : undefined,
+      sdg: filters.sdgs.length > 0 ? filters.sdgs.join(",") : undefined,
     }),
     [
       // filters.region,
       filters.projectType,
-      filters.status,
       deferredSearch,
       filters.sdgs,
     ],
@@ -124,32 +112,16 @@ export default function MarketplacePage() {
 
   const { data: projects, isLoading } = useMarketplace(queryFilters);
 
-  const sortedProjects = useMemo(() => {
-    const safeProjects = Array.isArray(projects) ? projects : [];
-    const clone = [...safeProjects] as Record<string, any>[];
-
-    if (sortBy === "impact") {
-      clone.sort(
-        (a, b) =>
-          Number(b.estimatedTotalTco2e || 0) -
-          Number(a.estimatedTotalTco2e || 0),
-      );
-    } else if (sortBy === "price") {
-      clone.sort(
-        (a, b) =>
-          Number(a.pricePerCredit || a.pricePerTonne || 0) -
-          Number(b.pricePerCredit || b.pricePerTonne || 0),
-      );
-    }
-    return clone;
-  }, [projects, sortBy]);
+  const sortedProjects = (Array.isArray(projects) ? projects : []) as Record<
+    string,
+    any
+  >[];
 
   const activeFilterCount = useMemo(
     () =>
       (filters.projectType ? 1 : 0) +
-      (filters.status ? 1 : 0) +
       filters.sdgs.length,
-    [filters.projectType, filters.status, filters.sdgs],
+    [filters.projectType, filters.sdgs],
   );
 
   // const setRegion = useCallback(
@@ -158,10 +130,6 @@ export default function MarketplacePage() {
   // );
   const setProjectType = useCallback(
     (v: string) => dispatch({ type: "SET", key: "projectType", value: v }),
-    [],
-  );
-  const setStatus = useCallback(
-    (v: string) => dispatch({ type: "SET", key: "status", value: v }),
     [],
   );
   const setSearch = useCallback(
@@ -215,7 +183,6 @@ export default function MarketplacePage() {
               activeFilterCount={activeFilterCount}
               // onRegion={setRegion}
               onProjectType={setProjectType}
-              onStatus={setStatus}
               onToggleSdg={toggleSdg}
               onReset={resetFilters}
             />
@@ -232,7 +199,6 @@ export default function MarketplacePage() {
                   ref={searchRef}
                 />
               </div>
-              <SortSelector value={sortBy} onChange={setSortBy} />
             </div>
 
             {/* Result count */}
@@ -242,7 +208,7 @@ export default function MarketplacePage() {
                 <span className="text-brand font-bold">
                   {sortedProjects.length}
                 </span>{" "}
-                verified assets
+                projects listed
               </p>
             )}
 
@@ -312,7 +278,6 @@ export default function MarketplacePage() {
                   activeFilterCount={activeFilterCount}
                   // onRegion={setRegion}
                   onProjectType={setProjectType}
-                  onStatus={setStatus}
                   onToggleSdg={toggleSdg}
                   onReset={resetFilters}
                 />
@@ -332,7 +297,6 @@ interface FilterPanelProps {
   activeFilterCount: number;
   // onRegion: (v: string) => void;
   onProjectType: (v: string) => void;
-  onStatus: (v: string) => void;
   onToggleSdg: (id: string) => void;
   onReset: () => void;
 }
@@ -342,7 +306,6 @@ function FilterPanel({
   activeFilterCount,
   // onRegion,
   onProjectType,
-  onStatus,
   onToggleSdg,
   onReset,
 }: FilterPanelProps) {
@@ -395,7 +358,7 @@ function FilterPanel({
         </div>
       </FilterSection> */}
 
-      <FilterSection title="Methodology Type">
+      <FilterSection title="Project Type">
         <div className="space-y-1">
           <button
             type="button"
@@ -425,43 +388,6 @@ function FilterPanel({
             </button>
           ))}
         </div>
-      </FilterSection>
-
-      <FilterSection title="Audit Status">
-        <RadioGroup
-          value={filters.status || "all"}
-          onValueChange={(v) => onStatus(v === "all" ? "" : v)}
-          className="space-y-3 pt-2"
-        >
-          <div className="flex items-center gap-3">
-            <RadioGroupItem
-              value="all"
-              id="status-all"
-              className="border-slate-700 text-brand focus:ring-brand"
-            />
-            <Label
-              htmlFor="status-all"
-              className="text-xs font-bold uppercase tracking-[0.2em] text-slate-300 cursor-pointer"
-            >
-              All Statuses
-            </Label>
-          </div>
-          {STATUSES.map((s) => (
-            <div key={s.value} className="flex items-center gap-3">
-              <RadioGroupItem
-                value={s.value}
-                id={`status-${s.value}`}
-                className="border-slate-700 text-brand focus:ring-brand"
-              />
-              <Label
-                htmlFor={`status-${s.value}`}
-                className="text-xs font-bold uppercase tracking-[0.2em] text-slate-300 cursor-pointer"
-              >
-                {s.label}
-              </Label>
-            </div>
-          ))}
-        </RadioGroup>
       </FilterSection>
 
       <FilterSection title="UN SDGs">
@@ -564,31 +490,6 @@ const SearchBar = ({
     )}
   </div>
 );
-
-// ─── Sort Selector ────────────────────────────────────────────────────────────
-
-function SortSelector({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (v: "newest" | "impact" | "price") => void;
-}) {
-  return (
-    <div className="relative shrink-0">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as any)}
-        className="appearance-none bg-slate-900 border border-slate-800 rounded-none pl-4 pr-10 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white focus:outline-none focus:border-brand cursor-pointer hover:border-slate-700 transition-colors"
-      >
-        <option value="newest">Sort: Newly Listed</option>
-        <option value="impact">Sort: Max Impact</option>
-        <option value="price">Sort: Lowest Price</option>
-      </select>
-      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
-    </div>
-  );
-}
 
 // ─── Skeleton Grid ────────────────────────────────────────────────────────────
 

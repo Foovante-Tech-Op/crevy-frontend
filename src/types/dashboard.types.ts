@@ -82,3 +82,112 @@ export interface TSuperAdminDashboard {
   };
   activityFeed: TDashboardActivityItem[];
 }
+
+export interface TDashboardAnalytics {
+  periodDays: 30 | 90 | 180;
+  generatedAt: string;
+  projectsByStatus: { status: string; count: number }[];
+  measurementReadings: {
+    total: number;
+    accepted: number;
+    acceptedPercent: number | null;
+    qualityByStatus: { status: string; count: number }[];
+    trend: { period: string; count: number }[];
+  };
+  certificationStages: {
+    byStatus: { status: string; count: number }[];
+    overdue: number;
+  };
+  verificationResults: { status: string; count: number }[];
+  activeUsersByRoleMonth: {
+    month: string;
+    role: string;
+    activeUsers: number;
+  }[];
+  operational: {
+    olderOpenGaps: number;
+    staleCertificationStages: number;
+    activeCertificationStages: number;
+    latestIntegrityGrades: { grade: string; count: number }[];
+    gradeABeforeVerification: number;
+    methodologyAssignments: { status: string; count: number }[];
+    methodologyCatalog: { status: string; count: number }[];
+    facilitiesByType: { siteType: string; count: number }[];
+    measurementFreshness: {
+      activeDefinitions: number;
+      configuredDefinitions: number;
+      overdueDefinitions: number;
+      deviceDefinitions: number;
+      fileImportDefinitions: number;
+    };
+    onboardingWithin14Days: { percentage: number | null; unavailableReason: string | null };
+    submissionTimeliness: { percentage: number | null; unavailableReason: string | null };
+  };
+}
+
+export interface TProjectOperationsDashboard {
+  kpi: {
+    assignedOriginators: number;
+    underReview: number;
+    siteVisits: number;
+    pendingKyc: number;
+  };
+}
+
+export interface TMrvDashboard {
+  kpi: {
+    pendingAudits: number;
+    yieldToIssue: number;
+    aiConfidenceAvg: string | null;
+    anomalousFlags: number;
+  };
+}
+
+export interface TFinancialDashboard {
+  kpi: {
+    pendingPayouts: number;
+    outstandingByCurrency: { code: string; amount: string }[];
+    platformRevenueByCurrency: { code: string; amount: string }[];
+    activeFrameworks: number;
+  };
+}
+
+export interface TOrganizationDashboard {
+  organization: {
+    id: string;
+    name: string | null | undefined;
+    memberCount: number;
+    carbonNeutralityTargets: unknown;
+  } | null;
+  portfolio: {
+    id: string;
+    name: string | null;
+    code: string | null;
+    sector: string | null;
+    projectStatus: string | null;
+    registryStatus: string | null;
+  }[];
+  creditHoldings: {
+    totalPurchased: string;
+    completedPurchases: number;
+    totalRetired: string;
+    spendByCurrency: { code: string; amount: string }[];
+  } | null;
+  transactions: {
+    id: string;
+    transactionRef: string;
+    quantity: string;
+    amount: string;
+    currency: string;
+    status: string;
+    transactionDate: string;
+  }[];
+  esgMetrics: { status?: string; createdAt?: string } | null;
+  netZero: {
+    percentage: number | null;
+    current: number;
+    goal: number | null;
+    unit: string;
+  };
+  scope3Liability: { remaining: number | null; unit: string };
+}

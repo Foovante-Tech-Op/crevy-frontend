@@ -1,358 +1,245 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import {
-  Activity,
-  Database,
-  Leaf,
-  Lock,
-  Plus,
-  ScanSearch,
-  TreePine,
-} from "lucide-react";
+import { format } from "date-fns";
+import { Activity, ArrowUpRight, FolderKanban, Plus, Waves } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { type Column, DataTable } from "@/components/DataTable";
 import { CompleteProfileModal } from "@/components/ProfileCompletionGate";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { authClient } from "@/lib/auth";
+import { DashboardService } from "@/lib/services/dashboard-service";
 import { ProjectService } from "@/lib/services/project-service";
-import type { TBetterAuthUser, TRole } from "@/types/user.types";
-import { SectionLabel, StatCard } from "./Shared";
+import type { TBetterAuthUser } from "@/types/user.types";
 
-// ─── Status & Stage Dictionaries ──────────────────────────────────────────────
-
-const statusStyle: Record<string, string> = {
-  draft: "border-slate-200 bg-slate-50 text-slate-500",
-  active: "border-brand-200 bg-brand-50 text-brand-700",
-  suspended: "border-rose-200 bg-rose-50 text-rose-700",
-  closed: "border-slate-300 bg-slate-100 text-slate-600",
+const asNumber = (value: string | number | null | undefined) => {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
 };
 
-const stageStyle: Record<string, string> = {
-  registration: "border-amber-200 bg-amber-50 text-amber-700",
-  active: "border-blue-200 bg-blue-50 text-blue-700",
-  verification: "border-purple-200 bg-purple-50 text-purple-700",
-  completed: "border-brand-200 bg-brand-50 text-brand-700",
-};
-
-const stagePct: Record<string, number> = {
-  registration: 20,
-  active: 55,
-  verification: 80,
-  completed: 100,
-};
-
-export default function ProjectOwnerDashboard({
-  userName,
-  role,
-}: {
-  userName: string;
-  role: TRole;
-}) {
+export default function ProjectOwnerDashboard({ userName }: { userName: string }) {
   const { data: session } = authClient.useSession();
   const user = session?.user as TBetterAuthUser | undefined;
-  const userId = user?.id;
   const router = useRouter();
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-
-  // Explicit `false` only — `null`/`undefined` means "not applicable" or
-  // "session still resolving", neither of which should block the CTA.
   const needsProfileCompletion = user?.hasOnboarded === false;
 
-  // ─── Data Fetching ───
-  const { data: projectsRes, isLoading: loadingProjects } = useQuery({
-    queryKey: ["my-projects", userId],
-    queryFn: () => ProjectService.getProjects({ createdBy: userId, limit: 10 }),
-    enabled: !!userId,
+  const dashboardQuery = useQuery({
+    queryKey: ["project-developer-dashboard", user?.id],
+    queryFn: DashboardService.getProjectDeveloperDashboard,
+    enabled: !!user?.id,
+    staleTime: 60_000,
+  });
+  const queueQuery = useQuery({
+    queryKey: ["my-work-queue", user?.id, "project-developer"],
+    queryFn: ProjectService.getMyWorkQueue,
+    enabled: !!user?.id,
+    staleTime: 60_000,
   });
 
-  const projects: any[] = projectsRes?.data ?? [];
-  const activeProjects = projects.filter(
-    (p) => p.projectStatus === "active",
-  ).length;
-  const verificationProjects = projects.filter(
-    (p) => p.projectStage === "verification",
-  ).length;
-  const totalArea = projects
-    .reduce((acc: number, p: any) => acc + Number(p.totalAreaHectares ?? 0), 0)
-    .toFixed(1);
-
-  const projectColumns = useMemo<Column<any>[]>(
-    () => [
-      {
-        header: "Asset Designation",
-        render: (p) => (
-          <div>
-            <span className="font-sans font-bold text-slate-900 group-hover:text-brand-700 transition-colors block">
-              {p.name ?? p.code}
-            </span>
-            <span className="font-mono text-[10px] text-slate-400 uppercase tracking-widest mt-1 block">
-              {p.region}, {p.country}
-            </span>
-          </div>
-        ),
-      },
-      {
-        header: "Methodology",
-        render: (p) => (
-          <span className="font-mono text-[10px] text-slate-500 uppercase tracking-widest">
-            {(p.projectType as string)?.replace(/_/g, " ")}
-          </span>
-        ),
-      },
-      {
-        header: "Status",
-        render: (p) => (
-          <span
-            className={`px-2 py-1 text-[9px] font-bold uppercase tracking-widest border ${statusStyle[p.projectStatus] || statusStyle.draft}`}
-          >
-            {p.projectStatus}
-          </span>
-        ),
-      },
-      {
-        header: "MRV Stage",
-        render: (p) => (
-          <span
-            className={`px-2 py-1 text-[9px] font-bold uppercase tracking-widest border ${stageStyle[p.projectStage] || stageStyle.registration}`}
-          >
-            {p.projectStage}
-          </span>
-        ),
-      },
-      {
-        header: "Telemetry Progress",
-        align: "right",
-        render: (p) => (
-          <div className="flex items-center justify-end gap-3">
-            <div className="w-24 h-1 bg-slate-200">
-              <div
-                className="h-full bg-slate-900 transition-all"
-                style={{
-                  width: `${stagePct[p.projectStage] ?? 0}%`,
-                }}
-              />
-            </div>
-            <span className="font-mono text-[10px] text-slate-500">
-              {stagePct[p.projectStage] ?? 0}%
-            </span>
-          </div>
-        ),
-      },
-    ],
-    [],
+  const dashboard = dashboardQuery.data;
+  const projects = dashboard?.projects ?? [];
+  const activities = dashboard?.activities ?? [];
+  const creditByProject = useMemo(
+    () => new Map((dashboard?.credits ?? []).map((credit) => [credit.projectId, credit])),
+    [dashboard?.credits],
+  );
+  const projectById = useMemo(
+    () => new Map(projects.map((project) => [project.id, project])),
+    [projects],
+  );
+  const activeProjects = projects.filter((project) => project.projectStatus === "active").length;
+  const assessmentValues = projects
+    .map((project) => asNumber(project.assessmentCompletion))
+    .filter((value): value is number => value !== null);
+  const meanAssessment = assessmentValues.length
+    ? `${Math.round(assessmentValues.reduce((sum, value) => sum + value, 0) / assessmentValues.length)}%`
+    : "—";
+  const issuedTotal = (dashboard?.credits ?? []).reduce(
+    (total, credit) => total + (asNumber(credit.totalIssued) ?? 0),
+    0,
   );
 
   return (
-    <div className="max-w-[1400px] mx-auto py-12 px-6 lg:px-10 font-sans selection:bg-slate-900 selection:text-white bg-slate-50 min-h-screen">
-      {/* ── 1. Developer Dossier (Hero) ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="grid md:grid-cols-12 gap-px bg-slate-200 border border-slate-200 mb-12"
-      >
-        <div className="md:col-span-8 bg-white p-10 md:p-14">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-700 mb-4">
-            Developer Terminal · Asset Portfolio
+    <main className="mx-auto max-w-7xl space-y-8 px-6 py-10">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            Project developer workspace
           </p>
-          <h1 className="text-4xl md:text-5xl font-sans text-slate-900 tracking-tight leading-none mb-6">
-            Environmental Asset{" "}
-            <span className="italic text-brand">Command.</span>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            Welcome, {userName.split(" ")[0]}
           </h1>
-          <p className="text-slate-500 font-light leading-relaxed max-w-xl mb-10">
-            Register new environmental assets, monitor real-time dMRV telemetry,
-            and track your cryptographic yield generation.
+          <p className="mt-2 text-sm text-muted-foreground">
+            Project status, assessment records, credit records, and assigned work.
           </p>
-          {needsProfileCompletion ? (
-            <button
-              type="button"
-              onClick={() => setProfileModalOpen(true)}
-              className="inline-flex items-center gap-3 bg-amber-900 text-white px-8 py-4 text-[10px] font-bold uppercase tracking-widest hover:bg-slate-900 transition-colors"
-            >
-              <Lock size={14} /> Complete Profile to Register Projects
-            </button>
-          ) : (
-            <Link
-              href="/projects/new"
-              className="inline-flex items-center gap-3 bg-foreground text-white px-8 py-4 text-[10px] font-bold uppercase tracking-widest hover:bg-brand transition-colors"
-            >
-              <Plus size={14} /> Register New Project
-            </Link>
-          )}
         </div>
+        {needsProfileCompletion ? (
+          <Button type="button" onClick={() => setProfileModalOpen(true)}>
+            Complete profile to register
+          </Button>
+        ) : (
+          <Button asChild>
+            <Link href="/projects/new"><Plus className="mr-2 h-4 w-4" />Register project</Link>
+          </Button>
+        )}
+      </header>
 
-        <div className="md:col-span-4 bg-foreground p-10 md:p-14 text-white flex flex-col justify-center relative overflow-hidden">
-          <div className="relative z-10">
-            <p className="font-sans text-2xl mb-8">
-              Developer: {userName.split(" ")[0]}
-            </p>
-            <ul className="space-y-4 font-mono text-xs text-slate-400">
-              <li className="flex items-center gap-3">
-                <span className="text-brand-500">→</span> {activeProjects}{" "}
-                Assets active on ledger
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="text-brand-500">→</span> {verificationProjects}{" "}
-                Assets awaiting audit
-              </li>
-              <li className="flex items-center gap-3 mt-6 pt-6 border-t border-slate-800 text-slate-500">
-                <span className="w-2 h-2 bg-brand-500 rounded-none shrink-0 animate-pulse" />{" "}
-                Developer ID:{" "}
-                {userId?.substring(0, 8).toUpperCase() || "PENDING"}
-              </li>
-            </ul>
-          </div>
-        </div>
-      </motion.div>
+      {dashboardQuery.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          Project dashboard data could not be loaded.
+        </p>
+      ) : null}
 
-      {profileModalOpen && (
-        <CompleteProfileModal onClose={() => setProfileModalOpen(false)} />
-      )}
-
-      {/* ── 2. KPI Metrics ── */}
-      <div className="mb-16">
-        <SectionLabel label="Portfolio Telemetry" delay={0.1} />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200">
-          <StatCard
-            label="Registered Assets"
-            value={loadingProjects ? "—" : projects.length.toString()}
-            unit="Nodes"
-            icon={Leaf}
-            trend={
-              activeProjects > 0
-                ? `${activeProjects} Active / Generating`
-                : "Awaiting activation"
-            }
-            delay={0.15}
-          />
-          <StatCard
-            label="Spatial Scale"
-            value={loadingProjects ? "—" : totalArea}
-            unit="Hectares"
-            icon={TreePine}
-            trend="Under management"
-            delay={0.2}
-          />
-          <StatCard
-            label="Verified Yield"
-            value="—"
-            unit="tCO₂e"
-            icon={Database}
-            trend="Awaiting initial MRV cycle"
-            delay={0.25}
-          />
-          <StatCard
-            label="Pending Audits"
-            value={loadingProjects ? "—" : verificationProjects.toString()}
-            unit="Items"
-            icon={ScanSearch}
-            trend="Requires verifier action"
-            delay={0.3}
-          />
-        </div>
-      </div>
-
-      {/* ── 3. Asset Analytics ── */}
-      <div className="mb-16">
-        <SectionLabel label="Financial & Yield Trajectory" delay={0.35} />
-        <div className="grid lg:grid-cols-2 gap-8">
-          <div className="bg-white border border-slate-200 p-8 h-[350px] flex flex-col">
-            <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-6 border-b border-slate-100 pb-2">
-              Settlement Revenue
-            </h3>
-            <div className="flex-1 flex items-center justify-center bg-slate-50 text-slate-400 font-mono text-xs border border-dashed border-slate-200">
-              [AreaChart: Revenue projections pending issuance]
-            </div>
-          </div>
-          <div className="bg-white border border-slate-200 p-8 h-[350px] flex flex-col">
-            <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-6 border-b border-slate-100 pb-2">
-              Sequestration Efficiency
-            </h3>
-            <div className="flex-1 flex items-center justify-center bg-slate-50 text-slate-400 font-mono text-xs border border-dashed border-slate-200">
-              [GroupedBarChart: Awaiting MRV baseline]
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── 4. Asset Ledger (Table) ── */}
-      <div className="mb-16">
-        <SectionLabel
-          label="Asset Ledger"
-          delay={0.4}
-          action={{ label: "Originate Asset", href: "/new-project" }}
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Project summary">
+        <SummaryCard
+          label="Projects in portfolio"
+          value={dashboardQuery.isLoading ? "…" : String(projects.length)}
+          icon={<FolderKanban className="h-4 w-4" />}
         />
+        <SummaryCard
+          label="Active projects"
+          value={dashboardQuery.isLoading ? "…" : String(activeProjects)}
+          icon={<Waves className="h-4 w-4" />}
+        />
+        <SummaryCard
+          label="Assessment completion"
+          value={dashboardQuery.isLoading ? "…" : meanAssessment}
+          icon={<Activity className="h-4 w-4" />}
+          detail={assessmentValues.length ? `Mean of ${assessmentValues.length} saved project values` : "No saved assessment completion"}
+        />
+        <SummaryCard
+          label="Credits issued"
+          value={dashboardQuery.isLoading ? "…" : issuedTotal.toLocaleString()}
+          unit="tCO₂e"
+          icon={<ArrowUpRight className="h-4 w-4" />}
+          detail="Sum of saved issuance records; this is not a readiness or verification score."
+        />
+      </section>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.45 }}
-        >
-          {!loadingProjects && projects.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-slate-50 border border-slate-200">
-              <div className="p-4 bg-white border border-slate-200 text-slate-400 mb-4">
-                <Database size={24} />
+      <section className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
+        <Card>
+          <CardHeader>
+            <CardTitle>My projects</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {dashboardQuery.isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading project records.</p>
+            ) : projects.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No projects are linked to this developer account yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {projects.map((project) => {
+                  const completion = asNumber(project.assessmentCompletion);
+                  const credits = creditByProject.get(project.id);
+                  return (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => router.push(`/projects/${project.id}`)}
+                      className="flex w-full flex-wrap items-center justify-between gap-4 rounded-md border p-4 text-left hover:bg-muted/40"
+                    >
+                      <span>
+                        <span className="block font-medium">{project.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {project.code} · {project.projectType.replace(/_/g, " ")} · {project.projectStatus.replace(/_/g, " ")}
+                        </span>
+                      </span>
+                      <span className="text-right text-xs text-muted-foreground">
+                        <span className="block">Assessment {completion === null ? "—" : `${completion}%`}</span>
+                        <span className="block">
+                          {credits?.totalIssued
+                            ? `${Number(credits.totalIssued).toLocaleString()} tCO₂e issued`
+                            : "No issuance recorded"}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-              <p className="font-sans font-bold text-slate-900 text-xl mb-2">
-                Ledger Empty
-              </p>
-              <p className="text-slate-500 font-light text-sm max-w-sm mb-6">
-                You have not originated any assets on the Crevy network.
-                Register your first asset to begin tracking yield.
-              </p>
-              <Link
-                href="/new-project"
-                className="bg-foreground text-white px-6 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-brand-700 transition-colors"
-              >
-                Register New Project
-              </Link>
-            </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0">
+            <CardTitle>Assigned work</CardTitle>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/work-queue">Open queue</Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {queueQuery.isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading assigned work.</p>
+            ) : queueQuery.isError ? (
+              <p className="text-sm text-destructive">Work queue could not be loaded.</p>
+            ) : (
+              <ul className="space-y-3 text-sm">
+                <li className="flex justify-between gap-2"><span>Open requirements</span><strong>{queueQuery.data?.data?.assignedRequirements?.length ?? 0}</strong></li>
+                <li className="flex justify-between gap-2"><span>Stages assigned</span><strong>{queueQuery.data?.data?.assignedStages?.length ?? 0}</strong></li>
+                <li className="flex justify-between gap-2"><span>Returned submissions</span><strong>{queueQuery.data?.data?.returnedMeasurements?.length ?? 0}</strong></li>
+                <li className="flex justify-between gap-2"><span>Overdue readings</span><strong>{queueQuery.data?.data?.dueMeasurements?.length ?? 0}</strong></li>
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+
+      <Card>
+        <CardHeader><CardTitle>Recent project activity</CardTitle></CardHeader>
+        <CardContent>
+          {dashboardQuery.isLoading ? (
+            <p className="text-sm text-muted-foreground">Loading activity records.</p>
+          ) : activities.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No project activities are recorded.</p>
           ) : (
-            <DataTable
-              columns={projectColumns}
-              data={projects}
-              isLoading={loadingProjects}
-              loadingMessage="Syncing Ledger..."
-              emptyMessage="Ledger empty."
-              getRowKey={(p: any) => p.id}
-              onRowClick={(p: any) => router.push(`/projects/${p.id}`)}
-              currentPage={1}
-              totalPages={1}
-              onPageChange={() => {}}
-            />
+            <ul className="divide-y">
+              {activities.slice(0, 10).map((activity, index) => (
+                <li key={`${activity.projectId}-${activity.activityDate}-${index}`} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                  <span>{activity.name} · {projectById.get(activity.projectId)?.name ?? "Project"}</span>
+                  <span className="text-muted-foreground">
+                    {activity.activityStatus.replace(/_/g, " ")} · {format(new Date(activity.activityDate), "dd MMM yyyy")}
+                  </span>
+                </li>
+              ))}
+            </ul>
           )}
-        </motion.div>
-      </div>
+        </CardContent>
+      </Card>
 
-      {/* ── 5. Activity Feed ── */}
-      <div className="pb-12">
-        <SectionLabel label="System Ledger Feed" delay={0.5} />
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55 }}
-          className="bg-white border border-slate-200 p-6"
-        >
-          <ul className="space-y-4">
-            <li className="flex items-start gap-4 pb-4 border-b border-slate-100 last:border-0 last:pb-0">
-              <div className="p-2 bg-slate-100 text-slate-700 shrink-0">
-                <Activity size={16} />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-slate-900">
-                  Developer profile activated successfully.
-                </p>
-                <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest mt-1">
-                  System ✦ Awaiting first asset
-                </p>
-              </div>
-            </li>
-          </ul>
-        </motion.div>
-      </div>
-    </div>
+      {profileModalOpen ? <CompleteProfileModal onClose={() => setProfileModalOpen(false)} /> : null}
+    </main>
+  );
+}
+
+function SummaryCard({
+  label,
+  value,
+  unit,
+  icon,
+  detail,
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  icon: React.ReactNode;
+  detail?: string;
+}) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium">{label}</CardTitle>
+        <span className="text-muted-foreground">{icon}</span>
+      </CardHeader>
+      <CardContent>
+        <p className="text-2xl font-semibold tabular-nums">
+          {value}{unit ? <span className="ml-2 text-xs font-normal text-muted-foreground">{unit}</span> : null}
+        </p>
+        {detail ? <p className="mt-2 text-xs text-muted-foreground">{detail}</p> : null}
+      </CardContent>
+    </Card>
   );
 }
