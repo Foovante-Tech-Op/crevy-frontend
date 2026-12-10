@@ -1,14 +1,8 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Download,
-  FileText,
-  Filter,
-  Loader2,
-  ShieldCheck,
-  TrendingDown,
-} from "lucide-react";
+import { Download, FileText, ShieldCheck, TrendingDown } from "lucide-react";
 import { useState } from "react";
 import {
   Bar,
@@ -23,6 +17,21 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from "@/components/ui/data-table";
+import {
+  Tooltip as ShadcnTooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { DashboardService } from "@/lib/services/dashboard-service";
+import {
+  type ESGReportRecord,
+  ReportService,
+  type RetirementCertificateRecord,
+} from "@/lib/services/report-service";
 import { cn } from "@/lib/utils";
 
 // ─── Design Philosophy: Institutional Accountability ───────────────────────
@@ -31,26 +40,165 @@ import { cn } from "@/lib/utils";
 
 const ALLOCATION_COLORS = ["#0f172a", "#059669", "#64748b", "#cbd5e1"];
 
-export default function ESGPortfolioView() {
-  const [activeTab, setActiveTab] = useState<"overview" | "history" | "audit">(
-    "overview",
-  );
-  const [isGenerating, setIsPending] = useState(false);
+function dateLabel(value: string) {
+  return new Date(value).toLocaleDateString(undefined, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
-  // Empty until wired to real portfolio data. These were previously invented
-  // figures — a net-zero trajectory crossing over in Q2 '26 and a methodology
-  // split adding to 100% — rendered indistinguishably from real reporting on a
-  // page whose whole purpose is auditable ESG disclosure. Zeroed rather than
-  // deleted so the chart scaffolding stays in place for the real data.
+function quantity(value: string | null | undefined) {
+  return value == null
+    ? ""
+    : Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
+
+function downloadCell(downloadUrl: string | null, label: string) {
+  return downloadUrl ? (
+    <a
+      href={downloadUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-2 border border-slate-200 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-900 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+    >
+      <Download size={14} /> {label}
+    </a>
+  ) : (
+    <ShadcnTooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-disabled="true"
+          aria-label="Report file unavailable"
+          className="inline-flex cursor-not-allowed items-center gap-2 border border-slate-200 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400"
+        >
+          <Download size={14} /> {label}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>There is no stored file for this record.</TooltipContent>
+    </ShadcnTooltip>
+  );
+}
+
+const esgHistoryColumnHelper = createDataTableColumnHelper<ESGReportRecord>();
+const esgHistoryColumns = [
+  esgHistoryColumnHelper.accessor("id", {
+    header: "Protocol Reference",
+    cell: ({ row }) => (
+      <div>
+        <div className="font-mono text-sm font-bold text-slate-900">
+          ESG-{row.original.id.slice(0, 8).toUpperCase()}
+        </div>
+        <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">
+          {row.original.reportType.replaceAll("_", " ")} ·{" "}
+          {dateLabel(row.original.createdAt)}
+        </div>
+      </div>
+    ),
+  }),
+  esgHistoryColumnHelper.display({
+    id: "period",
+    header: "Reporting Window",
+    cell: ({ row }) => (
+      <span className="font-mono text-xs text-slate-600 bg-slate-100 px-2 py-1">
+        {dateLabel(row.original.reportingPeriodStart)} —{" "}
+        {dateLabel(row.original.reportingPeriodEnd)}
+      </span>
+    ),
+  }),
+  esgHistoryColumnHelper.accessor("totalTco2e", {
+    header: "Impact Claim",
+    cell: ({ getValue }) => (
+      <span className="font-mono text-lg font-bold text-brand-800">
+        {quantity(getValue())}{" "}
+        <span className="text-xs text-slate-500 font-normal">tCO₂e</span>
+      </span>
+    ),
+  }),
+  esgHistoryColumnHelper.accessor("status", {
+    header: "Status",
+    cell: ({ getValue }) => (
+      <span className="border border-slate-200 bg-slate-50 px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-slate-700">
+        {getValue()}
+      </span>
+    ),
+  }),
+  esgHistoryColumnHelper.display({
+    id: "artifact",
+    header: "Artifact",
+    cell: ({ row }) => downloadCell(row.original.downloadUrl, "PDF"),
+  }),
+];
+
+const certificateColumnHelper =
+  createDataTableColumnHelper<RetirementCertificateRecord>();
+const certificateColumns = [
+  certificateColumnHelper.accessor("id", {
+    header: "Certificate",
+    cell: ({ getValue }) => `RET-${getValue().slice(0, 8).toUpperCase()}`,
+  }),
+  certificateColumnHelper.display({
+    id: "project",
+    header: "Project",
+    cell: ({ row }) => (
+      <div>
+        <div className="text-sm text-slate-900">{row.original.projectName}</div>
+        <div className="mt-1 font-mono text-[10px] text-slate-400">
+          {row.original.projectCode}
+        </div>
+      </div>
+    ),
+  }),
+  certificateColumnHelper.accessor("creditId", {
+    header: "Credit Reference",
+    cell: ({ getValue }) => getValue().slice(0, 12).toUpperCase(),
+  }),
+  certificateColumnHelper.accessor("tco2eAmount", {
+    header: "Retired Amount",
+    cell: ({ getValue }) => `${quantity(getValue())} tCO₂e`,
+  }),
+  certificateColumnHelper.accessor("generatedAt", {
+    header: "Generated",
+    cell: ({ getValue }) => dateLabel(getValue()),
+  }),
+  certificateColumnHelper.display({
+    id: "artifact",
+    header: "Certificate File",
+    cell: ({ row }) => downloadCell(row.original.downloadUrl, "PDF"),
+  }),
+];
+
+export default function ESGPortfolioView() {
+  const [activeTab, setActiveTab] = useState<
+    "overview" | "history" | "certificates"
+  >("overview");
+  const dashboardQuery = useQuery({
+    queryKey: ["dashboard", "organization"],
+    queryFn: DashboardService.getOrganizationDashboard,
+    staleTime: 120_000,
+  });
+  const reportHistoryQuery = useQuery({
+    queryKey: ["reports", "esg-history", 100],
+    queryFn: () => ReportService.getESGHistory({ limit: 100 }),
+    staleTime: 60_000,
+  });
+  const certificatesQuery = useQuery({
+    queryKey: ["reports", "retirement-certificates", 100],
+    queryFn: () => ReportService.getRetirementCertificates({ limit: 100 }),
+    staleTime: 60_000,
+  });
+  const dashboard = dashboardQuery.data;
+  const reportHistory = reportHistoryQuery.data ?? [];
+  const certificates = certificatesQuery.data ?? [];
+
+  // These charts remain empty until approved emissions and allocation
+  // measurements are available from persisted sources.
   const netZeroData: { period: string; emissions: number; offsets: number }[] =
     [];
 
   const allocationData: { name: string; value: number }[] = [];
-
-  const handleGenerate = async () => {
-    setIsPending(true);
-    setTimeout(() => setIsPending(false), 2000);
-  };
 
   return (
     <div className="animate-in fade-in duration-700">
@@ -74,27 +222,28 @@ export default function ESGPortfolioView() {
               </h1>
 
               <p className="text-slate-500 text-lg font-light leading-relaxed max-w-2xl">
-                The definitive, immutable record of your organization's
-                environmental liabilities, verified carbon removals, and
-                cryptographic audit artifacts.
+                Saved credit retirements, ESG reports, and retirement
+                certificates for your organization. Emissions and allocation
+                trends appear when approved source measurements are recorded.
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleGenerate}
-              disabled={isGenerating}
-              className="bg-slate-900 hover:bg-brand-900 text-white px-8 py-4 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors flex items-center gap-3 disabled:opacity-50 shrink-0"
-            >
-              {isGenerating ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <FileText className="w-4 h-4" />
-              )}
-              {isGenerating
-                ? "Compiling Audit..."
-                : "Generate Compliance Artifact"}
-            </button>
+            <ShadcnTooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-disabled="true"
+                  className="flex shrink-0 cursor-not-allowed items-center gap-3 bg-slate-900 px-8 py-4 text-[10px] font-bold uppercase tracking-[0.2em] text-white opacity-50"
+                >
+                  <FileText className="h-4 w-4" />
+                  Generate Compliance Artifact
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                Report creation needs a selected period and approved source
+                data.
+              </TooltipContent>
+            </ShadcnTooltip>
           </div>
         </div>
       </div>
@@ -105,12 +254,14 @@ export default function ESGPortfolioView() {
           {[
             { id: "overview", label: "Net Zero Dashboard" },
             { id: "history", label: "Reporting Archives" },
-            { id: "audit", label: "Immutable Ledger" },
+            { id: "certificates", label: "Retirement Certificates" },
           ].map((tab) => (
             <button
               type="button"
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() =>
+                setActiveTab(tab.id as "overview" | "history" | "certificates")
+              }
               className={cn(
                 "px-8 py-5 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors whitespace-nowrap border-b-2",
                 activeTab === tab.id
@@ -125,6 +276,16 @@ export default function ESGPortfolioView() {
       </div>
 
       <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-12 pb-24">
+        {(dashboardQuery.isError ||
+          reportHistoryQuery.isError ||
+          certificatesQuery.isError) && (
+          <div
+            role="alert"
+            className="mb-8 border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          >
+            Some ESG records could not be loaded. Refresh the page to try again.
+          </div>
+        )}
         <AnimatePresence mode="wait">
           {/* ── TAB: OVERVIEW ── */}
           {activeTab === "overview" && (
@@ -142,10 +303,12 @@ export default function ESGPortfolioView() {
                   <div className="bg-white p-8 md:p-10 flex flex-col justify-between">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">
-                        Total Verified Retirements
+                        Total Credit Retirements
                       </p>
                       <h2 className="text-5xl font-mono text-slate-900 font-bold tracking-tight">
-                        0
+                        {dashboardQuery.isLoading
+                          ? ""
+                          : quantity(dashboard?.creditHoldings?.totalRetired)}
                         <span className="text-xl text-slate-400 ml-2 font-sans font-normal">
                           tCO₂e
                         </span>
@@ -153,7 +316,11 @@ export default function ESGPortfolioView() {
                     </div>
                     <div className="mt-8 flex items-center gap-2">
                       <span className="bg-brand-50 text-brand-700 text-[10px] font-bold uppercase tracking-widest px-3 py-1 border border-brand-200">
-                        ISO 14064 Compliant
+                        {dashboardQuery.isLoading
+                          ? ""
+                          : dashboard?.esgMetrics?.status
+                            ? `Latest report: ${dashboard.esgMetrics.status}`
+                            : "No ESG report records"}
                       </span>
                     </div>
                   </div>
@@ -161,17 +328,28 @@ export default function ESGPortfolioView() {
                   <div className="bg-white p-8 md:p-10 flex flex-col justify-between">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">
-                        Net Zero Gap
+                        Remaining to Target
                       </p>
                       <h2 className="text-5xl font-mono text-slate-900 font-bold tracking-tight">
-                        0
+                        {dashboardQuery.isLoading
+                          ? ""
+                          : quantity(
+                              dashboard?.scope3Liability?.remaining == null
+                                ? null
+                                : String(dashboard.scope3Liability.remaining),
+                            )}
                         <span className="text-xl text-slate-400 ml-2 font-sans font-normal">
                           tCO₂e
                         </span>
                       </h2>
                     </div>
                     <div className="mt-8 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                      <TrendingDown size={14} /> No data yet
+                      <TrendingDown size={14} />
+                      {dashboardQuery.isLoading
+                        ? ""
+                        : dashboard?.netZero?.goal == null
+                          ? "Set a target to calculate remaining credits"
+                          : `${dashboard.netZero.percentage ?? 0}% of target covered`}
                     </div>
                   </div>
                 </div>
@@ -184,7 +362,8 @@ export default function ESGPortfolioView() {
                         Emissions vs. Offsets
                       </h3>
                       <p className="text-slate-500 text-sm mt-1">
-                        Corporate trajectory toward Net Zero parity.
+                        Emissions and retirement measurements recorded for the
+                        organization.
                       </p>
                     </div>
                     <div className="hidden md:flex gap-4 text-[10px] font-bold uppercase tracking-widest">
@@ -202,7 +381,7 @@ export default function ESGPortfolioView() {
                   <div className="h-[340px] w-full">
                     {netZeroData.length === 0 ? (
                       <div className="h-full w-full flex items-center justify-center text-sm text-slate-400">
-                        No emissions or offset data recorded yet.
+                        No time-series emissions data recorded yet.
                       </div>
                     ) : (
                       <ResponsiveContainer width="100%" height="100%">
@@ -357,183 +536,53 @@ export default function ESGPortfolioView() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
             >
-              <div className="border border-slate-200 bg-white overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[800px]">
-                  <thead>
-                    <tr className="border-b-2 border-slate-900 bg-slate-50">
-                      <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900">
-                        Protocol Reference
-                      </th>
-                      <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900">
-                        Reporting Window
-                      </th>
-                      <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900">
-                        Impact Claim
-                      </th>
-                      <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 text-right">
-                        Artifact
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {[
-                      {
-                        ref: "ESG-AUDIT-26Q1",
-                        period: "JAN 2026 — MAR 2026",
-                        amount: "1,240",
-                        date: "APR 02, 2026",
-                      },
-                      {
-                        ref: "ESG-AUDIT-25FY",
-                        period: "JAN 2025 — DEC 2025",
-                        amount: "4,800",
-                        date: "JAN 10, 2026",
-                      },
-                      {
-                        ref: "ESG-AUDIT-25Q4",
-                        period: "OCT 2025 — DEC 2025",
-                        amount: "1,100",
-                        date: "JAN 05, 2026",
-                      },
-                    ].map((row, i) => (
-                      <tr
-                        key={i}
-                        className="hover:bg-slate-50 transition-colors group"
-                      >
-                        <td className="px-8 py-6">
-                          <div className="font-mono text-sm font-bold text-slate-900">
-                            {row.ref}
-                          </div>
-                          <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">
-                            Published: {row.date}
-                          </div>
-                        </td>
-                        <td className="px-8 py-6">
-                          <span className="font-mono text-xs text-slate-600 bg-slate-100 px-2 py-1">
-                            {row.period}
-                          </span>
-                        </td>
-                        <td className="px-8 py-6">
-                          <span className="font-mono text-lg font-bold text-brand-800">
-                            {row.amount}{" "}
-                            <span className="text-xs text-slate-500 font-normal">
-                              tCO₂e
-                            </span>
-                          </span>
-                        </td>
-                        <td className="px-8 py-6 text-right">
-                          <button
-                            type="button"
-                            className="inline-flex items-center gap-2 border border-slate-200 text-slate-900 hover:border-slate-900 hover:bg-slate-900 hover:text-white px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-colors"
-                          >
-                            <Download size={14} /> PDF
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                columns={esgHistoryColumns}
+                data={reportHistory}
+                loading={reportHistoryQuery.isLoading}
+                pageSize={10}
+                showViewOptions={false}
+                density="relaxed"
+                getRowId={(row) => row.id}
+                emptyMessage="No ESG report history recorded."
+                className="gap-0 border border-slate-200 bg-white overflow-x-auto [&_[data-slot=table]]:min-w-[800px]"
+              />
               <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-6">
                 <p className="text-[10px] font-mono uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                  <ShieldCheck size={14} className="text-brand-600" />{" "}
-                  Cryptographically anchored
+                  <ShieldCheck size={14} className="text-brand-600" /> Reports
+                  saved to the organization record
                 </p>
               </div>
             </motion.div>
           )}
 
-          {/* ── TAB: AUDIT LEDGER ── */}
-          {activeTab === "audit" && (
+          {/* ── TAB: RETIREMENT CERTIFICATES ── */}
+          {activeTab === "certificates" && (
             <motion.div
-              key="audit"
+              key="certificates"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="border border-slate-200 bg-white"
+              className="overflow-hidden border border-slate-200 bg-white"
             >
-              <div className="p-8 border-b-2 border-slate-900 flex justify-between items-center bg-slate-50">
-                <div>
-                  <h3 className="text-xl font-sans text-slate-900">
-                    Immutable Event Ledger
-                  </h3>
-                  <p className="text-[10px] font-mono text-slate-500 uppercase mt-1 tracking-widest">
-                    SYSTEM ROOT / PROTOCOL_LOGS
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="text-slate-400 hover:text-slate-900 transition-colors"
-                >
-                  <Filter size={18} />
-                </button>
+              <div className="border-b border-slate-200 bg-slate-50 p-6">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900">
+                  Retirement certificate records
+                </h3>
               </div>
-
-              <div className="divide-y divide-slate-100 font-mono text-sm">
-                {[
-                  {
-                    actor: "sys_admin",
-                    action: "CERTIFICATE_MINT",
-                    resource: "RETIREMENT_ARTIFACT",
-                    time: "2026-06-06 14:32:11",
-                    hash: "0x8f...1c",
-                  },
-                  {
-                    actor: "auditor_ext",
-                    action: "STATUS_VERIFY",
-                    resource: "PROJECT_REGISTRY",
-                    time: "2026-06-06 11:15:40",
-                    hash: "0x2a...9b",
-                  },
-                  {
-                    actor: "usr_sust_lead",
-                    action: "REPORT_INIT",
-                    resource: "ESG_PROTOCOL",
-                    time: "2026-06-05 09:00:22",
-                    hash: "0x4c...8e",
-                  },
-                  {
-                    actor: "sys_contract",
-                    action: "ASSET_BURN",
-                    resource: "CARBON_POOL_01",
-                    time: "2026-06-04 16:45:01",
-                    hash: "0x91...3f",
-                  },
-                ].map((log, i) => (
-                  <div
-                    key={i}
-                    className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
-                  >
-                    <div className="flex items-start md:items-center gap-6">
-                      <div className="text-slate-400 text-xs">[{log.time}]</div>
-                      <div>
-                        <span className="text-brand-700 font-bold">
-                          {log.actor}
-                        </span>
-                        <span className="text-slate-400 mx-2">executed</span>
-                        <span className="text-slate-900 font-bold">
-                          {log.action}
-                        </span>
-                        <span className="text-slate-400 mx-2">on</span>
-                        <span className="bg-slate-100 border border-slate-200 px-2 py-0.5 text-xs text-slate-600">
-                          {log.resource}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-slate-400">
-                      Tx:{" "}
-                      <span className="text-blue-600 font-mono">
-                        {log.hash}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="p-6 bg-slate-900 flex justify-center text-brand-400 font-mono text-[10px] tracking-widest uppercase">
-                <span className="animate-pulse mr-2">█</span> End of active
-                protocol ledger.
-              </div>
+              <DataTable
+                columns={certificateColumns}
+                data={certificates}
+                loading={certificatesQuery.isLoading}
+                searchKey="id"
+                searchPlaceholder="Search certificate ID"
+                pageSize={10}
+                showViewOptions={false}
+                density="relaxed"
+                getRowId={(row) => row.id}
+                emptyMessage="No retirement certificates recorded."
+                className="gap-0 overflow-x-auto [&_[data-slot=table]]:min-w-[900px]"
+              />
             </motion.div>
           )}
         </AnimatePresence>

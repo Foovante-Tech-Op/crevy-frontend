@@ -1,7 +1,12 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type * as React from "react";
+import * as React from "react";
+import {
+  createDataTableColumnHelper,
+  DataTable as DashboardDataTable,
+} from "@/components/ui/data-table";
 import { cn } from "@/lib/utils";
 
 export interface Column<T> {
@@ -26,7 +31,7 @@ interface DataTableProps<T> {
   getRowKey?: (item: T, index: number) => string | number;
 }
 
-export function DataTable<T>({
+export function DataTable<T extends RowData>({
   columns,
   data,
   isLoading,
@@ -38,77 +43,66 @@ export function DataTable<T>({
   onRowClick,
   getRowKey,
 }: DataTableProps<T>) {
+  const columnHelper = React.useMemo(
+    () => createDataTableColumnHelper<T>(),
+    [],
+  );
+  const tableColumns = React.useMemo(
+    () =>
+      columns.map((column, index) =>
+        columnHelper.display({
+          id: `column-${index}`,
+          header: () => (
+            <span
+              className={cn(
+                column.align === "right" && "block text-right",
+                column.align === "center" && "block text-center",
+                column.className,
+              )}
+            >
+              {column.header}
+            </span>
+          ),
+          cell: ({ row }) => (
+            <div
+              className={cn(
+                column.align === "right" && "text-right",
+                column.align === "center" && "text-center",
+              )}
+            >
+              {column.render(row.original, row.index)}
+            </div>
+          ),
+        }),
+      ),
+    [columns, columnHelper],
+  );
+
   return (
     <div className="bg-white border border-slate-200 rounded-none overflow-hidden flex flex-col">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[900px]">
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70">
-              {columns.map((col, idx) => (
-                <th
-                  key={idx}
-                  className={cn(
-                    "py-4 px-6 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400 select-none",
-                    col.align === "right" && "text-right",
-                    col.align === "center" && "text-center",
-                    col.className,
-                  )}
-                >
-                  {col.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {isLoading ? (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="py-24 text-center text-slate-400 font-mono text-[10px] font-bold uppercase tracking-[0.25em]"
-                >
-                  <span className="inline-block w-2 h-2 bg-brand rounded-none animate-ping mr-2 align-middle" />
-                  {loadingMessage}
-                </td>
-              </tr>
-            ) : data.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="py-24 text-center text-slate-400 font-light text-sm"
-                >
-                  {emptyMessage}
-                </td>
-              </tr>
-            ) : (
-              data.map((item, rowIdx) => (
-                <tr
-                  key={getRowKey ? getRowKey(item, rowIdx) : rowIdx}
-                  onClick={
-                    onRowClick ? () => onRowClick(item, rowIdx) : undefined
-                  }
-                  className={cn(
-                    "group hover:bg-slate-50/60 transition-colors",
-                    onRowClick && "cursor-pointer",
-                  )}
-                >
-                  {columns.map((col, colIdx) => (
-                    <td
-                      key={colIdx}
-                      className={cn(
-                        "py-6 px-6 align-middle text-slate-900 text-sm",
-                        col.align === "right" && "text-right",
-                        col.align === "center" && "text-center",
-                      )}
-                    >
-                      {col.render(item, rowIdx)}
-                    </td>
-                  ))}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      {isLoading ? (
+        <span role="status" className="sr-only">
+          {loadingMessage}
+        </span>
+      ) : null}
+      <DashboardDataTable
+        columns={tableColumns}
+        data={data}
+        pageSize={0}
+        showViewOptions={false}
+        showPagination={false}
+        loading={isLoading}
+        emptyMessage={emptyMessage}
+        getRowId={
+          getRowKey
+            ? (item, index) => String(getRowKey(item, index))
+            : undefined
+        }
+        onRowClick={
+          onRowClick ? (row) => onRowClick(row.original, row.index) : undefined
+        }
+        className="gap-0"
+      />
 
       {/* ── Institutional Pagination Panel ── */}
       {totalPages > 1 && (

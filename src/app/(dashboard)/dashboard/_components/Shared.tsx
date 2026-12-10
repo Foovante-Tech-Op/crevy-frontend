@@ -1,8 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
+import type { LucideIcon } from "lucide-react";
 import { AlertCircle, ArrowRight, CheckCircle2, Info } from "lucide-react";
 import Link from "next/link";
+import { KpiCard } from "@/components/ui/kpi-card";
 import { cn } from "@/lib/utils";
 
 // ─── SECTION LABEL ───
@@ -104,33 +106,33 @@ export function StatCard({
   icon: Icon,
   trend,
   delay = 0,
-}: any) {
+}: {
+  label: string;
+  value: string | number;
+  unit?: string;
+  icon?: LucideIcon;
+  trend?: string;
+  delay?: number;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.4 }}
-      className="bg-white p-8 flex flex-col justify-between group hover:bg-slate-50 transition-colors border border-slate-200"
+      className="h-full"
     >
-      <div className="flex justify-between items-start mb-6">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-          {label}
-        </p>
-        {Icon && <Icon size={16} className="text-slate-900" />}
-      </div>
-      <div>
-        <h4 className="text-3xl md:text-4xl font-mono font-bold text-slate-900 tracking-tight mb-1">
-          {value}
-          <span className="text-base text-slate-400 ml-1 font-sans font-normal">
-            {unit}
-          </span>
-        </h4>
-        {trend && (
-          <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+      <KpiCard
+        label={label}
+        value={unit ? `${value} ${unit}` : value}
+        icon={Icon ? <Icon aria-hidden="true" size={16} /> : undefined}
+        className="h-full rounded-none border-slate-200 py-8 shadow-none"
+      >
+        {trend ? (
+          <span className="font-mono text-[10px] uppercase tracking-widest">
             {trend}
-          </p>
-        )}
-      </div>
+          </span>
+        ) : null}
+      </KpiCard>
     </motion.div>
   );
 }

@@ -1,18 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-  type ColumnDef,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
 import { format } from "date-fns";
 import {
-  ChevronLeft,
-  ChevronRight,
   Key,
   Mail,
   MoreHorizontal,
@@ -29,6 +19,10 @@ import { useMemo, useState } from "react";
 import { InviteAdminModal } from "@/components/InviteAdminModal";
 import { Button } from "@/components/ui/button";
 import {
+  createDataTableColumnHelper,
+  DataTable,
+} from "@/components/ui/data-table";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -36,14 +30,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useUser } from "@/hooks/use-user";
 import { UserService } from "@/lib/services/user-service";
 import { cn } from "@/lib/utils";
@@ -91,12 +77,32 @@ export default function UserManagementPage() {
       ),
   });
 
-  const users = data?.data || [];
+  const users: User[] = data?.data || [];
+  const filteredUsers = useMemo(() => {
+    const query = globalFilter.trim().toLowerCase();
+    if (!query) return users;
 
-  const columns = useMemo<ColumnDef<User>[]>(
+    return users.filter((candidate) =>
+      [
+        candidate.firstName,
+        candidate.lastName,
+        candidate.email,
+        candidate.contactNumber,
+        candidate.countryOfOperation,
+        candidate.role,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(query),
+    );
+  }, [globalFilter, users]);
+
+  const columnHelper = useMemo(() => createDataTableColumnHelper<User>(), []);
+  const columns = useMemo(
     () => [
-      {
-        accessorKey: "name",
+      columnHelper.display({
+        id: "identity",
         header: "Identity Profile",
         cell: ({ row }) => {
           const u = row.original;
@@ -118,9 +124,8 @@ export default function UserManagementPage() {
             </div>
           );
         },
-      },
-      {
-        accessorKey: "role",
+      }),
+      columnHelper.accessor("role", {
         header: "Clearance Level",
         cell: ({ row }) => {
           const role = (row.getValue("role") as string) || "unassigned";
@@ -130,9 +135,8 @@ export default function UserManagementPage() {
             </span>
           );
         },
-      },
-      {
-        accessorKey: "contactNumber",
+      }),
+      columnHelper.accessor("contactNumber", {
         header: "Contact Vector",
         cell: ({ row }) => (
           <div className="text-[11px] font-mono text-slate-600 flex items-center gap-1.5">
@@ -140,18 +144,16 @@ export default function UserManagementPage() {
             {row.getValue("contactNumber") || "UNSET"}
           </div>
         ),
-      },
-      {
-        accessorKey: "createdAt",
+      }),
+      columnHelper.accessor("createdAt", {
         header: "Date Anchored",
         cell: ({ row }) => (
           <div className="text-[11px] font-mono text-slate-500 uppercase tracking-widest">
             {format(new Date(row.getValue("createdAt")), "dd MMM yyyy")}
           </div>
         ),
-      },
-      {
-        accessorKey: "isActive",
+      }),
+      columnHelper.accessor("isActive", {
         header: "Status",
         cell: ({ row }) => {
           const active = row.getValue("isActive") as boolean;
@@ -169,8 +171,8 @@ export default function UserManagementPage() {
             </div>
           );
         },
-      },
-      {
+      }),
+      columnHelper.display({
         id: "actions",
         cell: ({ row }) => (
           <DropdownMenu>
@@ -215,20 +217,10 @@ export default function UserManagementPage() {
             </DropdownMenuContent>
           </DropdownMenu>
         ),
-      },
+      }),
     ],
-    [router],
+    [columnHelper, router],
   );
-
-  const table = useReactTable({
-    data: users,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    state: { globalFilter },
-    onGlobalFilterChange: setGlobalFilter,
-  });
 
   return (
     <div className="animate-in fade-in duration-700 pb-24">
@@ -323,113 +315,32 @@ export default function UserManagementPage() {
 
       {/* ── Identity Ledger ── */}
       <div className="border border-slate-200 bg-white overflow-x-auto">
-        <Table>
-          <TableHeader className="bg-slate-50">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow
-                key={headerGroup.id}
-                className="border-b-2 border-slate-900 hover:bg-slate-50"
-              >
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 h-14"
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-64 text-center"
-                >
-                  <div className="flex flex-col items-center justify-center gap-4">
-                    <div className="w-6 h-6 border-2 border-slate-200 border-t-slate-900 rounded-full animate-spin" />
-                    <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400">
-                      Syncing Identity Registry...
-                    </p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  className="hover:bg-slate-50 transition-colors border-b border-slate-100"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-4 align-middle">
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-64 text-center"
-                >
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <UserX
-                      className="h-10 w-10 text-slate-300 mb-2"
-                      strokeWidth={1}
-                    />
-                    <p className="font-sans text-xl text-slate-900">
-                      No Participants Found.
-                    </p>
-                    <p className="text-xs text-slate-500 font-light">
-                      Adjust filtering parameters to query the ledger.
-                    </p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-
-        {/* Pagination */}
+        <DataTable
+          columns={columns}
+          data={filteredUsers}
+          loading={isLoading}
+          pageSize={10}
+          pageSizeOptions={[10, 20, 50]}
+          showViewOptions={false}
+          density="relaxed"
+          getRowId={(candidate) => candidate.id}
+          emptyMessage={
+            <div className="flex flex-col items-center justify-center gap-2 py-10">
+              <UserX className="h-10 w-10 text-slate-300" strokeWidth={1} />
+              <p className="font-sans text-xl text-slate-900">
+                No Participants Found.
+              </p>
+              <p className="text-xs text-slate-500 font-light">
+                Adjust filtering parameters to query the ledger.
+              </p>
+            </div>
+          }
+          className="gap-0"
+        />
         <div className="flex items-center justify-between px-6 py-4 bg-white border-t border-slate-200">
           <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-            Displaying{" "}
-            <span className="text-slate-900">
-              {table.getRowModel().rows.length}
-            </span>{" "}
-            identities
+            {filteredUsers.length} matching identities
           </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-none border-slate-200 text-slate-500 hover:text-slate-900"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-none border-slate-200 text-slate-500 hover:text-slate-900"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
         </div>
       </div>
     </div>

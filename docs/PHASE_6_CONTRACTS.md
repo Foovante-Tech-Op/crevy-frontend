@@ -26,6 +26,32 @@ are written but require the local Postgres test database. The frontend has a cor
 `TDashboardAnalytics` TypeScript interface; this cross-repository document is
 the review point for keeping the two shapes aligned.
 
+The Phase 7 UI branch extends `measurementReadings` with
+`previousPeriodTotal` and `periodDelta`. They compare the selected rolling
+window with the immediately preceding window of the same length. `periodDelta`
+is a fraction (for example, `0.1` means +10%) and is `null` when the previous
+window has no readings, because a percentage change from zero is undefined.
+This uses timestamped measurement observations; it does not require a snapshot
+table or infer historical project status.
+
+### Finance and ESG dashboard records
+
+| Endpoint | Access | Inputs and behavior | Response / errors |
+|---|---|---|---|
+| `GET /financials/contracts` | Authenticated account with `financial:view` | `limit` defaults to 100 and is capped at 100; optional `cursor`, `status`, `type`, and `search` filters. Returns the newest UUIDv7 records first. | Contract rows retain their table fields and include partner, project, and developer display names. |
+| `GET /financials/contracts/summary` | Authenticated account with `financial:view` | No inputs. Aggregates active contracts only. | Active contract count, committed tCO₂e total, and committed volume/count by contract type. |
+| `GET /financials/payouts` | Authenticated account with `financial:view` | `limit` defaults to 100 and is capped at 100; optional `cursor`, `status`, and `search` filters. Returns the newest UUIDv7 records first. | Payout rows retain their table fields and include developer/project names and ISO currency code. |
+| `GET /financials/payouts/summary` | Authenticated account with `financial:view` | No inputs. Uses the current calendar year. | Completed payout totals are grouped by currency; monthly record counts are grouped by payout status. Different currencies are never summed together. |
+| `GET /reports/esg/history` | Authenticated organization member | `limit` defaults to 100 and is capped at 100. The server derives organization scope from membership. | Newest saved ESG reports with signed download URLs when a file exists; internal storage keys are omitted. |
+| `GET /reports/certificates/history` | Authenticated organization member | `limit` defaults to 100 and is capped at 100. The server derives organization scope from membership. | Saved retirement certificates include credit/project details and signed download URLs; internal storage keys are omitted. |
+
+These screens use existing finance, organization, report, and certificate
+tables. No database migration is required. Finance and report tables currently
+load the latest 100 rows; add reviewed server pagination if pilot volume needs
+full archive browsing. Emissions trajectories and allocation charts remain
+empty because those time-series values are not currently stored as approved
+organization metrics.
+
 ## Pagination and payload limits
 
 Analytics returns grouped aggregates and does not need row pagination. The

@@ -5,6 +5,11 @@ import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  createDataTableColumnHelper,
+  DataTable,
+} from "@/components/ui/data-table";
+import { KpiCard } from "@/components/ui/kpi-card";
+import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -13,6 +18,25 @@ import {
 import { useDashboardAnalytics } from "@/hooks/use-dashboard";
 
 const ranges = [30, 90, 180] as const;
+
+type MonthlyActiveUser = {
+  month: string;
+  role: string;
+  activeUsers: number;
+};
+
+const activeUsersColumnHelper =
+  createDataTableColumnHelper<MonthlyActiveUser>();
+const activeUsersColumns = [
+  activeUsersColumnHelper.accessor("month", { header: "Month" }),
+  activeUsersColumnHelper.accessor("role", {
+    header: "Role",
+    cell: ({ getValue }) => formatLabel(getValue()),
+  }),
+  activeUsersColumnHelper.accessor("activeUsers", {
+    header: "Active accounts",
+  }),
+];
 
 function formatLabel(value: string) {
   return value.replaceAll("_", " ");
@@ -44,40 +68,46 @@ function MetricCard({
   value,
   detail,
   help,
+  trend,
+  delta,
+  deltaTone,
+  deltaLabel,
 }: {
   label: string;
   value: string;
   detail: string;
   help?: string;
+  trend?: number[];
+  delta?: number | null;
+  deltaTone?: "semantic" | "neutral";
+  deltaLabel?: string;
 }) {
   return (
-    <Card>
-      <CardContent className="p-5">
-        <div className="flex items-center gap-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            {label}
-          </p>
-          {help ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={`${label} details`}
-                  className="text-slate-400 hover:text-slate-700"
-                >
-                  <Info size={13} />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-xs">{help}</TooltipContent>
-            </Tooltip>
-          ) : null}
-        </div>
-        <p className="mt-3 text-3xl font-semibold tabular-nums text-slate-900">
-          {value}
-        </p>
-        <p className="mt-2 text-xs text-slate-500">{detail}</p>
-      </CardContent>
-    </Card>
+    <KpiCard
+      label={label}
+      value={value}
+      trend={trend}
+      delta={delta ?? undefined}
+      deltaTone={deltaTone}
+      deltaLabel={delta == null ? undefined : deltaLabel}
+      className="min-h-full"
+    >
+      <span>{detail}</span>
+      {help ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label={`${label} details`}
+              className="text-slate-400 hover:text-slate-700"
+            >
+              <Info size={13} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-xs">{help}</TooltipContent>
+        </Tooltip>
+      ) : null}
+    </KpiCard>
   );
 }
 
@@ -181,6 +211,10 @@ export default function AnalyticsDashboardPage() {
               isLoading ? "—" : String(data?.measurementReadings.total ?? 0)
             }
             detail={`Observed in the last ${days} days`}
+            trend={data?.measurementReadings.trend.map((point) => point.count)}
+            delta={data?.measurementReadings.periodDelta}
+            deltaTone="neutral"
+            deltaLabel={`vs previous ${days} days`}
           />
           <MetricCard
             label="Accepted readings"
@@ -475,34 +509,17 @@ export default function AnalyticsDashboardPage() {
               No active session records are available for the last six months.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[32rem] text-left text-sm">
-                <thead className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="py-3 pr-4 font-semibold">Month</th>
-                    <th className="py-3 pr-4 font-semibold">Role</th>
-                    <th className="py-3 text-right font-semibold">
-                      Active accounts
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.activeUsersByRoleMonth.map((item) => (
-                    <tr key={`${item.month}-${item.role}`}>
-                      <td className="py-3 pr-4 tabular-nums text-slate-700">
-                        {item.month}
-                      </td>
-                      <td className="py-3 pr-4 capitalize text-slate-700">
-                        {formatLabel(item.role)}
-                      </td>
-                      <td className="py-3 text-right tabular-nums text-slate-900">
-                        {item.activeUsers}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              columns={activeUsersColumns}
+              data={data.activeUsersByRoleMonth}
+              getRowId={(item) => `${item.month}-${item.role}`}
+              searchKey="role"
+              searchPlaceholder="Filter roles"
+              pageSize={10}
+              pageSizeOptions={[10, 20, 50]}
+              density="compact"
+              emptyMessage="No active accounts match this filter."
+            />
           )}
         </AnalyticsPanel>
 

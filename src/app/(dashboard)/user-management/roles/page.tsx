@@ -1,16 +1,14 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  type ColumnDef,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
 import { Check, Info, Key, Loader2, Plus, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from "@/components/ui/data-table";
 import {
   Dialog,
   DialogContent,
@@ -21,14 +19,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
   RBACService,
@@ -36,65 +26,6 @@ import {
   type TRole,
 } from "@/lib/services/rbac-service";
 import { cn } from "@/lib/utils";
-
-// Generic table body/header renderer. Kept generic-per-call (rather than
-// selecting between rolesTable/permsTable via a ternary at the call site)
-// so each render stays bound to a single concrete row type — collapsing
-// Table<TRole> and Table<TPermission> into one union breaks flexRender's
-// ability to reconcile the two incompatible columnDef.header signatures.
-function ManagedDataTable<T>({
-  table,
-  emptyColSpan,
-}: {
-  table: ReturnType<typeof useReactTable<T>>;
-  emptyColSpan: number;
-}) {
-  return (
-    <>
-      <TableHeader className="bg-slate-50 border-b border-slate-200">
-        {table.getHeaderGroups().map((hg) => (
-          <TableRow key={hg.id} className="hover:bg-transparent border-none">
-            {hg.headers.map((h) => (
-              <TableHead key={h.id} className="h-12 px-6">
-                {h.isPlaceholder
-                  ? null
-                  : flexRender(h.column.columnDef.header, h.getContext())}
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.length ? (
-          table.getRowModel().rows.map((row) => (
-            <TableRow
-              key={row.id}
-              className="border-b border-slate-100 hover:bg-slate-50/50 transition-colors"
-            >
-              {row.getVisibleCells().map((cell) => (
-                <TableCell
-                  key={cell.id}
-                  className="px-6 py-4 font-mono text-xs text-slate-800"
-                >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))
-        ) : (
-          <TableRow>
-            <TableCell
-              colSpan={emptyColSpan}
-              className="text-center py-12 text-xs font-mono uppercase text-slate-400 tracking-wider"
-            >
-              No configurations active.
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </>
-  );
-}
 
 export default function RolesManagementPage() {
   const queryClient = useQueryClient();
@@ -196,25 +127,31 @@ export default function RolesManagementPage() {
   };
 
   // ─── Table Columns Structuring ─────────────────────────────────────────────
-  const roleColumns = useMemo<ColumnDef<TRole>[]>(
+  const roleColumnHelper = useMemo(
+    () => createDataTableColumnHelper<TRole>(),
+    [],
+  );
+  const permissionColumnHelper = useMemo(
+    () => createDataTableColumnHelper<TPermission>(),
+    [],
+  );
+  const roleColumns = useMemo(
     () => [
-      {
-        accessorKey: "name",
+      roleColumnHelper.accessor("name", {
         header: () => (
           <span className="font-mono text-[10px] tracking-widest uppercase text-slate-400">
             Identity Identifier
           </span>
         ),
-      },
-      {
-        accessorKey: "description",
+      }),
+      roleColumnHelper.accessor("description", {
         header: () => (
           <span className="font-mono text-[10px] tracking-widest uppercase text-slate-400">
             Operational Scope
           </span>
         ),
-      },
-      {
+      }),
+      roleColumnHelper.display({
         id: "actions",
         cell: ({ row }) => (
           <Button
@@ -231,51 +168,37 @@ export default function RolesManagementPage() {
             Assign Permission to Role
           </Button>
         ),
-      },
+      }),
     ],
-    [selectedRole],
+    [roleColumnHelper, selectedRole],
   );
 
-  const permColumns = useMemo<ColumnDef<TPermission>[]>(
+  const permColumns = useMemo(
     () => [
-      {
-        accessorKey: "resource",
+      permissionColumnHelper.accessor("resource", {
         header: () => (
           <span className="font-mono text-[10px] tracking-widest uppercase text-slate-400">
             Target Asset
           </span>
         ),
-      },
-      {
-        accessorKey: "action",
+      }),
+      permissionColumnHelper.accessor("action", {
         header: () => (
           <span className="font-mono text-[10px] tracking-widest uppercase text-slate-400">
             Operation Action
           </span>
         ),
-      },
-      {
-        accessorKey: "description",
+      }),
+      permissionColumnHelper.accessor("description", {
         header: () => (
           <span className="font-mono text-[10px] tracking-widest uppercase text-slate-400">
             Capability Scope
           </span>
         ),
-      },
+      }),
     ],
-    [],
+    [permissionColumnHelper],
   );
-
-  const rolesTable = useReactTable({
-    data: roles,
-    columns: roleColumns,
-    getCoreRowModel: getCoreRowModel(),
-  });
-  const permsTable = useReactTable({
-    data: permissions,
-    columns: permColumns,
-    getCoreRowModel: getCoreRowModel(),
-  });
 
   return (
     <div className="w-full min-h-screen bg-white p-8 font-sans selection:bg-slate-950 selection:text-white lg:overflow-x-hidden">
@@ -499,13 +422,31 @@ export default function RolesManagementPage() {
             </div>
           ) : (
             <div className="border border-slate-200">
-              <Table>
-                {activeTab === "roles" ? (
-                  <ManagedDataTable table={rolesTable} emptyColSpan={3} />
-                ) : (
-                  <ManagedDataTable table={permsTable} emptyColSpan={3} />
-                )}
-              </Table>
+              {activeTab === "roles" ? (
+                <DataTable
+                  columns={roleColumns}
+                  data={roles}
+                  pageSize={10}
+                  pageSizeOptions={[10, 20, 50]}
+                  showViewOptions={false}
+                  density="relaxed"
+                  getRowId={(role) => String(role.id)}
+                  emptyMessage="No configurations active."
+                  className="gap-0"
+                />
+              ) : (
+                <DataTable
+                  columns={permColumns}
+                  data={permissions}
+                  pageSize={10}
+                  pageSizeOptions={[10, 20, 50]}
+                  showViewOptions={false}
+                  density="relaxed"
+                  getRowId={(permission) => String(permission.id)}
+                  emptyMessage="No configurations active."
+                  className="gap-0"
+                />
+              )}
             </div>
           )}
         </div>

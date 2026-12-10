@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { LoaderCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -14,6 +14,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from "@/components/ui/data-table";
 import {
   Field,
   FieldDescription,
@@ -30,17 +34,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
   type MeasurementDefinition,
+  type MeasurementObservation,
   ProjectService,
 } from "@/lib/services/project-service";
 import { StorageService } from "@/lib/services/storage-service";
@@ -85,6 +82,29 @@ type CalibrationForm = {
   nextDueAt: string;
   calibrationMethod: string;
 };
+
+const observationColumnHelper =
+  createDataTableColumnHelper<MeasurementObservation>();
+const observationColumns = [
+  observationColumnHelper.accessor("metricName", { header: "Metric" }),
+  observationColumnHelper.accessor("value", {
+    header: "Value",
+    cell: ({ row }) => `${row.original.value} ${row.original.unit}`,
+  }),
+  observationColumnHelper.accessor("observedAt", {
+    header: "Observed at",
+    cell: ({ row }) =>
+      format(new Date(row.original.observedAt), "dd MMM yyyy, HH:mm"),
+  }),
+  observationColumnHelper.accessor("sourceReference", {
+    header: "Source reference",
+    cell: ({ getValue }) => getValue() ?? "",
+  }),
+  observationColumnHelper.accessor("qualityStatus", {
+    header: "Quality",
+    cell: ({ getValue }) => getValue()?.replace(/_/g, " ") ?? "unreviewed",
+  }),
+];
 
 const PROCESS_STAGES = [
   ["residue_collection", "Residue collection"],
@@ -138,6 +158,7 @@ export default function DataCollectionPage() {
   const [timeWindow, setTimeWindow] = useState<"24h" | "7d" | "30d" | "90d">(
     "30d",
   );
+  const [observationsOffset, setObservationsOffset] = useState(0);
   const [siteId, setSiteId] = useState("");
   const [definitionZone, setDefinitionZone] = useState("");
   const [draftId, setDraftId] = useState("");
@@ -177,9 +198,19 @@ export default function DataCollectionPage() {
     enabled: Boolean(projectId),
   });
   const measurementsQuery = useQuery({
-    queryKey: ["project-measurements", projectId, timeWindow],
+    queryKey: [
+      "project-measurements",
+      projectId,
+      timeWindow,
+      observationsOffset,
+    ],
     queryFn: () =>
-      ProjectService.getProjectMeasurements(projectId, 100, timeWindow),
+      ProjectService.getProjectMeasurements(
+        projectId,
+        100,
+        timeWindow,
+        observationsOffset,
+      ),
     enabled: Boolean(projectId),
   });
   const draftsQuery = useQuery({
@@ -477,6 +508,7 @@ export default function DataCollectionPage() {
   const projects = (projectsQuery.data?.data ?? []) as ProjectOption[];
   const definitions = measurementsQuery.data?.data.definitions ?? [];
   const observations = measurementsQuery.data?.data.observations ?? [];
+  const observationsPagination = measurementsQuery.data?.data.pagination;
   const missingPeriods = measurementsQuery.data?.data.missingPeriods ?? [];
   const drafts = draftsQuery.data?.data ?? [];
   const reviewQueue = reviewQueueQuery.data?.data ?? [];
@@ -511,6 +543,7 @@ export default function DataCollectionPage() {
                 value={projectId}
                 onValueChange={(value) => {
                   setProjectId(value);
+                  setObservationsOffset(0);
                   setSiteId("");
                   setDraftId("");
                   setEvidenceFile(null);
@@ -1535,9 +1568,10 @@ export default function DataCollectionPage() {
               </CardDescription>
               <Select
                 value={timeWindow}
-                onValueChange={(value: "24h" | "7d" | "30d" | "90d") =>
-                  setTimeWindow(value)
-                }
+                onValueChange={(value: "24h" | "7d" | "30d" | "90d") => {
+                  setTimeWindow(value);
+                  setObservationsOffset(0);
+                }}
               >
                 <SelectTrigger className="w-36">
                   <SelectValue />
@@ -1578,37 +1612,62 @@ export default function DataCollectionPage() {
                 No observations have been recorded for this project.
               </p>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Metric</TableHead>
-                    <TableHead>Value</TableHead>
-                    <TableHead>Observed at</TableHead>
-                    <TableHead>Source reference</TableHead>
-                    <TableHead>Quality</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {observations.map((observation) => (
-                    <TableRow key={observation.id}>
-                      <TableCell>{observation.metricName}</TableCell>
-                      <TableCell>{`${observation.value} ${observation.unit}`}</TableCell>
-                      <TableCell>
-                        {format(
-                          new Date(observation.observedAt),
-                          "dd MMM yyyy, HH:mm",
-                        )}
-                      </TableCell>
-                      <TableCell>{observation.sourceReference}</TableCell>
-                      <TableCell className="capitalize">
-                        {observation.qualityStatus?.replace(/_/g, " ") ??
-                          "unreviewed"}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                columns={observationColumns}
+                data={observations}
+                pageSize={0}
+                showViewOptions={false}
+                showPagination={false}
+                density="compact"
+                getRowId={(observation) => observation.id}
+                className="gap-0"
+              />
             )}
+            {observationsPagination &&
+            (observationsPagination.hasMore || observationsOffset > 0) ? (
+              <div className="mt-4 flex items-center justify-between border-t pt-4">
+                <p className="text-sm text-muted-foreground">
+                  Showing {observationsOffset + 1}–
+                  {observationsOffset + observations.length} readings
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={
+                      observationsOffset === 0 || measurementsQuery.isFetching
+                    }
+                    onClick={() =>
+                      setObservationsOffset((offset) =>
+                        Math.max(0, offset - 100),
+                      )
+                    }
+                    aria-label="Previous observations"
+                  >
+                    <ChevronLeft className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={
+                      !observationsPagination.hasMore ||
+                      measurementsQuery.isFetching
+                    }
+                    onClick={() =>
+                      setObservationsOffset(
+                        observationsPagination.nextOffset ??
+                          observationsOffset + 100,
+                      )
+                    }
+                    aria-label="Next observations"
+                  >
+                    <ChevronRight className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            ) : null}
             {measurementsQuery.isError && measurementsQuery.data ? (
               <p className="mt-3 text-sm text-muted-foreground" role="status">
                 Could not refresh measurements. Showing the last loaded results.

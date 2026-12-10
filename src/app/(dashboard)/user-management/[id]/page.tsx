@@ -1,28 +1,49 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Info, Loader2, ShieldCheck } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { use, useMemo, useState } from "react";
+import { use } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  createDataTableColumnHelper,
+  DataTable,
+} from "@/components/ui/data-table";
 import { getErrorMessage } from "@/lib/errors";
-import { FieldAgentService } from "@/lib/services/field-agent-service";
 import {
-  RBACService,
-  type TPermission,
-  type TRole,
-} from "@/lib/services/rbac-service";
+  FieldAgentService,
+  type TFieldAgentRow,
+} from "@/lib/services/field-agent-service";
+import { RBACService, type TPermission } from "@/lib/services/rbac-service";
 import { UserService } from "@/lib/services/user-service";
 import { cn } from "@/lib/utils";
+
+const fieldAgentColumnHelper = createDataTableColumnHelper<TFieldAgentRow>();
+const fieldAgentColumns = [
+  fieldAgentColumnHelper.accessor("fullName", { header: "Name" }),
+  fieldAgentColumnHelper.accessor("email", { header: "Email" }),
+  fieldAgentColumnHelper.accessor("status", {
+    header: "Status",
+    cell: ({ row }) => (
+      <span
+        className={cn(
+          "px-2 py-1 text-[10px] font-bold uppercase tracking-wider",
+          row.original.status === "active"
+            ? "bg-emerald-50 text-emerald-700"
+            : row.original.status === "pending"
+              ? "bg-amber-50 text-amber-700"
+              : "bg-red-50 text-red-700",
+        )}
+      >
+        {row.original.status}
+      </span>
+    ),
+  }),
+  fieldAgentColumnHelper.accessor("registrationsCount", {
+    header: "Registered",
+  }),
+];
 
 export default function UserManagementDetailPage({
   params,
@@ -246,41 +267,15 @@ export default function UserManagementDetailPage({
                     <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
                   </div>
                 ) : fieldAgents && fieldAgents.length > 0 ? (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Email</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Registered</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {fieldAgents.map((agent) => (
-                        <TableRow key={agent.id}>
-                          <TableCell className="font-medium">
-                            {agent.fullName}
-                          </TableCell>
-                          <TableCell>{agent.email}</TableCell>
-                          <TableCell>
-                            <span
-                              className={cn(
-                                "px-2 py-1 text-[10px] font-bold uppercase tracking-wider",
-                                agent.status === "active"
-                                  ? "bg-emerald-50 text-emerald-700"
-                                  : agent.status === "pending"
-                                    ? "bg-amber-50 text-amber-700"
-                                    : "bg-red-50 text-red-700",
-                              )}
-                            >
-                              {agent.status}
-                            </span>
-                          </TableCell>
-                          <TableCell>{agent.registrationsCount}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <DataTable
+                    columns={fieldAgentColumns}
+                    data={fieldAgents}
+                    pageSize={0}
+                    showViewOptions={false}
+                    showPagination={false}
+                    getRowId={(agent) => agent.id}
+                    className="gap-0"
+                  />
                 ) : (
                   <p className="text-center text-sm text-slate-400 py-8">
                     No field agents assigned yet

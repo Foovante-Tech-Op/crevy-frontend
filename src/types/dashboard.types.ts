@@ -89,6 +89,9 @@ export interface TDashboardAnalytics {
   projectsByStatus: { status: string; count: number }[];
   measurementReadings: {
     total: number;
+    previousPeriodTotal: number;
+    /** Fractional change vs. the immediately preceding equal-length period. */
+    periodDelta: number | null;
     accepted: number;
     acceptedPercent: number | null;
     qualityByStatus: { status: string; count: number }[];

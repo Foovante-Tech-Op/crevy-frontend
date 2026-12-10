@@ -2,13 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
-  type ColumnDef,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import {
-  Activity,
   Calendar,
   ChevronLeft,
   ChevronRight,
@@ -26,6 +19,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react"; // Added useCallback
 import { Button } from "@/components/ui/button";
 import {
+  createDataTableColumnHelper,
+  DataTable,
+} from "@/components/ui/data-table";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -33,14 +30,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useUser } from "@/hooks/use-user";
 import { ProjectService } from "@/lib/services/project-service";
 import { cn } from "@/lib/utils";
@@ -145,6 +134,7 @@ export default function AllProjectsPage() {
 
   const projects = data?.data ?? [];
   const nextCursor = data?.nextCursor;
+  const totalProjects = data?.total ?? projects.length;
   // The query below is `enabled: !!user`, so before `user` resolves,
   // react-query hasn't started fetching and `isLoading` is `false` (not
   // because data loaded, but because it never fired) — without folding
@@ -152,9 +142,13 @@ export default function AllProjectsPage() {
   // real fetch even begins.
   const showLoading = isLoading || isUserPending;
 
-  const columns = useMemo<ColumnDef<Project>[]>(
+  const columnHelper = useMemo(
+    () => createDataTableColumnHelper<Project>(),
+    [],
+  );
+  const columns = useMemo(
     () => [
-      {
+      columnHelper.display({
         id: "asset_identity",
         header: "Asset Identity",
         cell: ({ row }) => {
@@ -183,8 +177,8 @@ export default function AllProjectsPage() {
             </div>
           );
         },
-      },
-      {
+      }),
+      columnHelper.display({
         id: "methodology",
         header: "Methodology",
         cell: ({ row }) => {
@@ -201,8 +195,8 @@ export default function AllProjectsPage() {
             </div>
           );
         },
-      },
-      {
+      }),
+      columnHelper.display({
         id: "status_stage",
         header: "Lifecycle & Registry",
         cell: ({ row }) => {
@@ -230,8 +224,8 @@ export default function AllProjectsPage() {
             </div>
           );
         },
-      },
-      {
+      }),
+      columnHelper.display({
         id: "location",
         header: "Spatial Coordinates",
         cell: ({ row }) => {
@@ -244,8 +238,8 @@ export default function AllProjectsPage() {
             </div>
           );
         },
-      },
-      {
+      }),
+      columnHelper.display({
         id: "timeline",
         header: "Initiation Date",
         cell: ({ row }) => {
@@ -257,8 +251,8 @@ export default function AllProjectsPage() {
             </div>
           );
         },
-      },
-      {
+      }),
+      columnHelper.display({
         id: "actions",
         header: "",
         cell: ({ row }) => (
@@ -299,16 +293,10 @@ export default function AllProjectsPage() {
             </DropdownMenuContent>
           </DropdownMenu>
         ),
-      },
+      }),
     ],
-    [handleProjectClick],
+    [columnHelper, handleProjectClick],
   );
-
-  const table = useReactTable({
-    data: projects,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
 
   return (
     <div className="animate-in fade-in duration-700 pb-24 font-sans selection:bg-slate-900 selection:text-white">
@@ -406,7 +394,34 @@ export default function AllProjectsPage() {
           </div>
         </div>
 
-        {showLoading ? (
+        {viewType === "list" ? (
+          <DataTable
+            columns={columns}
+            data={projects}
+            loading={showLoading}
+            pageSize={0}
+            showViewOptions={false}
+            showPagination={false}
+            density="relaxed"
+            getRowId={(project) => project.id}
+            onRowClick={(row) => handleProjectClick(row.original)}
+            emptyMessage={
+              <div className="py-20 flex flex-col items-center justify-center bg-slate-50">
+                <ShieldCheck
+                  className="h-10 w-10 text-slate-300 mb-4"
+                  strokeWidth={1}
+                />
+                <p className="text-xl font-sans text-slate-900 mb-1">
+                  No Assets Located
+                </p>
+                <p className="text-xs text-slate-500 max-w-sm text-center">
+                  Adjust filtering parameters or register a new project.
+                </p>
+              </div>
+            }
+            className="gap-0 border border-slate-200 bg-white overflow-x-auto [&_[data-slot=table]]:min-w-[900px]"
+          />
+        ) : showLoading ? (
           <div className="py-32 flex flex-col items-center justify-center border border-slate-200 bg-white">
             <div className="w-8 h-8 border-2 border-slate-200 border-t-slate-900 rounded-none animate-spin mb-4" />
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400">
@@ -425,50 +440,6 @@ export default function AllProjectsPage() {
             <p className="text-xs text-slate-500 max-w-sm text-center">
               Adjust filtering parameters or register a new project.
             </p>
-          </div>
-        ) : viewType === "list" ? (
-          <div className="border border-slate-200 bg-white overflow-x-auto">
-            <Table className="min-w-[900px]">
-              <TableHeader className="bg-slate-50">
-                {table.getHeaderGroups().map((hg) => (
-                  <TableRow
-                    key={hg.id}
-                    className="border-b-2 border-slate-900 hover:bg-slate-50"
-                  >
-                    {hg.headers.map((h) => (
-                      <TableHead
-                        key={h.id}
-                        className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 h-14"
-                      >
-                        {h.isPlaceholder
-                          ? null
-                          : flexRender(
-                              h.column.columnDef.header,
-                              h.getContext(),
-                            )}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                {table.getRowModel().rows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    className="hover:bg-slate-50 transition-colors border-b border-slate-100"
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className="py-5 align-middle">
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -570,7 +541,9 @@ export default function AllProjectsPage() {
         <div className="flex items-center justify-between pt-6 mt-6 border-t border-slate-200">
           <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
             Total:{" "}
-            <span className="text-slate-900">{projects.length} Projects</span>
+            <span className="text-slate-900">
+              {projects.length} of {totalProjects} projects
+            </span>
           </p>
           <div className="flex items-center gap-2">
             <Button
