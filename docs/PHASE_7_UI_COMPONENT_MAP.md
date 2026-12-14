@@ -71,6 +71,38 @@ Sources: [Dashboardcn introduction](https://dashboardcn.com/docs),
   views load the latest 100 records; complete archive pagination remains future
   work if pilot record volume requires it.
 
+## Phase 7 implementation update — December 14, 2026
+
+- Added shared historical bar, aligned period-comparison chart, distribution
+  list, score gauge, and blank-metric tooltip components. Applied them to
+  Analytics, super-admin history, readiness/project scores, finance summaries,
+  review queues, and ESG empty states where the available data supports them.
+- Extended measurement analytics with equal-length UTC windows and paired,
+  zero-filled buckets. The series reports its source, unit, timezone, coverage
+  windows, and whether observations exist. It does not emit a percent delta when
+  the previous period is zero.
+- Replaced the super-admin placeholder trends and system diagnostics with
+  persisted monthly user-registration and credit-issuance history. Month-to-date
+  finance is bounded in UTC, monetary values remain grouped by currency, and
+  completed payout counts are charted by payout month from the summary API.
+- Audited history sources: measurement observations, user registration dates,
+  credit issuance dates, payout dates, and financial-ledger dates are sufficient
+  for the displayed series. The UI does not chart current status as historical
+  data, so this phase needs no snapshot table or database migration.
+- Emissions/offset and allocation charts remain blank with tooltip explanations
+  because Crevy does not yet return an approved, period-aligned emissions series
+  or persisted organization allocation breakdown. Device health, targets,
+  completion denominators, and other conditional catalog components remain
+  gated on their source definitions and data.
+- The backend production build passed. The frontend compiled and completed its
+  TypeScript check, but Next.js failed while copying standalone dependencies
+  because the machine ran out of disk space. The failed generated `.next`
+  directory was removed to recover space; rerun the full frontend build when
+  more disk is available.
+- Manual visual acceptance across authorized roles and desktop/mobile widths
+  remains a release gate. The component and data-state implementation is ready
+  for that walkthrough.
+
 ## Replacement map: existing Crevy surface → Dashboardcn component
 
 | Existing surface | Current implementation | Replace with | How it fits / data condition |

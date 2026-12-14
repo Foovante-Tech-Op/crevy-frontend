@@ -6,13 +6,6 @@
 // Postgres SUM() over numeric columns is serialised as a string by pg —
 // don't assume they are numbers.
 
-export interface TDashboardTrend {
-  value: number;
-  changePct: number;
-  direction: "up" | "down" | "flat";
-  label: string;
-}
-
 export interface TDashboardActivityItem {
   id: string;
   type: string;
@@ -47,35 +40,40 @@ export interface TSuperAdminDashboard {
     totalPending: number;
   };
   kpi: {
-    totalCreditsIssued: { value: string; unit: string; trend: string };
-    grossRegistryValue: { value: string; unit: string; trend: string };
-    activeProjects: { value: string; unit: string; trend: string };
-    pendingGovernance: { value: string; unit: string; trend: string };
+    totalCreditsIssued: { value: string; unit: string };
+    registryValueByCurrency: { code: string; amount: string }[];
+    activeProjects: { value: string; unit: string };
+    pendingGovernance: { value: string; unit: string };
   };
   financial: {
-    platformRevenueMtd: { value: string; currency: string; trend: string };
+    platformRevenueMtdByCurrency: { code: string; amount: string }[];
     payoutQueue: {
       count: number;
-      outstandingAmount: string;
-      currency: string;
+      outstandingByCurrency: { code: string; amount: string }[];
     };
     creditsAcquiredMtd: {
       quantity: string;
       unit: string;
-      value: string;
-      currency: string;
+    };
+  };
+  trends: {
+    userRegistrations: {
+      unit: "accounts";
+      timezone: "UTC";
+      available: boolean;
+      points: { period: string; value: number }[];
+    };
+    creditsIssued: {
+      unit: "tCO₂e";
+      timezone: "UTC";
+      available: boolean;
+      points: { period: string; value: number }[];
     };
   };
   mrvPipeline: Record<
     "ingest" | "verify" | "anchor" | "issue",
     { count: number; href: string }
   >;
-  systemDiagnostics: {
-    registryUptime: string;
-    polygonAnchoring: string;
-    doubleCountDb: string;
-    pendingKyc: number;
-  };
   vetting: {
     projects: TSuperAdminVettingProject[];
     identities: TSuperAdminVettingIdentity[];
@@ -96,6 +94,21 @@ export interface TDashboardAnalytics {
     acceptedPercent: number | null;
     qualityByStatus: { status: string; count: number }[];
     trend: { period: string; count: number }[];
+    comparisonSeries?: {
+      source: "project_measurement_observation";
+      unit: "readings";
+      timezone: "UTC";
+      bucketDays: 1 | 7 | 30;
+      currentWindow: { start: string; end: string };
+      previousWindow: { start: string; end: string };
+      hasObservations: boolean;
+      points: {
+        period: string;
+        previousPeriod: string;
+        currentCount: number;
+        previousCount: number;
+      }[];
+    };
   };
   certificationStages: {
     byStatus: { status: string; count: number }[];

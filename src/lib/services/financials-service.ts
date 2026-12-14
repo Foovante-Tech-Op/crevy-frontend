@@ -38,6 +38,7 @@ export type PayoutRecord = {
 export type PayoutsSummary = {
   year: number;
   totalsByCurrency: { code: string; amount: string }[];
+  pendingByCurrency: { code: string; amount: string }[];
   monthlyCounts: {
     month: string;
     status: PayoutRecord["payoutStatus"];

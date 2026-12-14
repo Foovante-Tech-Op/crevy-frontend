@@ -1,14 +1,106 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, FileSignature, Landmark } from "lucide-react";
 import Link from "next/link";
+import { BlankMetricHint } from "@/components/dashboard/blank-metric-hint";
+import { HistoricalChartCard } from "@/components/dashboard/historical-chart-card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { FinancialsService } from "@/lib/services/financials-service";
 
-// The three headline figures are placeholders showing 0 until the financial
-// aggregates are wired to real data. They previously carried invented numbers
-// (142,500 tCO₂e, $2.4M paid out, $42,150 pending) which read as live figures
-// to anyone looking at the page — a made-up payout total is worse than an
-// obviously-empty one.
+function CurrencySummaryCard({
+  title,
+  rows,
+  loading,
+  emptyExplanation,
+}: {
+  title: string;
+  rows: { code: string; amount: string }[];
+  loading: boolean;
+  emptyExplanation: string;
+}) {
+  return (
+    <Card className="min-h-[180px]">
+      <CardHeader>
+        <CardTitle className="text-sm font-medium text-muted-foreground">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {!loading && rows.length > 0 ? (
+          <ul className="space-y-3">
+            {[...rows]
+              .sort((a, b) => a.code.localeCompare(b.code))
+              .map(({ code, amount }) => (
+                <li
+                  key={code}
+                  className="flex items-center justify-between gap-4 border-b border-border pb-2 font-mono text-sm last:border-0"
+                >
+                  <span className="text-muted-foreground">{code}</span>
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {Number(amount).toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        ) : null}
+        {!loading && rows.length === 0 ? (
+          <div className="flex min-h-16 justify-end">
+            <BlankMetricHint
+              label={`Why ${title.toLowerCase()} is blank`}
+              message={emptyExplanation}
+            />
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function FinancialsDashboard() {
+  const contractsSummaryQuery = useQuery({
+    queryKey: ["financials", "contracts", "summary"],
+    queryFn: FinancialsService.getContractsSummary,
+    staleTime: 60_000,
+  });
+  const payoutsSummaryQuery = useQuery({
+    queryKey: ["financials", "payouts", "summary"],
+    queryFn: FinancialsService.getPayoutsSummary,
+    staleTime: 60_000,
+  });
+  const contractsSummary = contractsSummaryQuery.data;
+  const payoutsSummary = payoutsSummaryQuery.data;
+  const currentUtcDate = new Date();
+  const payoutMonths = payoutsSummary
+    ? Array.from(
+        {
+          length:
+            payoutsSummary.year === currentUtcDate.getUTCFullYear()
+              ? currentUtcDate.getUTCMonth() + 1
+              : 12,
+        },
+        (_, index) =>
+          `${payoutsSummary.year}-${String(index + 1).padStart(2, "0")}`,
+      )
+    : [];
+  const completedPayoutsByMonth = new Map<string, number>();
+  for (const row of payoutsSummary?.monthlyCounts ?? []) {
+    if (row.status === "completed") {
+      completedPayoutsByMonth.set(
+        row.month,
+        (completedPayoutsByMonth.get(row.month) ?? 0) + row.count,
+      );
+    }
+  }
+  const completedPayoutHistoryAvailable =
+    payoutsSummary?.monthlyCounts.some(
+      (row) => row.status === "completed" && payoutMonths.includes(row.month),
+    ) ?? false;
+
   return (
     <div className="animate-in fade-in duration-700 pb-24 font-sans selection:bg-brand selection:text-slate-900">
       {/* ── Simplified Header ── */}
@@ -33,57 +125,80 @@ export default function FinancialsDashboard() {
       </div>
 
       <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-12">
-        {/* ── Clear Metrics Panel ── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-slate-200 border border-slate-200 mb-12 rounded-none">
-          {/* Card 1 */}
-          <div className="bg-white p-8 rounded-none">
-            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">
-              Total Volume Managed
-            </p>
-            <h2 className="text-4xl font-mono text-slate-900 font-bold tracking-tight tabular-nums">
-              0
-              <span className="text-xs text-slate-400 ml-2 font-sans font-normal uppercase tracking-wider">
-                tCO₂e
-              </span>
-            </h2>
-            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.15em] text-slate-400 mt-4">
-              No volume recorded yet
-            </p>
+        {(contractsSummaryQuery.isError || payoutsSummaryQuery.isError) && (
+          <div
+            role="alert"
+            className="mb-8 border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          >
+            Financial summary data could not be loaded. The contract and payout
+            ledgers remain available below.
           </div>
+        )}
 
-          {/* Card 2 */}
-          <div className="bg-white p-8 rounded-none">
-            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">
-              Total Paid Out (2026)
-            </p>
-            <h2 className="text-4xl font-mono text-slate-900 font-bold tracking-tight tabular-nums">
-              <span className="text-slate-400 font-sans mr-0.5 font-normal">
-                $
-              </span>
-              0
-            </h2>
-            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.15em] text-slate-400 mt-4">
-              Successfully Transferred
-            </p>
-          </div>
+        <div className="mb-12 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <KpiCard
+            label="Active committed credits"
+            value={
+              contractsSummary
+                ? `${Number(contractsSummary.committedCredits).toLocaleString(undefined, { maximumFractionDigits: 2 })} tCO₂e`
+                : ""
+            }
+            className="min-h-[180px]"
+          >
+            <span>
+              {contractsSummary
+                ? `${contractsSummary.activeCount.toLocaleString()} active contracts`
+                : ""}
+            </span>
+          </KpiCard>
+          <CurrencySummaryCard
+            title={
+              payoutsSummary
+                ? `Completed payouts · ${payoutsSummary.year}`
+                : "Completed payouts"
+            }
+            rows={payoutsSummary?.totalsByCurrency ?? []}
+            loading={payoutsSummaryQuery.isLoading}
+            emptyExplanation={
+              payoutsSummaryQuery.isError
+                ? "The payout summary could not be loaded."
+                : `No completed payouts are recorded for ${payoutsSummary?.year ?? "the current year"}.`
+            }
+          />
+          <CurrencySummaryCard
+            title="Pending payouts"
+            rows={payoutsSummary?.pendingByCurrency ?? []}
+            loading={payoutsSummaryQuery.isLoading}
+            emptyExplanation={
+              payoutsSummaryQuery.isError
+                ? "The payout summary could not be loaded."
+                : "No pending payouts are recorded."
+            }
+          />
+        </div>
 
-          {/* Card 3 - Accent Highlight Block */}
-          <div className="bg-slate-950 p-8 text-white relative overflow-hidden rounded-none">
-            <div className="relative z-10">
-              <p className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-brand mb-2">
-                Pending Payments
-              </p>
-              <h2 className="text-4xl font-mono text-white font-bold tracking-tight tabular-nums">
-                <span className="text-brand font-sans mr-0.5 font-normal">
-                  $
-                </span>
-                0
-              </h2>
-              <p className="text-[10px] font-mono font-bold uppercase tracking-[0.15em] text-brand mt-4">
-                Awaiting Transfer
-              </p>
-            </div>
-          </div>
+        <div className="mb-12">
+          <HistoricalChartCard
+            title="Completed payouts by month"
+            description={`Completed payout records by payout date · ${payoutsSummary?.year ?? "UTC year"}`}
+            unit="payouts"
+            points={payoutMonths.map((period) => ({
+              period,
+              value: completedPayoutsByMonth.get(period) ?? 0,
+            }))}
+            available={
+              !payoutsSummaryQuery.isLoading &&
+              !payoutsSummaryQuery.isError &&
+              completedPayoutHistoryAvailable
+            }
+            emptyExplanation={
+              payoutsSummaryQuery.isError
+                ? "The payout summary could not be loaded."
+                : payoutsSummaryQuery.isLoading
+                  ? "Payout summary data is still loading."
+                  : "No completed payout records are recorded through the current UTC month."
+            }
+          />
         </div>
 
         {/* ── Navigation Cards ── */}

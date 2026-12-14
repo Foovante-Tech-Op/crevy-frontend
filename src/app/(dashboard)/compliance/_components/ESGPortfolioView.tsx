@@ -17,6 +17,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { BlankMetricHint } from "@/components/dashboard/blank-metric-hint";
 import {
   createDataTableColumnHelper,
   DataTable,
@@ -380,8 +381,11 @@ export default function ESGPortfolioView() {
 
                   <div className="h-[340px] w-full">
                     {netZeroData.length === 0 ? (
-                      <div className="h-full w-full flex items-center justify-center text-sm text-slate-400">
-                        No time-series emissions data recorded yet.
+                      <div className="flex h-full w-full items-start justify-end">
+                        <BlankMetricHint
+                          label="Why emissions and offsets are blank"
+                          message="No approved, period-aligned emissions and verified-removal series is available from the current organization data. The chart will populate when those measurements are recorded."
+                        />
                       </div>
                     ) : (
                       <ResponsiveContainer width="100%" height="100%">
@@ -455,8 +459,11 @@ export default function ESGPortfolioView() {
                   <div className="flex-1 flex flex-col items-center justify-center">
                     <div className="h-[240px] w-full">
                       {allocationData.length === 0 ? (
-                        <div className="h-full w-full flex items-center justify-center text-sm text-slate-400">
-                          No portfolio allocation to show yet.
+                        <div className="flex h-full w-full items-start justify-end">
+                          <BlankMetricHint
+                            label="Why portfolio allocation is blank"
+                            message="The current organization API does not return a persisted portfolio allocation breakdown. The chart will populate when that data is available."
+                          />
                         </div>
                       ) : (
                         <ResponsiveContainer width="100%" height="100%">

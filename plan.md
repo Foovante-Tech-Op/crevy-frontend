@@ -233,14 +233,15 @@ accounts, and approved backup/restore policy. See
 
 ### Phase 7 — Dashboard UI system and data presentation
 
-**Status:** In progress. This phase standardizes Crevy's authenticated dashboard UI
-on the existing shadcn setup and adopts suitable Dashboardcn components and
-blocks across role dashboards, analytics, workflow screens, and data tables.
+**Status:** UI implementation complete; release acceptance remains pending.
+This phase standardizes Crevy's authenticated dashboard UI on the existing
+shadcn setup and adopts suitable Dashboardcn components and blocks across role
+dashboards, analytics, workflow screens, and data tables.
 The component-by-component replacement map, current surfaces, compatibility
 notes, data contracts, and conditional database work are in
 [`docs/PHASE_7_UI_COMPONENT_MAP.md`](docs/PHASE_7_UI_COMPONENT_MAP.md).
 
-**Implementation started:** `phase-7-dashboard-ui` in the frontend and backend.
+**Implementation:** `phase-7-dashboard-ui` in the frontend and backend.
 The initial slice added the Dashboardcn registry and KPI/data-table components,
 replaced Analytics metric tiles and its monthly active-account table, and moved
 the shared `DataTable` renderer to Dashboardcn. Every table under the dashboard
@@ -250,14 +251,18 @@ authorization scope, and pagination remain server driven. Finance contracts
 and payouts now fetch persisted rows and database summaries, with currencies
 kept separate. ESG report/certificate history and retirement totals are fetched
 for the signed-in organization; unsupported emissions and allocation charts
-stay empty. Measurement analytics returns an equal-length previous-period total
-and fractional delta. No database migration was needed. No TanStack v8 adapter
-remains in the frontend.
+stay empty with an explanation. Measurement analytics returns bounded UTC
+buckets for equal-length current and previous periods, with a fractional delta
+and zero-filled gaps. Super-admin history charts use persisted registration and
+credit-issuance dates. Finance amounts are grouped by currency, with monthly
+completed-payout counts charted from payout dates. No database migration was
+needed because these histories can be rebuilt from persisted event dates; no
+TanStack v8 adapter remains in the frontend.
 
 - [x] Confirm the current shadcn CLI/configuration, Tailwind v4 theme, component aliases, and Dashboardcn registry integration without reinitializing or overwriting Crevy styling.
 - [x] Resolve the TanStack Table v8 to v9 compatibility and migration path required by Dashboardcn Data Table; preserve existing server-side pagination, filters, access scope, empty/error/loading states, and row actions.
   - [x] Migrate the remaining v8 page tables to v9 and remove the compatibility alias.
-- [ ] Replace role-dashboard KPI tiles with shared Dashboardcn KPI components. Show sparklines and period deltas only where timestamped source data supports a real comparison; keep unavailable comparisons absent.
+- [x] Replace role-dashboard KPI tiles with shared Dashboardcn KPI components. Show sparklines and period deltas only where timestamped source data supports a real comparison; keep unavailable comparisons absent.
   - [x] Replace Analytics metric tiles and the shared role-dashboard `StatCard` with Dashboardcn `KpiCard`; wire a real measurement sparkline and comparison delta.
 - [x] Replace existing dashboard tables and the shared `DataTable` with a common Dashboardcn Data Table adapter, keeping each endpoint's pagination and authorization behavior intact.
   - [x] Move existing shared `DataTable` consumers and the Analytics active-account table to Dashboardcn Data Table, preserving the shared table's existing server-page controls.
@@ -265,11 +270,13 @@ remains in the frontend.
   - [x] Migrate organization, user-detail agent, project-measurement, finance, and ESG history tables; retain API offset paging for measurements.
 - [x] Connect finance contracts/payouts and ESG report/retirement-certificate tables to authorized APIs; calculate financial summaries from ledger rows and return organization-scoped report records with signed downloads.
 - [x] Remove finance and ESG demo totals/rows. Leave emissions and allocation charts empty until approved time-series sources exist; no database migration is needed for the current tables.
-- [ ] Apply suitable chart and block components to Analytics, portfolio/compliance, project readiness, data collection, review queues, finance, and audit/activity surfaces according to the map; do not add a chart where the available values lack a valid scale, sequence, or denominator.
-- [ ] Extend analytics API contracts to return bounded, period-aligned time buckets and prior-period comparison values for approved metrics, with explicit units, timezone, coverage, and unavailable-baseline behavior.
+- [x] Apply suitable chart and block components to Analytics, portfolio/compliance, project readiness, data collection, review queues, finance, and audit/activity surfaces according to the map; do not add a chart where the available values lack a valid scale, sequence, or denominator.
+- [x] Extend analytics API contracts to return bounded, period-aligned time buckets and prior-period comparison values for approved metrics, with explicit units, timezone, coverage, and unavailable-baseline behavior.
   - [x] Add current/previous equal-length measurement-reading totals and a nullable fractional delta; zero-baseline comparisons remain unavailable. Fill empty buckets between observed periods for an honest sparkline.
-- [ ] Review whether historical KPI values can be derived reliably from timestamped observations and complete transition/ledger records. Add a migration for daily KPI snapshots only for approved metrics that cannot be reconstructed; document source, scope, unit, retention, and backfill rules before creating it.
-- [ ] Check keyboard interaction, screen-reader labels, responsive table behavior, reduced motion, color meaning, loading/error/empty states, and visual consistency across all supported roles before acceptance.
+- [x] Review whether historical KPI values can be derived reliably from timestamped observations and ledger records. Current graphs use observation, account-registration, credit-issuance, payout, and finance-ledger event dates; current status values are not given invented trends. No approved KPI in this UI slice requires a snapshot migration.
+- [ ] Complete acceptance review for keyboard interaction, screen-reader labels, responsive table behavior, reduced motion, color meaning, loading/error/empty states, and visual consistency across all supported roles.
+  - [x] Add accessible labels and tooltip explanations to new chart, score, and blank-data surfaces; use responsive chart/table containers and preserve explicit loading/error/empty states.
+  - [ ] Complete a manual visual walkthrough for every supported role at desktop and mobile widths using authorized role accounts; record and close P0/P1 gaps before release acceptance.
 - **Acceptance:** the map's high-priority KPI and table surfaces use shared components; rows and totals remain permission-scoped and server-correct; all displayed changes are based on comparable persisted data; no invented values, units, targets, or trend history appear.
 
 ## 3. Suggested delivery order

@@ -2,6 +2,9 @@
 
 import { BarChart3, CircleHelp, Info, RefreshCw } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { BlankMetricHint } from "@/components/dashboard/blank-metric-hint";
+import { DistributionList } from "@/components/dashboard/distribution-list";
+import { PeriodComparisonChart } from "@/components/dashboard/period-comparison-chart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -116,16 +119,16 @@ export default function AnalyticsDashboardPage() {
   const { data, isLoading, isError, refetch, isFetching } =
     useDashboardAnalytics(days);
 
-  const maxTrend = Math.max(
-    1,
-    ...(data?.measurementReadings.trend.map((point) => point.count) ?? []),
-  );
-  const maxProjects = Math.max(
-    1,
-    ...(data?.projectsByStatus.map((item) => item.count) ?? []),
-  );
-  const activeProjects =
-    data?.projectsByStatus.find((item) => item.status === "active")?.count ?? 0;
+  const activeProjects = data?.projectsByStatus.find(
+    (item) => item.status === "active",
+  )?.count;
+  const comparisonSeries = data?.measurementReadings.comparisonSeries;
+  const emptyExplanation = (message: string) =>
+    isError
+      ? "Analytics could not be loaded. The error message above explains why the data is blank."
+      : isLoading
+        ? "Analytics data is still loading."
+        : message;
 
   return (
     <TooltipProvider>
@@ -202,16 +205,24 @@ export default function AnalyticsDashboardPage() {
         >
           <MetricCard
             label="Active projects"
-            value={isLoading ? "—" : String(activeProjects)}
+            value={
+              isLoading || activeProjects === undefined
+                ? ""
+                : String(activeProjects)
+            }
             detail="Saved projects with active status"
           />
           <MetricCard
             label="Measurement readings"
             value={
-              isLoading ? "—" : String(data?.measurementReadings.total ?? 0)
+              isLoading || !data ? "" : String(data.measurementReadings.total)
             }
             detail={`Observed in the last ${days} days`}
-            trend={data?.measurementReadings.trend.map((point) => point.count)}
+            trend={
+              comparisonSeries?.hasObservations
+                ? comparisonSeries.points.map((point) => point.currentCount)
+                : undefined
+            }
             delta={data?.measurementReadings.periodDelta}
             deltaTone="neutral"
             deltaLabel={`vs previous ${days} days`}
@@ -219,10 +230,10 @@ export default function AnalyticsDashboardPage() {
           <MetricCard
             label="Accepted readings"
             value={
-              isLoading
-                ? "—"
+              isLoading || !data
+                ? ""
                 : data?.measurementReadings.acceptedPercent == null
-                  ? "—"
+                  ? ""
                   : `${data.measurementReadings.acceptedPercent}%`
             }
             detail="Share of readings with accepted quality status"
@@ -230,7 +241,7 @@ export default function AnalyticsDashboardPage() {
           <MetricCard
             label="Overdue stages"
             value={
-              isLoading ? "—" : String(data?.certificationStages.overdue ?? 0)
+              isLoading || !data ? "" : String(data.certificationStages.overdue)
             }
             detail="Open certification stages past their due date"
           />
@@ -250,25 +261,29 @@ export default function AnalyticsDashboardPage() {
             <MetricCard
               label="Open data gaps over 14 days"
               value={
-                isLoading ? "—" : String(data?.operational.olderOpenGaps ?? 0)
+                isLoading || !data ? "" : String(data.operational.olderOpenGaps)
               }
               detail="Open, in-progress, or submitted requirements created over 14 days ago; SOP target is 0"
             />
             <MetricCard
               label="Certification stages aging over 14 days"
               value={
-                isLoading
-                  ? "—"
-                  : String(data?.operational.staleCertificationStages ?? 0)
+                isLoading || !data
+                  ? ""
+                  : String(data.operational.staleCertificationStages)
               }
-              detail={`Of ${data?.operational.activeCertificationStages ?? 0} stages not accepted or rejected`}
+              detail={
+                data
+                  ? `Of ${data.operational.activeCertificationStages} stages not accepted or rejected`
+                  : ""
+              }
             />
             <MetricCard
               label="A/B integrity grades before verification"
               value={
-                isLoading
-                  ? "—"
-                  : String(data?.operational.gradeABeforeVerification ?? 0)
+                isLoading || !data
+                  ? ""
+                  : String(data.operational.gradeABeforeVerification)
               }
               detail="Projects whose latest saved monthly grade is A or B and verification is not accepted"
             />
@@ -277,7 +292,7 @@ export default function AnalyticsDashboardPage() {
               value={
                 isLoading ||
                 data?.operational.onboardingWithin14Days.percentage == null
-                  ? "—"
+                  ? ""
                   : `${data.operational.onboardingWithin14Days.percentage}%`
               }
               detail="Signed-agreement to onboarding time"
@@ -291,7 +306,7 @@ export default function AnalyticsDashboardPage() {
               value={
                 isLoading ||
                 data?.operational.submissionTimeliness.percentage == null
-                  ? "—"
+                  ? ""
                   : `${data.operational.submissionTimeliness.percentage}%`
               }
               detail="SOP target is ≥90%; measurement due dates are not stored"
@@ -303,211 +318,142 @@ export default function AnalyticsDashboardPage() {
             <MetricCard
               label="Overdue measurement definitions"
               value={
-                isLoading
-                  ? "—"
-                  : `${data?.operational.measurementFreshness.overdueDefinitions ?? 0} / ${data?.operational.measurementFreshness.configuredDefinitions ?? 0}`
+                isLoading || !data
+                  ? ""
+                  : `${data.operational.measurementFreshness.overdueDefinitions} / ${data.operational.measurementFreshness.configuredDefinitions}`
               }
-              detail={`${data?.operational.measurementFreshness.activeDefinitions ?? 0} active definitions; ${data?.operational.measurementFreshness.deviceDefinitions ?? 0} device source, ${data?.operational.measurementFreshness.fileImportDefinitions ?? 0} file import`}
+              detail={
+                data
+                  ? `${data.operational.measurementFreshness.activeDefinitions} active definitions; ${data.operational.measurementFreshness.deviceDefinitions} device source, ${data.operational.measurementFreshness.fileImportDefinitions} file import`
+                  : ""
+              }
               help="Overdue means the latest observation (or definition creation when no observation exists) is older than the configured expected interval. Device source counts do not mean a device is online."
             />
           </div>
           <div className="grid gap-6 lg:grid-cols-2">
             <AnalyticsPanel title="Methodology assignments">
-              {!data?.operational.methodologyAssignments.length ? (
-                <p className="py-8 text-sm text-slate-500">
-                  No project methodology assignment statuses are recorded.
-                </p>
-              ) : (
-                <ul className="divide-y divide-slate-100">
-                  {data.operational.methodologyAssignments.map((row) => (
-                    <li
-                      key={row.status}
-                      className="flex justify-between py-3 text-sm"
-                    >
-                      <span className="capitalize text-slate-700">
-                        {formatLabel(row.status)}
-                      </span>
-                      <span className="tabular-nums text-slate-900">
-                        {row.count}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <DistributionList
+                ariaLabel="Methodology assignment records by status"
+                emptyExplanation={emptyExplanation(
+                  "No project methodology assignment statuses are saved yet.",
+                )}
+                items={(data?.operational.methodologyAssignments ?? []).map(
+                  (row) => ({
+                    key: row.status,
+                    label: formatLabel(row.status),
+                    count: row.count,
+                  }),
+                )}
+              />
             </AnalyticsPanel>
             <AnalyticsPanel title="Methodology catalog review">
-              {!data?.operational.methodologyCatalog.length ? (
-                <p className="py-8 text-sm text-slate-500">
-                  No methodology catalog records are available.
-                </p>
-              ) : (
-                <ul className="divide-y divide-slate-100">
-                  {data.operational.methodologyCatalog.map((row) => (
-                    <li
-                      key={row.status}
-                      className="flex justify-between py-3 text-sm"
-                    >
-                      <span className="capitalize text-slate-700">
-                        {formatLabel(row.status)}
-                      </span>
-                      <span className="tabular-nums text-slate-900">
-                        {row.count}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <DistributionList
+                ariaLabel="Methodology catalog records by review status"
+                emptyExplanation={emptyExplanation(
+                  "No methodology catalog records are saved yet.",
+                )}
+                items={(data?.operational.methodologyCatalog ?? []).map(
+                  (row) => ({
+                    key: row.status,
+                    label: formatLabel(row.status),
+                    count: row.count,
+                  }),
+                )}
+              />
             </AnalyticsPanel>
             <AnalyticsPanel title="Facility records by type">
-              {!data?.operational.facilitiesByType.length ? (
-                <p className="py-8 text-sm text-slate-500">
-                  No facility/site records are available.
-                </p>
-              ) : (
-                <>
-                  <ul className="divide-y divide-slate-100">
-                    {data.operational.facilitiesByType.map((row) => (
-                      <li
-                        key={row.siteType}
-                        className="flex justify-between py-3 text-sm"
-                      >
-                        <span className="capitalize text-slate-700">
-                          {formatLabel(row.siteType)}
-                        </span>
-                        <span className="tabular-nums text-slate-900">
-                          {row.count}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-3 text-xs text-slate-500">
-                    These are registered site records; the database does not
-                    store facility operating status.
-                  </p>
-                </>
-              )}
+              <DistributionList
+                ariaLabel="Registered facility records by site type"
+                emptyExplanation={emptyExplanation(
+                  "No facility or site records are saved yet.",
+                )}
+                items={(data?.operational.facilitiesByType ?? []).map(
+                  (row) => ({
+                    key: row.siteType,
+                    label: formatLabel(row.siteType),
+                    count: row.count,
+                  }),
+                )}
+              />
+              <p className="mt-3 text-xs text-slate-500">
+                These are registered site records; operating status is not
+                stored.
+              </p>
             </AnalyticsPanel>
           </div>
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
           <AnalyticsPanel title="Measurement activity">
-            {!data?.measurementReadings.trend.length ? (
-              <p className="py-16 text-center text-sm text-slate-500">
-                No measurement readings recorded in this period.
-              </p>
-            ) : (
-              <div
-                className="flex h-56 items-end gap-1 border-b border-l border-slate-200 px-2 pt-4"
-                role="img"
-                aria-label={`Measurement readings over the last ${days} days`}
-              >
-                {data.measurementReadings.trend.map((point) => (
-                  <div
-                    key={point.period}
-                    className="group relative flex h-full min-w-1 flex-1 items-end"
-                    title={`${point.period}: ${point.count} readings`}
-                  >
-                    <div
-                      className="w-full rounded-t-sm bg-emerald-600/80 transition-colors group-hover:bg-emerald-700"
-                      style={{
-                        height: `${Math.max(2, (point.count / maxTrend) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+            <PeriodComparisonChart
+              points={comparisonSeries?.points ?? []}
+              bucketDays={comparisonSeries?.bucketDays ?? 1}
+              hasObservations={comparisonSeries?.hasObservations ?? false}
+              emptyExplanation={emptyExplanation(
+                `No saved measurement observations are present in either equal-length ${days}-day window.`,
+              )}
+            />
             <p className="mt-3 text-xs text-slate-500">
-              Counted by observed date. Bars follow the selected range.
+              Counts use persisted observation timestamps and UTC-aligned
+              equal-length windows.
             </p>
           </AnalyticsPanel>
 
           <AnalyticsPanel title="Project portfolio by status">
-            {!data?.projectsByStatus.length ? (
-              <p className="py-16 text-center text-sm text-slate-500">
-                No project records are available.
-              </p>
-            ) : (
-              <ul className="space-y-4" aria-label="Project counts by status">
-                {data.projectsByStatus.map((item) => (
-                  <li key={item.status}>
-                    <div className="mb-1 flex justify-between gap-4 text-sm">
-                      <span className="capitalize text-slate-700">
-                        {formatLabel(item.status)}
-                      </span>
-                      <span className="tabular-nums text-slate-900">
-                        {item.count}
-                      </span>
-                    </div>
-                    <div className="h-2 bg-slate-100">
-                      <div
-                        className="h-2 bg-slate-800"
-                        style={{
-                          width: `${(item.count / maxProjects) * 100}%`,
-                        }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <DistributionList
+              ariaLabel="Project records by current status"
+              emptyExplanation={emptyExplanation(
+                "No project records are saved yet.",
+              )}
+              items={(data?.projectsByStatus ?? []).map((item) => ({
+                key: item.status,
+                label: formatLabel(item.status),
+                count: item.count,
+              }))}
+            />
           </AnalyticsPanel>
 
           <AnalyticsPanel title="Measurement quality">
-            {!data?.measurementReadings.qualityByStatus.length ? (
-              <p className="py-16 text-center text-sm text-slate-500">
-                No quality-reviewed readings are available for this period.
-              </p>
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {data.measurementReadings.qualityByStatus.map((item) => (
-                  <li
-                    key={item.status}
-                    className="flex justify-between py-3 text-sm"
-                  >
-                    <span className="capitalize text-slate-700">
-                      {formatLabel(item.status)}
-                    </span>
-                    <span className="tabular-nums text-slate-900">
-                      {item.count}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <DistributionList
+              ariaLabel="Measurement observations by quality status"
+              emptyExplanation={emptyExplanation(
+                "No measurement quality statuses are recorded for this period.",
+              )}
+              items={(data?.measurementReadings.qualityByStatus ?? []).map(
+                (item) => ({
+                  key: item.status,
+                  label: formatLabel(item.status),
+                  count: item.count,
+                }),
+              )}
+            />
           </AnalyticsPanel>
 
           <AnalyticsPanel title="Verification results">
-            {!data?.verificationResults.length ? (
-              <p className="py-16 text-center text-sm text-slate-500">
-                No verification results recorded in this period.
-              </p>
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {data.verificationResults.map((item) => (
-                  <li
-                    key={item.status}
-                    className="flex justify-between py-3 text-sm"
-                  >
-                    <span className="capitalize text-slate-700">
-                      {formatLabel(item.status)}
-                    </span>
-                    <span className="tabular-nums text-slate-900">
-                      {item.count}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <DistributionList
+              ariaLabel="Verification results by status"
+              emptyExplanation={emptyExplanation(
+                "No verification results are recorded for this period.",
+              )}
+              items={(data?.verificationResults ?? []).map((item) => ({
+                key: item.status,
+                label: formatLabel(item.status),
+                count: item.count,
+              }))}
+            />
           </AnalyticsPanel>
         </div>
 
         <AnalyticsPanel title="Monthly active users by role">
           {!data?.activeUsersByRoleMonth.length ? (
-            <p className="py-10 text-center text-sm text-slate-500">
-              No active session records are available for the last six months.
-            </p>
+            <div className="min-h-16 flex justify-end">
+              <BlankMetricHint
+                label="Why monthly active accounts is blank"
+                message={emptyExplanation(
+                  "No session records were updated during the last six calendar months.",
+                )}
+              />
+            </div>
           ) : (
             <DataTable
               columns={activeUsersColumns}

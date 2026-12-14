@@ -12,14 +12,13 @@ import {
   FileQuestion,
   History,
   Lock,
-  MapPin,
   Radio,
   ShieldAlert,
   Target,
   UserCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import {
   Area,
@@ -33,6 +32,8 @@ import {
 import { toast } from "sonner";
 import type { Manifest } from "@/components/assessment/AssessmentFieldRenderer";
 import { SupplementalModuleDialog } from "@/components/assessment/SupplementalModuleDialog";
+import { BlankMetricHint } from "@/components/dashboard/blank-metric-hint";
+import { ScoreGaugeCard } from "@/components/dashboard/score-gauge-card";
 import { SpatialCoordinatePicker } from "@/components/SpatialCoordinatePicker";
 import { useUser } from "@/hooks/use-user";
 import { getErrorMessage } from "@/lib/errors";
@@ -40,6 +41,55 @@ import { ProjectService } from "@/lib/services/project-service";
 import { cn } from "@/lib/utils";
 
 // ─── Administrative Oversight Visual System ──────────────────────────────────
+
+function AssessmentMetricCard({
+  label,
+  score,
+}: {
+  label: string;
+  score: number | null | undefined;
+}) {
+  const numericScore =
+    typeof score === "number" && Number.isFinite(score) ? score : null;
+  const hasScore = numericScore !== null;
+  const boundedScore =
+    numericScore === null ? 0 : Math.max(0, Math.min(100, numericScore));
+
+  return (
+    <div className="border border-slate-200 bg-white p-6">
+      <span className="mb-2 block text-[9px] font-bold uppercase tracking-widest text-slate-400">
+        {label}
+      </span>
+      {hasScore ? (
+        <>
+          <div className="flex items-end gap-2">
+            <span className="font-mono text-3xl tabular-nums text-slate-900">
+              {boundedScore}
+            </span>
+            <span className="mb-1 text-xs text-slate-400">/100</span>
+          </div>
+          <div
+            role="img"
+            aria-label={`${label} score: ${boundedScore} out of 100`}
+            className="mt-3 h-1 bg-slate-100"
+          >
+            <div
+              className="h-full bg-brand-600"
+              style={{ width: `${boundedScore}%` }}
+            />
+          </div>
+        </>
+      ) : (
+        <div className="flex min-h-12 justify-end">
+          <BlankMetricHint
+            label={`Why ${label.toLowerCase()} is blank`}
+            message="This score has not been calculated from the saved assessment inputs."
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 
 function ProjectDetailContent() {
   const params = useParams();
@@ -711,131 +761,32 @@ function ProjectDetailContent() {
           )}
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            {/* Carbon Readiness Score */}
-            <div className="bg-white border border-slate-200 p-6">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-                Carbon Readiness
-              </span>
-              <div className="flex items-end gap-2">
-                <span className="font-mono text-3xl text-slate-900">
-                  {assessmentScore.carbonReadinessScore ?? "—"}
-                </span>
-                <span className="text-xs text-slate-400 mb-1">/100</span>
-              </div>
-              <div className="mt-3 h-1 bg-slate-100">
-                <div
-                  className="h-full bg-brand-600"
-                  style={{
-                    width: `${assessmentScore.carbonReadinessScore ?? 0}%`,
-                  }}
-                />
-              </div>
-            </div>
+            <ScoreGaugeCard
+              label="Carbon readiness"
+              score={assessmentScore.carbonReadinessScore}
+              emptyExplanation="The current saved assessment does not contain enough supported inputs to calculate this score."
+            />
 
-            {/* Data Quality Score */}
-            <div className="bg-white border border-slate-200 p-6">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-                Data Quality
-              </span>
-              <div className="flex items-end gap-2">
-                <span className="font-mono text-3xl text-slate-900">
-                  {assessmentScore.dataQualityScore ?? "—"}
-                </span>
-                <span className="text-xs text-slate-400 mb-1">/100</span>
-              </div>
-              <div className="mt-3 h-1 bg-slate-100">
-                <div
-                  className="h-full bg-brand-600"
-                  style={{
-                    width: `${assessmentScore.dataQualityScore ?? 0}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Additionality Score */}
-            <div className="bg-white border border-slate-200 p-6">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-                Additionality
-              </span>
-              <div className="flex items-end gap-2">
-                <span className="font-mono text-3xl text-slate-900">
-                  {assessmentScore.additionalityScore ?? "—"}
-                </span>
-                <span className="text-xs text-slate-400 mb-1">/100</span>
-              </div>
-              <div className="mt-3 h-1 bg-slate-100">
-                <div
-                  className="h-full bg-brand-600"
-                  style={{
-                    width: `${assessmentScore.additionalityScore ?? 0}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Monitoring Capability Score */}
-            <div className="bg-white border border-slate-200 p-6">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-                Monitoring Capability
-              </span>
-              <div className="flex items-end gap-2">
-                <span className="font-mono text-3xl text-slate-900">
-                  {assessmentScore.monitoringCapabilityScore ?? "—"}
-                </span>
-                <span className="text-xs text-slate-400 mb-1">/100</span>
-              </div>
-              <div className="mt-3 h-1 bg-slate-100">
-                <div
-                  className="h-full bg-brand-600"
-                  style={{
-                    width: `${assessmentScore.monitoringCapabilityScore ?? 0}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Documentation Score */}
-            <div className="bg-white border border-slate-200 p-6">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-                Documentation
-              </span>
-              <div className="flex items-end gap-2">
-                <span className="font-mono text-3xl text-slate-900">
-                  {assessmentScore.documentationScore ?? "—"}
-                </span>
-                <span className="text-xs text-slate-400 mb-1">/100</span>
-              </div>
-              <div className="mt-3 h-1 bg-slate-100">
-                <div
-                  className="h-full bg-brand-600"
-                  style={{
-                    width: `${assessmentScore.documentationScore ?? 0}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Verification Readiness Score */}
-            <div className="bg-white border border-slate-200 p-6">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-                Verification Readiness
-              </span>
-              <div className="flex items-end gap-2">
-                <span className="font-mono text-3xl text-slate-900">
-                  {assessmentScore.verificationReadinessScore ?? "—"}
-                </span>
-                <span className="text-xs text-slate-400 mb-1">/100</span>
-              </div>
-              <div className="mt-3 h-1 bg-slate-100">
-                <div
-                  className="h-full bg-brand-600"
-                  style={{
-                    width: `${assessmentScore.verificationReadinessScore ?? 0}%`,
-                  }}
-                />
-              </div>
-            </div>
+            <AssessmentMetricCard
+              label="Data quality"
+              score={assessmentScore.dataQualityScore}
+            />
+            <AssessmentMetricCard
+              label="Additionality"
+              score={assessmentScore.additionalityScore}
+            />
+            <AssessmentMetricCard
+              label="Monitoring capability"
+              score={assessmentScore.monitoringCapabilityScore}
+            />
+            <AssessmentMetricCard
+              label="Documentation"
+              score={assessmentScore.documentationScore}
+            />
+            <AssessmentMetricCard
+              label="Verification readiness"
+              score={assessmentScore.verificationReadinessScore}
+            />
           </div>
 
           {/* Methodology Recommendations */}

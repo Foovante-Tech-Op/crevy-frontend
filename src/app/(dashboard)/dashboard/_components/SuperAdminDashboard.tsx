@@ -3,7 +3,6 @@
 import { motion } from "framer-motion";
 import {
   Activity,
-  ArrowUpRight,
   Clock,
   DollarSign,
   Layers,
@@ -14,10 +13,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { type Column, DataTable } from "@/components/DataTable";
+import { BlankMetricHint } from "@/components/dashboard/blank-metric-hint";
+import { HistoricalChartCard } from "@/components/dashboard/historical-chart-card";
 import { useSuperAdminDashboard } from "@/hooks/use-dashboard";
 import { useWaitlistRegistrations } from "@/hooks/use-waitlist";
 import {
   AlertStrip,
+  CurrencyStatCard,
   MrvPipelineStepper,
   SectionLabel,
   StatCard,
@@ -113,25 +115,20 @@ const WAITLIST_COLUMNS: Column<WaitlistRow>[] = [
 // Postgres serialises SUM() over numeric columns as a string, so every
 // aggregate off /dashboards/super-admin arrives as a string, not a number.
 
-const PENDING = "—";
+const PENDING = "";
 
 const toNumber = (value: string | number | null | undefined) => {
+  if (value == null || value === "") return null;
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
+  return Number.isFinite(parsed) ? parsed : null;
 };
 
-const formatCount = (value: string | number | null | undefined) =>
-  toNumber(value).toLocaleString("en-US", { maximumFractionDigits: 0 });
-
-const formatCurrency = (
-  value: string | number | null | undefined,
-  currency = "USD",
-) =>
-  toNumber(value).toLocaleString("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  });
+const formatCount = (value: string | number | null | undefined) => {
+  const parsed = toNumber(value);
+  return parsed == null
+    ? ""
+    : parsed.toLocaleString("en-US", { maximumFractionDigits: 0 });
+};
 
 const formatTimestamp = (timestamp: string) => {
   const date = new Date(timestamp);
@@ -164,14 +161,6 @@ const ACTIVITY_ICON_STYLES: Record<string, string> = {
   Activity: "bg-slate-100 text-slate-700",
 };
 
-function EmptyPanel({ message }: { message: string }) {
-  return (
-    <div className="w-full h-[250px] flex items-center justify-center bg-slate-50 text-slate-400 font-mono text-[10px] uppercase tracking-widest border border-dashed border-slate-200 text-center px-6">
-      {message}
-    </div>
-  );
-}
-
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export default function SuperAdminDashboard({
@@ -188,8 +177,11 @@ export default function SuperAdminDashboard({
   } = useSuperAdminDashboard();
 
   // Fetch the 10 most recent waitlist registrations for the dashboard snapshot
-  const { data: waitlistResponse, isLoading: waitlistLoading } =
-    useWaitlistRegistrations({ limit: 10 });
+  const {
+    data: waitlistResponse,
+    isLoading: waitlistLoading,
+    isError: waitlistError,
+  } = useWaitlistRegistrations({ limit: 10 });
 
   const waitlistRows: WaitlistRow[] = waitlistResponse?.data ?? [];
   const pendingWaitlistCount = waitlistRows.filter(
@@ -200,7 +192,7 @@ export default function SuperAdminDashboard({
   const pendingUsersCount = metrics?.hero.pendingKyc ?? 0;
   // Waitlist applications are counted client-side because they come from a
   // separate endpoint that the metrics payload doesn't cover.
-  const totalPending = (metrics?.hero.totalPending ?? 0) + pendingWaitlistCount;
+  const totalPending = metrics?.hero.totalPending;
 
   const activityFeed = metrics?.activityFeed ?? [];
 
@@ -296,11 +288,19 @@ export default function SuperAdminDashboard({
         />
       ) : (
         <AlertStrip
-          count={totalPending}
-          message={`${pendingProjectsCount} asset submissions, ${pendingUsersCount} identity registrations, and ${pendingWaitlistCount} waitlist applications require governance review.`}
+          count={totalPending ?? 0}
+          message={`${pendingProjectsCount} asset submissions and ${pendingUsersCount} identity registrations require governance review. The waitlist count below covers only the latest 10 registrations.`}
           delay={0.1}
         />
       )}
+      {waitlistError ? (
+        <p
+          role="alert"
+          className="mb-8 border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
+          Waitlist records could not be loaded.
+        </p>
+      ) : null}
 
       {/* ── 3. KPI Matrix ── */}
       <div className="mb-16">
@@ -315,24 +315,21 @@ export default function SuperAdminDashboard({
             }
             unit={metrics?.kpi.totalCreditsIssued.unit ?? "tCO₂e"}
             icon={Leaf}
-            trend={metrics?.kpi.totalCreditsIssued.trend}
             delay={0.2}
           />
-          <StatCard
-            label="Gross Registry Value"
-            value={
-              metricsLoading
-                ? PENDING
-                : formatCurrency(metrics?.kpi.grossRegistryValue.value)
-            }
-            unit="USD"
+          <CurrencyStatCard
+            label="Completed registry value by currency"
+            values={metrics?.kpi.registryValueByCurrency ?? []}
             icon={DollarSign}
-            trend={metrics?.kpi.grossRegistryValue.trend}
             delay={0.25}
+            emptyExplanation={
+              metricsError
+                ? "Dashboard metrics could not be loaded."
+                : metricsLoading
+                  ? "Dashboard metrics are still loading."
+                  : "No completed credit transactions are recorded."
+            }
           />
-          {/* No trend on the two below: the API returns a hardcoded string for
-              each ("+3 Nodes", "-2 vs last week") rather than a computed
-              delta, so rendering it would be inventing a movement. */}
           <StatCard
             label="Active Projects"
             value={
@@ -346,7 +343,11 @@ export default function SuperAdminDashboard({
           />
           <StatCard
             label="Pending Governance"
-            value={metricsLoading ? PENDING : totalPending.toString()}
+            value={
+              metricsLoading || metricsError || totalPending === undefined
+                ? PENDING
+                : totalPending.toString()
+            }
             unit="Actions"
             icon={Clock}
             delay={0.35}
@@ -367,7 +368,7 @@ export default function SuperAdminDashboard({
           <StatCard
             label="Total Applicants"
             value={
-              waitlistLoading
+              waitlistLoading || waitlistError
                 ? PENDING
                 : (waitlistResponse?.total ?? waitlistRows.length).toString()
             }
@@ -376,16 +377,20 @@ export default function SuperAdminDashboard({
             delay={0.4}
           />
           <StatCard
-            label="Pending Review"
-            value={waitlistLoading ? PENDING : pendingWaitlistCount.toString()}
-            unit="Applications"
+            label="Pending in latest 10"
+            value={
+              waitlistLoading || waitlistError
+                ? PENDING
+                : pendingWaitlistCount.toString()
+            }
+            unit="Registrations"
             icon={Mail}
             delay={0.42}
           />
           <StatCard
             label="Approved"
             value={
-              waitlistLoading
+              waitlistLoading || waitlistError
                 ? PENDING
                 : waitlistRows
                     .filter((r) => r.status === "approved")
@@ -398,7 +403,7 @@ export default function SuperAdminDashboard({
           <StatCard
             label="Conversion Rate"
             value={
-              waitlistLoading || waitlistRows.length === 0
+              waitlistLoading || waitlistError || waitlistRows.length === 0
                 ? PENDING
                 : `${Math.round(
                     (waitlistRows.filter((r) => r.status === "approved")
@@ -435,80 +440,45 @@ export default function SuperAdminDashboard({
       >
         <SectionLabel label="Financial Settlement Vectors" />
         <div className="grid md:grid-cols-3 gap-6">
-          <div className="bg-white border border-slate-200 p-8 flex flex-col justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">
-                Platform Revenue (MTD)
-              </p>
-              <h4 className="text-4xl font-mono font-bold text-slate-900 mb-2">
-                {metricsLoading
-                  ? PENDING
-                  : formatCurrency(
-                      metrics?.financial.platformRevenueMtd.value,
-                      metrics?.financial.platformRevenueMtd.currency,
-                    )}
-              </h4>
-              <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500 flex items-center gap-1">
-                <ArrowUpRight size={12} /> Platform fees, month to date
-              </p>
-            </div>
-          </div>
-          <div className="bg-white border border-slate-200 p-8 flex flex-col justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">
-                Payout Queue
-              </p>
-              <h4 className="text-4xl font-mono font-bold text-slate-900 mb-2">
-                {metricsLoading
-                  ? PENDING
-                  : formatCount(metrics?.financial.payoutQueue.count)}{" "}
-                <span className="text-base text-slate-400 font-sans">
-                  Pending
-                </span>
-              </h4>
-              <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500">
-                {metricsLoading
-                  ? PENDING
-                  : formatCurrency(
-                      metrics?.financial.payoutQueue.outstandingAmount,
-                      metrics?.financial.payoutQueue.currency,
-                    )}{" "}
-                outstanding
-              </p>
-            </div>
-            <Link
-              href="/financials/payouts"
-              className="text-[10px] font-bold uppercase tracking-widest text-slate-900 border-b border-slate-900 self-start mt-6 hover:text-brand-700 hover:border-brand-700 transition-colors"
-            >
-              Manage Payouts
-            </Link>
-          </div>
-          <div className="bg-white border border-slate-200 p-8 flex flex-col justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">
-                Credits Acquired (MTD)
-              </p>
-              <h4 className="text-4xl font-mono font-bold text-slate-900 mb-2">
-                {metricsLoading
-                  ? PENDING
-                  : formatCount(
-                      metrics?.financial.creditsAcquiredMtd.quantity,
-                    )}{" "}
-                <span className="text-base text-slate-400 font-sans">
-                  {metrics?.financial.creditsAcquiredMtd.unit ?? "tCO₂e"}
-                </span>
-              </h4>
-              <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500">
-                Value:{" "}
-                {metricsLoading
-                  ? PENDING
-                  : formatCurrency(
-                      metrics?.financial.creditsAcquiredMtd.value,
-                      metrics?.financial.creditsAcquiredMtd.currency,
-                    )}
-              </p>
-            </div>
-          </div>
+          <CurrencyStatCard
+            label="Platform fees MTD by currency"
+            values={metrics?.financial.platformRevenueMtdByCurrency ?? []}
+            icon={DollarSign}
+            emptyExplanation={
+              metricsError
+                ? "Dashboard metrics could not be loaded."
+                : metricsLoading
+                  ? "Dashboard metrics are still loading."
+                  : "No platform fee records are saved for this month."
+            }
+          />
+          <CurrencyStatCard
+            label="Pending payout queue"
+            value={
+              metrics && !metricsError
+                ? `${metrics.financial.payoutQueue.count.toLocaleString()} pending`
+                : ""
+            }
+            values={metrics?.financial.payoutQueue.outstandingByCurrency ?? []}
+            icon={Clock}
+            emptyExplanation={
+              metricsError
+                ? "Dashboard metrics could not be loaded."
+                : metricsLoading
+                  ? "Dashboard metrics are still loading."
+                  : "No pending payout amounts are recorded."
+            }
+          />
+          <StatCard
+            label="Credits acquired this month"
+            value={
+              metricsLoading || metricsError
+                ? PENDING
+                : formatCount(metrics?.financial.creditsAcquiredMtd.quantity)
+            }
+            unit={metrics?.financial.creditsAcquiredMtd.unit ?? "tCO₂e"}
+            icon={Leaf}
+          />
         </div>
       </motion.div>
 
@@ -516,22 +486,41 @@ export default function SuperAdminDashboard({
       <div className="mb-16">
         <SectionLabel label="Market Telemetry" delay={0.45} />
         <div className="grid lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-3 space-y-8">
-            {/* The metrics endpoint returns point-in-time aggregates only —
-                there is no time-series to plot yet. The scaffolding stays so
-                the charts can drop in once the API exposes history. */}
-            <div className="bg-white border border-slate-200 p-8 h-[350px]">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-6 border-b border-slate-100 pb-2">
-                User Acquisition Trajectory
-              </h3>
-              <EmptyPanel message="No time-series data available yet" />
-            </div>
-            <div className="bg-white border border-slate-200 p-8 h-[350px]">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-6 border-b border-slate-100 pb-2">
-                Credit Market Liquidity
-              </h3>
-              <EmptyPanel message="No time-series data available yet" />
-            </div>
+          <div className="lg:col-span-3 grid gap-8 md:grid-cols-2">
+            <HistoricalChartCard
+              title="User registrations"
+              description="Saved account records by creation month over the last six months."
+              points={metrics?.trends.userRegistrations.points ?? []}
+              unit="accounts"
+              available={
+                !metricsError &&
+                (metrics?.trends.userRegistrations.available ?? false)
+              }
+              emptyExplanation={
+                metricsError
+                  ? "The dashboard request failed. The error above explains why no registration series is shown."
+                  : metricsLoading
+                    ? "Dashboard data is still loading."
+                    : "No persisted user registration events are present in the last six months."
+              }
+            />
+            <HistoricalChartCard
+              title="Credits issued"
+              description="Recorded issuance quantity by issuance month; not available credit balance."
+              points={metrics?.trends.creditsIssued.points ?? []}
+              unit="tCO₂e"
+              available={
+                !metricsError &&
+                (metrics?.trends.creditsIssued.available ?? false)
+              }
+              emptyExplanation={
+                metricsError
+                  ? "The dashboard request failed. The error above explains why no issuance series is shown."
+                  : metricsLoading
+                    ? "Dashboard data is still loading."
+                    : "No persisted credit issuance dates are present in the last six months."
+              }
+            />
           </div>
           <div className="lg:col-span-2 space-y-8">
             <div className="bg-white border border-slate-200 p-8 h-[350px] overflow-x-hidden">
@@ -603,9 +592,12 @@ export default function SuperAdminDashboard({
               Fetching audit log...
             </p>
           ) : activityFeed.length === 0 ? (
-            <p className="py-8 text-center font-mono text-[10px] uppercase tracking-widest text-slate-400">
-              No ledger activity recorded yet.
-            </p>
+            <div className="min-h-16 flex justify-end">
+              <BlankMetricHint
+                label="Why the audit activity feed is blank"
+                message="No recent audit-log entries are recorded."
+              />
+            </div>
           ) : (
             <ul className="space-y-4">
               {activityFeed.map((entry, index) => {

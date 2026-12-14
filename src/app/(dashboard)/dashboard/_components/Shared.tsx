@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { AlertCircle, ArrowRight, CheckCircle2, Info } from "lucide-react";
 import Link from "next/link";
+import { BlankMetricHint } from "@/components/dashboard/blank-metric-hint";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { cn } from "@/lib/utils";
 
@@ -132,6 +133,61 @@ export function StatCard({
             {trend}
           </span>
         ) : null}
+      </KpiCard>
+    </motion.div>
+  );
+}
+
+export function CurrencyStatCard({
+  label,
+  values,
+  icon: Icon,
+  value = "",
+  delay = 0,
+  emptyExplanation,
+}: {
+  label: string;
+  values: { code: string; amount: string }[];
+  icon?: LucideIcon;
+  value?: string;
+  delay?: number;
+  emptyExplanation: string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay, duration: 0.4 }}
+      className="h-full"
+    >
+      <KpiCard
+        label={label}
+        value={value}
+        icon={Icon ? <Icon aria-hidden="true" size={16} /> : undefined}
+        className="h-full rounded-none border-slate-200 py-8 shadow-none"
+      >
+        {values.length > 0 ? (
+          <dl className="w-full space-y-2 font-mono text-xs">
+            {[...values]
+              .sort((a, b) => a.code.localeCompare(b.code))
+              .map(({ code, amount }) => (
+                <div key={code} className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">{code}</dt>
+                  <dd className="font-semibold tabular-nums text-foreground">
+                    {Number(amount).toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </dd>
+                </div>
+              ))}
+          </dl>
+        ) : (
+          <BlankMetricHint
+            label={`Why ${label.toLowerCase()} is blank`}
+            message={emptyExplanation}
+          />
+        )}
       </KpiCard>
     </motion.div>
   );
