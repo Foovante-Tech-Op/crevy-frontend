@@ -127,20 +127,19 @@ jobs:
           exit-code: "1"
 
       # --- SonarCloud ---
-      # Deliberately bare, and do NOT add a "Set up JDK 21" step. SonarCloud's
-      # analysis engine requires Java 21+ and the scanner CLI this action
-      # installs bundles Java 17, but the scanner provisions a Java 21 JRE for
-      # itself on startup — that is the supported path and needs no config.
-      # An explicit JDK step cannot work anyway: the action calls
-      # core.exportVariable('SONAR_SCANNER_JRE', <bundled jre>) while it runs,
-      # overwriting anything the step's `env:` set, and the scanner still dies
-      # on "Java 17 is not supported".
+      # Use the maintained action release (v4 is affected by a high-severity
+      # argument-injection advisory) and a scanner that bundles Java 21.
+      # Skip remote JRE provisioning: CI failed before analysis when SonarCloud
+      # returned HTTP 403 from api.sonarcloud.io/analysis/jres.
       - name: SonarCloud scan
         if: ${{ env.HAS_SONAR_TOKEN == 'true' }}
-        uses: SonarSource/sonarqube-scan-action@v4
+        uses: SonarSource/sonarqube-scan-action@v8.3.0
+        with:
+          scannerVersion: 8.5.0.16571
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_SCANNER_SKIP_JRE_PROVISIONING: "true"
 
       # Reports the gate, does not enforce it. This repo has no test suite, so
       # Coverage on New Code is 0% and a blocking gate would reject every
