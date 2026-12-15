@@ -105,7 +105,7 @@ export default function FinancialsDashboard() {
     <div className="animate-in fade-in duration-700 pb-24 font-sans selection:bg-brand selection:text-slate-900">
       {/* ── Simplified Header ── */}
       <div className="bg-white border-b border-slate-200 pt-14 pb-16">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="inline-flex items-center gap-3 mb-6">
             <span className="w-2 h-2 bg-brand rounded-none" />
             <span className="text-slate-900 text-[10px] font-mono font-bold tracking-[0.2em] uppercase">
@@ -124,7 +124,7 @@ export default function FinancialsDashboard() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-12">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-12">
         {(contractsSummaryQuery.isError || payoutsSummaryQuery.isError) && (
           <div
             role="alert"

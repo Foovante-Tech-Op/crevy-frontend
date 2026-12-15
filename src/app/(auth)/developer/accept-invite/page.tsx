@@ -297,7 +297,7 @@ function AcceptInviteTerminal() {
 
 export default function AcceptInvitePage() {
   return (
-    <div className="relative min-h-screen w-screen overflow-x-hidden font-sans selection:bg-brand selection:text-slate-900 flex items-center justify-center">
+    <div className="relative min-h-screen w-full overflow-x-hidden font-sans selection:bg-brand selection:text-slate-900 flex items-center justify-center">
       {/* Background Paradigm Layout Matrix */}
       <GalleryBackground parallax={false} dim={true} />
 

@@ -120,7 +120,7 @@ export default function ContractsPage() {
   return (
     <div className="animate-in fade-in duration-700 pb-24">
       <div className="border-b border-slate-200 bg-white py-12">
-        <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
+        <div className="mx-auto max-w-page px-6 lg:px-10">
           <p className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900">
             <ShieldCheck size={14} className="text-brand-700" /> Legal Artifact
             Registry
@@ -134,7 +134,7 @@ export default function ContractsPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1400px] px-6 py-12 lg:px-10">
+      <div className="mx-auto max-w-page px-6 py-12 lg:px-10">
         {(contractsQuery.isError || summaryQuery.isError) && (
           <div
             role="alert"

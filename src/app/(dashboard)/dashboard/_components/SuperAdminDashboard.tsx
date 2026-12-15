@@ -226,7 +226,7 @@ export default function SuperAdminDashboard({
   ];
 
   return (
-    <div className="max-w-[1400px] mx-auto py-12 px-6 lg:px-10 font-sans selection:bg-slate-900 selection:text-white bg-slate-50 min-h-screen">
+    <div className="max-w-page mx-auto py-12 px-6 lg:px-10 font-sans selection:bg-slate-900 selection:text-white bg-slate-50 min-h-screen">
       {/* ── 1. Hero Dossier ── */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}

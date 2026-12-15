@@ -133,7 +133,7 @@ function VerifyEmailContent() {
   };
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden">
+    <div className="relative h-screen w-full overflow-hidden">
       {/* Fixed masonry background — matches /register-interest */}
       <GalleryBackground parallax={false} dim={true} />
 
@@ -397,7 +397,7 @@ function VerifyEmailContent() {
 // while useSearchParams() resolves — mirrors register-interest's fallback.
 function VerifyEmailLoadingFallback() {
   return (
-    <div className="relative h-screen w-screen overflow-hidden flex items-center justify-center bg-slate-50">
+    <div className="relative h-screen w-full overflow-hidden flex items-center justify-center bg-slate-50">
       <div className="flex flex-col items-center gap-4">
         <Loader2 className="animate-spin h-8 w-8 text-slate-900" />
       </div>

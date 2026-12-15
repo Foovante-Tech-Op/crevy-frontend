@@ -56,7 +56,7 @@ export default function ReviewerDashboard({ userName }: { userName: string }) {
     (queue?.documentsForReview?.length ?? 0);
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-6 py-10">
+    <main className="mx-auto max-w-page space-y-6 px-6 py-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">

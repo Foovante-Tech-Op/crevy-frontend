@@ -28,7 +28,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
   };
 
   return (
-    <div className="flex items-center justify-between py-4 bg-transparent px-6 lg:px-12">
+    <div className="mx-auto flex w-full max-w-page items-center justify-between bg-transparent px-6 py-4 lg:px-12">
       {/* ── Left: Context & Greeting ── */}
       <div className="flex items-center gap-6">
         <div>

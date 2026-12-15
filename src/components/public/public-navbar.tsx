@@ -40,7 +40,7 @@ export function PublicNavbar() {
       // role="navigation"
       aria-label="Main navigation"
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <div className="max-w-page mx-auto flex items-center justify-between">
         <Link
           href="/"
           className="font-[family-name:var(--font-syne)] font-bold text-2xl text-myGreen"
@@ -53,7 +53,7 @@ export function PublicNavbar() {
             <Link
               key={link.name}
               href={link.href}
-              className="text-sm font-medium text-white/80 hover:text-myGreen transition-colors"
+              className="text-sm font-medium text-white/80 hover:text-brand transition-colors"
             >
               {link.name}
             </Link>
@@ -70,7 +70,7 @@ export function PublicNavbar() {
           </Button>
           <Button
             asChild
-            className="bg-myGreen text-white hover:bg-myDarkGreen border-none"
+            className="bg-brand text-slate-900 hover:bg-brand/85 border-none"
           >
             <Link href="/register">Get Started</Link>
           </Button>
@@ -115,7 +115,7 @@ export function PublicNavbar() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-2xl font-[family-name:var(--font-syne)] font-bold text-white/90 hover:text-myGreen transition-colors"
+                  className="text-2xl font-[family-name:var(--font-syne)] font-bold text-white/90 hover:text-brand transition-colors"
                 >
                   {link.name}
                 </Link>
@@ -135,7 +135,7 @@ export function PublicNavbar() {
               <Button
                 asChild
                 size="lg"
-                className="w-full bg-myGreen text-white hover:bg-myDarkGreen border-none"
+                className="w-full bg-brand text-slate-900 hover:bg-brand/85 border-none"
               >
                 <Link
                   href="/register"

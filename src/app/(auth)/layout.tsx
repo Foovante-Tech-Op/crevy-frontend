@@ -11,7 +11,7 @@ const AuthLayout = ({ children }: { children: React.ReactNode }) => {
   // clamping it, and `overflow-y-auto` ensures native scroll works even
   // before Lenis (or on routes where Lenis is disabled) takes over.
   return (
-    <section className="w-screen min-h-screen overflow-y-auto">
+    <section className="mx-auto w-full max-w-page min-h-screen overflow-y-auto has-[.auth-full-bleed]:max-w-none">
       {children}
     </section>
   );

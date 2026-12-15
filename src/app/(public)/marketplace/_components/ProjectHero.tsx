@@ -45,7 +45,7 @@ export default function ProjectHero({ project, visual }: ProjectDetailProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
       </div>
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-12 p-6 pb-16 lg:grid-cols-[1fr_24rem] lg:items-end lg:p-16">
+      <div className="relative z-10 mx-auto grid w-full max-w-page gap-12 px-6 pt-6 pb-16 lg:px-10 lg:grid-cols-[1fr_24rem] lg:items-end">
         <div className="space-y-7">
           <div className="flex flex-wrap items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em]">
             {project.projectType ? (

@@ -115,7 +115,7 @@ const ProjectTypeStep = ({
         <Button
           onClick={handleContinue}
           type="button"
-          className="bg-[#2ebc8d] hover:bg-[#27a37b] px-8 py-3 md:px-12 md:py-4 xl:py-6 text-sm md:text-base xl:text-lg rounded-xl font-bold transition-all order-1 sm:order-2"
+          className="bg-brand text-slate-900 hover:bg-brand/85 px-8 py-3 md:px-12 md:py-4 xl:py-6 text-sm md:text-base xl:text-lg rounded-xl font-bold transition-all order-1 sm:order-2"
         >
           Continue
         </Button>

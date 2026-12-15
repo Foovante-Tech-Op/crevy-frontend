@@ -128,7 +128,7 @@ function AboutHero() {
       <div className="absolute top-0 right-0 p-12 opacity-[0.03] pointer-events-none">
         <Globe size={400} className="animate-bounce" />
       </div>
-      <div className="max-w-[1200px] mx-auto px-6 lg:px-10 relative z-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -161,7 +161,7 @@ function AboutHero() {
 function StorySection() {
   return (
     <section className="py-24 bg-white border-b border-slate-200">
-      <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10">
         <div className="grid md:grid-cols-12 gap-12 lg:gap-24">
           <div className="md:col-span-4">
             <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-4 border-t border-slate-900 pt-4">
@@ -172,7 +172,7 @@ function StorySection() {
               potential, yet receives less than 2% of market revenue.
             </p>
           </div>
-          <div className="md:col-span-8 space-y-8 text-slate-600 text-lg font-light leading-relaxed">
+          <div className="md:col-span-8 max-w-prose space-y-8 text-slate-600 text-lg font-light leading-relaxed">
             <p>
               <span className="float-left text-7xl font-sans text-slate-900 leading-none pr-4 pt-2">
                 C
@@ -209,7 +209,7 @@ function StorySection() {
 function MissionVisionSection() {
   return (
     <section className="py-24 bg-slate-50 border-b border-slate-200">
-      <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10">
         <div className="grid md:grid-cols-2 gap-8">
           <div className="bg-white border border-slate-200 p-12 hover:border-slate-900 transition-colors group">
             <Target
@@ -255,7 +255,7 @@ function MissionVisionSection() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
             {CORE_VALUES.map((value, idx) => (
               <div key={idx} className="group">
-                <value.icon className="text-slate-400 mb-4 w-5 h-5 group-hover:text-emerald-700 transition-colors" />
+                <value.icon className="text-slate-400 mb-4 w-5 h-5 group-hover:text-brand transition-colors" />
                 <h3 className="text-sm font-bold uppercase tracking-widest text-slate-900 mb-3">
                   {value.title}
                 </h3>
@@ -305,7 +305,7 @@ function MissionVisionSection() {
 function TeamSection() {
   return (
     <section className="py-24 bg-white border-b border-slate-200">
-      <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10">
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
           <div>
             <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 border-t border-slate-900 pt-4 mb-4">
@@ -359,7 +359,7 @@ function TeamSection() {
 function MilestonesSection() {
   return (
     <section className="py-24 bg-slate-50 border-b border-slate-200">
-      <div className="max-w-[1000px] mx-auto px-6 lg:px-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10">
         <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 border-t border-slate-900 pt-4 mb-16">
           Infrastructure Roadmap
         </h2>
@@ -415,7 +415,7 @@ function AboutCTA() {
         <Link href="/register">
           <button
             type="button"
-            className="bg-slate-900 text-white hover:bg-emerald-900 px-8 py-4 text-[10px] font-bold uppercase tracking-widest transition-colors inline-flex items-center gap-3"
+            className="bg-slate-900 text-white hover:bg-brand hover:text-slate-900 px-8 py-4 text-[10px] font-bold uppercase tracking-widest transition-colors inline-flex items-center gap-3"
           >
             Access Platform <ArrowRight size={14} />
           </button>

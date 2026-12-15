@@ -113,7 +113,7 @@ export default function PlatformCreditsLedgerPage() {
     <div className="min-h-screen bg-background font-sans selection:bg-brand selection:text-slate-900">
       {/* ── Simplified Editorial Header ── */}
       <div className="bg-white pt-14 pb-16 border-b border-slate-200">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2 h-2 bg-brand rounded-none" />
             <span className="text-slate-900 text-[10px] font-mono font-bold tracking-[0.2em] uppercase">
@@ -134,7 +134,7 @@ export default function PlatformCreditsLedgerPage() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto py-12 px-6 lg:px-10">
+      <div className="max-w-page mx-auto py-12 px-6 lg:px-10">
         {/* ── Control Panel ── */}
         <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
           {/* Search Input Terminal */}

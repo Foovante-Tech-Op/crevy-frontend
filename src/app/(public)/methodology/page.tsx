@@ -44,7 +44,7 @@ export default function MethodologyPage() {
 function NotebookHero() {
   return (
     <section className="bg-white pt-32 pb-16 border-b border-slate-200">
-      <div className="container mx-auto px-6 max-w-[1400px]">
+      <div className="mx-auto max-w-page px-6 lg:px-10">
         <div className="max-w-4xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -79,7 +79,7 @@ function NotebookHero() {
 function FoundationalStandards() {
   return (
     <section className="bg-slate-50 border-b border-slate-200 py-24">
-      <div className="container mx-auto px-6 max-w-[1400px]">
+      <div className="mx-auto max-w-page px-6 lg:px-10">
         <div className="mb-12 border-b border-slate-200 pb-6 flex items-end justify-between">
           <div>
             <h2 className="text-3xl text-slate-900 flex items-center gap-3">
@@ -96,7 +96,9 @@ function FoundationalStandards() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div
+          className={`grid grid-cols-1 gap-6 ${FOUNDATIONAL_STANDARDS.length > 1 ? "md:grid-cols-2" : ""}`}
+        >
           {FOUNDATIONAL_STANDARDS.map((std) => (
             <div
               key={std.id}
@@ -106,7 +108,7 @@ function FoundationalStandards() {
                 CORE STANDARD
               </div>
               <h3 className="text-lg font-bold text-brand mb-4">{std.title}</h3>
-              <p className="text-sm text-slate-500 leading-relaxed flex-grow mb-6">
+              <p className="max-w-prose text-sm text-slate-500 leading-relaxed flex-grow mb-6">
                 {std.purpose}
               </p>
               <div className="mt-auto">
@@ -152,7 +154,7 @@ function MethodologyCatalog() {
 
   return (
     <section className="py-24 bg-white">
-      <div className="container mx-auto px-6 max-w-[1400px]">
+      <div className="mx-auto max-w-page px-6 lg:px-10">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-8">
           <div className="max-w-2xl">
             <h2 className="text-4xl text-slate-900 mb-4 leading-tight">
@@ -332,7 +334,7 @@ function TelemetrySpecs() {
 
   return (
     <section className="bg-slate-50 border-b border-slate-200 py-12">
-      <div className="container mx-auto max-w-[1400px]">
+      <div className="mx-auto max-w-page px-6 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 border border-slate-200">
           <div className="p-8 lg:p-12 lg:col-span-1 flex flex-col justify-center bg-slate-100/50">
             <Globe2 className="text-brand mb-6" size={32} strokeWidth={1.5} />
@@ -391,7 +393,7 @@ function TelemetrySpecs() {
 function MathematicalSpecifications() {
   return (
     <section className="py-24 bg-white relative">
-      <div className="container mx-auto px-6 max-w-[1400px]">
+      <div className="mx-auto max-w-page px-6 lg:px-10">
         <div className="mb-16 border-b border-slate-900 pb-6 flex items-end justify-between">
           <div>
             <h2 className="text-3xl text-slate-900 flex items-center gap-3">
@@ -530,7 +532,7 @@ function TreeToTokenPipeline() {
 
   return (
     <section className="py-24 bg-slate-50 border-t border-slate-200">
-      <div className="container mx-auto px-6 max-w-[1400px]">
+      <div className="mx-auto max-w-page px-6 lg:px-10">
         <div className="mb-16">
           <h2 className="text-4xl text-slate-900 mb-4 leading-tight">
             Tree to Token: <br />

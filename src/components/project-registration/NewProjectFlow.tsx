@@ -392,10 +392,8 @@ const NewProjectFlow = ({
 
       <div
         className={cn(
-          "mx-auto px-4 sm:px-6 lg:px-2 py-8 md:py-12 flex flex-col gap-4 transition-all duration-300",
-          isMethodologySelection
-            ? "max-w-[1600px] lg:flex-col"
-            : "max-w-[1400px] lg:flex-row",
+          "mx-auto w-full max-w-page px-4 sm:px-6 lg:px-2 py-8 md:py-12 flex flex-col gap-4 transition-all duration-300",
+          isMethodologySelection ? "lg:flex-col" : "lg:flex-row",
         )}
       >
         {/* ── Progress Sidebar ── */}

@@ -202,7 +202,7 @@ export default function RolesManagementPage() {
 
   return (
     <div className="w-full min-h-screen bg-white p-8 font-sans selection:bg-slate-950 selection:text-white lg:overflow-x-hidden">
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-12">
+      <div className="max-w-page mx-auto flex flex-col lg:flex-row gap-12">
         {/* ─── Left Configuration Layout Module ─── */}
         <div className="flex-1 space-y-8">
           <div className="flex items-center justify-between border-b border-slate-200 pb-6">

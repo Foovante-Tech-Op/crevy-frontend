@@ -102,7 +102,7 @@ function CodeBlock({ code }: { code: string }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold text-slate-500 hover:text-emerald-400 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold text-slate-500 hover:text-brand transition-colors cursor-pointer"
         >
           {copied ? <Check size={12} /> : <Copy size={12} />}
           {copied ? "Copied" : "Copy"}
@@ -120,7 +120,7 @@ export default function ApiDocsPage() {
     <div className="animate-in fade-in duration-700 pb-24 bg-slate-50 min-h-screen">
       {/* ── Editorial Header ── */}
       <div className="bg-white border-b border-slate-200 pt-24 pb-16">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <Link
             href="/support"
             className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors mb-8"
@@ -138,16 +138,16 @@ export default function ApiDocsPage() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-16 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-12">
         {/* ── Main Content ── */}
-        <div className="lg:col-span-8 space-y-16">
+        <div className="min-w-0 space-y-16">
           {/* Authentication */}
           <section>
             <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 border-b-2 border-slate-900 pb-4 mb-8 flex items-center gap-2">
               <KeyRound size={14} className="text-brand" />
               Authentication
             </h2>
-            <p className="text-sm text-slate-500 font-light leading-relaxed mb-6">
+            <p className="max-w-prose text-sm text-slate-500 font-light leading-relaxed mb-6">
               Every request must include a bearer token in the{" "}
               <code className="bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-xs font-mono text-slate-700">
                 Authorization
@@ -239,7 +239,7 @@ export default function ApiDocsPage() {
         </div>
 
         {/* ── Sidebar ── */}
-        <div className="lg:col-span-4">
+        <div className="min-w-0">
           <div className="sticky top-24 border border-slate-200 bg-white p-8">
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-100 pb-4 mb-6 block">
               On this page

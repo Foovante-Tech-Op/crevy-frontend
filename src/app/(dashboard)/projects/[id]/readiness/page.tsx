@@ -390,7 +390,7 @@ export default function ProjectReadinessPage() {
   const methodologyMatches = readiness?.methodologyMatches ?? [];
 
   return (
-    <main className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10">
+    <main className="mx-auto flex max-w-page flex-col gap-6 px-6 py-10">
       <header>
         <h1 className="text-2xl font-bold tracking-tight">Project readiness</h1>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">

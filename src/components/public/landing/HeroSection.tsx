@@ -121,7 +121,7 @@ export function HeroSection({
       </div>
 
       {/* ── 2. Animated Typography ── */}
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10 w-full flex-1 flex flex-col justify-center py-12">
+      <div className="max-w-page mx-auto px-6 lg:px-10 relative z-10 w-full flex-1 flex flex-col justify-center py-12">
         <div className="max-w-4xl">
           <AnimatePresence mode="wait">
             <motion.div
@@ -169,7 +169,7 @@ export function HeroSection({
 
       {/* ── 3. Carousel Progress Indicators ── */}
       <div className="relative z-20 w-full border-t border-slate-800 bg-slate-950/80 backdrop-blur-sm py-4">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10 flex items-center gap-4">
+        <div className="max-w-page mx-auto px-6 lg:px-10 flex items-center gap-4">
           <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500 hidden md:block w-32 shrink-0">
             System Telemetry
           </p>
@@ -213,7 +213,7 @@ export function TrustLayerSection({
 }) {
   return (
     <section className="relative z-20 pb-16 pt-4">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10">
         {/* ── Live Counter & Ledger Truth ── */}
         <div className="grid lg:grid-cols-12 gap-px border-brand border -mt-12 relative z-30 p-3 shadow-2xl shadow-slate-950/50">
           {/* Live Data Block */}

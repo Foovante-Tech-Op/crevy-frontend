@@ -158,7 +158,7 @@ export default function UserManagementDetailPage({
 
   if (!user) {
     return (
-      <div className="container mx-auto py-6">
+      <div className="max-w-page mx-auto py-6">
         <div className="text-center py-20">
           <p className="text-slate-500 text-lg">User not found</p>
           <Button
@@ -175,7 +175,7 @@ export default function UserManagementDetailPage({
 
   return (
     <div className="w-full min-h-screen bg-white p-8 font-sans">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-page mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200 pb-6 mb-8">
           <div>

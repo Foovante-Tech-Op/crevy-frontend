@@ -235,7 +235,7 @@ export default function ProjectOwnersPage() {
     <div className="animate-in fade-in duration-700 pb-24">
       {/* ── Editorial Header ── */}
       <div className="bg-background border-b border-border pt-12 pb-8">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div>
               <div className="inline-flex items-center gap-3 mb-4">
@@ -265,7 +265,7 @@ export default function ProjectOwnersPage() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-8">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-8">
         {/* ── Control Bar ── */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
           <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">

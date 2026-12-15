@@ -87,7 +87,7 @@ export default function SetupGuidePage() {
     <div className="animate-in fade-in duration-700 pb-24 bg-slate-50 min-h-screen">
       {/* ── Editorial Header ── */}
       <div className="bg-white border-b border-slate-200 pt-24 pb-16">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <Link
             href="/support"
             className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors mb-8"
@@ -107,7 +107,7 @@ export default function SetupGuidePage() {
       </div>
 
       {/* ── Step Sequence ── */}
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-16">
         <div className="border border-slate-200 bg-white divide-y divide-slate-100">
           {steps.map((step) => {
             const Icon = step.icon;
@@ -129,7 +129,7 @@ export default function SetupGuidePage() {
                     {step.title}
                   </h3>
                 </div>
-                <div className="md:col-span-8">
+                <div className="md:col-span-8 max-w-prose">
                   <p className="text-sm text-slate-500 font-light leading-relaxed mb-6">
                     {step.description}
                   </p>

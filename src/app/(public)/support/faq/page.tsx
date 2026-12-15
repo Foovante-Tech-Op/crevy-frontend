@@ -63,7 +63,7 @@ export default function SupportFaqPage() {
     <div className="animate-in fade-in duration-700 pb-24 bg-slate-50 min-h-screen">
       {/* ── Editorial Header & Search ── */}
       <div className="bg-white border-b border-slate-200 pt-24 pb-16">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <Link
             href="/support"
             className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors mb-8"
@@ -95,7 +95,7 @@ export default function SupportFaqPage() {
       </div>
 
       {/* ── FAQ Ledger ── */}
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-16">
         <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 border-b-2 border-slate-900 pb-4 mb-8">
           Frequently Asked Questions
         </h2>
@@ -135,7 +135,7 @@ export default function SupportFaqPage() {
                         {f.q}
                       </h4>
                       {isOpen && (
-                        <p className="text-sm text-slate-500 leading-relaxed font-light animate-in fade-in duration-300">
+                        <p className="max-w-prose text-sm text-slate-500 leading-relaxed font-light animate-in fade-in duration-300">
                           {f.a}
                         </p>
                       )}

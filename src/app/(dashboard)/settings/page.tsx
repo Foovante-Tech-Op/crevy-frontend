@@ -52,7 +52,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="max-w-[1400px] mx-auto py-12 px-6 lg:px-10 font-sans animate-in fade-in duration-700 pb-24">
+    <div className="max-w-page mx-auto py-12 px-6 lg:px-10 font-sans animate-in fade-in duration-700 pb-24">
       {/* ── Editorial Header ── */}
       <div className="border-b border-slate-200 pb-12 mb-12">
         <div className="inline-flex items-center gap-3 mb-4">

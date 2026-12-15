@@ -205,7 +205,7 @@ export default function ESGPortfolioView() {
     <div className="animate-in fade-in duration-700">
       {/* ── Editorial Header ── */}
       <div className="bg-white border-b border-slate-200 py-12">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-3 mb-6">
@@ -251,7 +251,7 @@ export default function ESGPortfolioView() {
 
       {/* ── Architectural Navigation ── */}
       <div className="border-b border-slate-200 bg-slate-50 sticky top-0 z-10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10 flex overflow-x-auto custom-scrollbar">
+        <div className="max-w-page mx-auto px-6 lg:px-10 flex overflow-x-auto custom-scrollbar">
           {[
             { id: "overview", label: "Net Zero Dashboard" },
             { id: "history", label: "Reporting Archives" },
@@ -276,7 +276,7 @@ export default function ESGPortfolioView() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-12 pb-24">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-12 pb-24">
         {(dashboardQuery.isError ||
           reportHistoryQuery.isError ||
           certificatesQuery.isError) && (

@@ -28,7 +28,7 @@ export default function ProjectStory({ project }: ProjectStoryProps) {
   ].filter((fact): fact is [string, string] => Boolean(fact[1]));
 
   return (
-    <main className="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:px-16">
+    <div className="mx-auto grid max-w-page gap-12 px-6 py-16 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:px-10">
       <section>
         <h2 className="mb-5 text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
           Project description
@@ -73,6 +73,6 @@ export default function ProjectStory({ project }: ProjectStoryProps) {
           </p>
         )}
       </aside>
-    </main>
+    </div>
   );
 }

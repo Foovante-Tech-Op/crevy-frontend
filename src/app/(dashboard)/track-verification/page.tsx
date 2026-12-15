@@ -108,7 +108,7 @@ export default function TrackVerificationPage() {
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-slate-900 selection:text-white">
       {/* Editorial Header */}
       <div className="bg-white border-b border-slate-200 pt-16 pb-12">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="inline-flex items-center justify-center gap-3 mb-6">
             <div className="w-8 h-[1px] bg-slate-900"></div>
             <span className="text-slate-900 text-[10px] font-bold uppercase tracking-[0.2em]">
@@ -127,7 +127,7 @@ export default function TrackVerificationPage() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto py-12 px-6 lg:px-10">
+      <div className="max-w-page mx-auto py-12 px-6 lg:px-10">
         {/* Loading State */}
         {isLoading && (
           <div className="flex flex-col items-center justify-center py-32 text-slate-400">

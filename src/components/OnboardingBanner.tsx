@@ -65,7 +65,7 @@ export function OnboardingBanner() {
           : "opacity-100 translate-y-0"
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-4">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 flex-1">
             <div className="hidden sm:flex w-10 h-10 bg-slate-900 border border-slate-900 items-center justify-center flex-shrink-0">

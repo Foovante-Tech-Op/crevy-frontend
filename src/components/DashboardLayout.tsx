@@ -73,14 +73,14 @@ export const DashboardLayoutClient = ({
                 </div>
               )}
             {/* Content Container */}
-            <div className="mx-auto w-full max-w-[1400px] flex-1 px-6 lg:px-12 py-10">
+            <div className="mx-auto w-full max-w-page flex-1 px-6 lg:px-12 py-10">
               {/* Page Content */}
               <div className="flex-1 w-full">{children}</div>
             </div>
 
             {/* Institutional Footer */}
             <footer className="border-t border-slate-200 bg-white py-6 mt-auto">
-              <div className="mx-auto max-w-[1400px] px-6 lg:px-10 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="mx-auto max-w-page px-6 lg:px-10 flex flex-col md:flex-row items-center justify-between gap-4">
                 <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
                   CREVY REGISTRY NETWORK © {new Date().getFullYear()}
                 </p>

@@ -291,7 +291,7 @@ function StaticPitchFallback() {
         <div className="flex flex-col sm:flex-row gap-px bg-slate-700 border border-slate-700 p-px w-fit mx-auto">
           <Link
             href="/marketplace"
-            className="bg-white text-slate-900 hover:bg-emerald-500 hover:text-white px-8 py-5 text-[10px] font-bold uppercase tracking-widest transition-colors duration-300 flex items-center justify-center gap-3"
+            className="bg-white text-slate-900 hover:bg-brand hover:text-slate-900 px-8 py-5 text-[10px] font-bold uppercase tracking-widest transition-colors duration-300 flex items-center justify-center gap-3"
           >
             Access the Registry <ArrowRight size={14} />
           </Link>

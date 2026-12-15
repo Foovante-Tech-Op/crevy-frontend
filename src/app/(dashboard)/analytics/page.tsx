@@ -132,7 +132,7 @@ export default function AnalyticsDashboardPage() {
 
   return (
     <TooltipProvider>
-      <main className="mx-auto max-w-7xl space-y-8 px-6 py-12">
+      <main className="mx-auto max-w-page space-y-8 px-6 py-12">
         <header className="flex flex-col gap-5 border-b border-slate-200 pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-center gap-3">
             <BarChart3

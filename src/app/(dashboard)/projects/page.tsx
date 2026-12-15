@@ -301,7 +301,7 @@ export default function AllProjectsPage() {
   return (
     <div className="animate-in fade-in duration-700 pb-24 font-sans selection:bg-slate-900 selection:text-white">
       <div className="border-b border-slate-200 bg-white pt-12 pb-8">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div>
               <div className="inline-flex items-center gap-3 mb-4">
@@ -337,7 +337,7 @@ export default function AllProjectsPage() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-8">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
           <div className="flex items-center gap-4 w-full md:w-auto">
             <div className="relative group w-full md:w-72">

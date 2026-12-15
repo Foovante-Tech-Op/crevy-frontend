@@ -352,7 +352,7 @@ function ProjectDetailContent() {
           how an unexplained half-empty record reads. */}
       {project.projectStatus === "draft" && (
         <div className="bg-amber-50 border-b border-amber-200 px-6 lg:px-10 py-4">
-          <div className="max-w-[1400px] mx-auto flex items-start gap-3">
+          <div className="max-w-page mx-auto flex items-start gap-3">
             <FileQuestion
               size={16}
               className="text-amber-900 mt-0.5 shrink-0"
@@ -378,7 +378,7 @@ function ProjectDetailContent() {
 
       {/* ── 1. CORE ASSET TELEMETRY (full width) ────────────────────── */}
       <section className="w-full border-b-2 border-slate-900 bg-white">
-        <div className="max-w-[1400px] mx-auto p-8 md:p-14 lg:p-20">
+        <div className="max-w-page mx-auto p-8 md:p-14 lg:p-20">
           <div className="mb-12">
             <div className="flex items-center gap-4 mb-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
@@ -598,7 +598,7 @@ function ProjectDetailContent() {
       </section>
 
       {/* ── 2. ONBOARDING & ASSESSMENT DOSSIER ───────────────────────────────── */}
-      <section className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16 border-b border-slate-200">
+      <section className="max-w-page mx-auto px-6 lg:px-10 py-16 border-b border-slate-200">
         <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 border-b-2 border-slate-900 pb-3 mb-8">
           Intake & Verification Responses
         </h2>
@@ -705,7 +705,7 @@ function ProjectDetailContent() {
 
       {/* ── 2.5 ASSESSMENT SCORES & METHODOLOGY ──────────────────────────────── */}
       {assessmentScore && (
-        <section className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16 border-b border-slate-200">
+        <section className="max-w-page mx-auto px-6 lg:px-10 py-16 border-b border-slate-200">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 border-b-2 border-slate-900 pb-3 mb-8">
             Assessment Scores & Methodology
           </h2>
@@ -1012,7 +1012,7 @@ function ProjectDetailContent() {
       )}
 
       {/* ── 3. IDENTITY & KYC DOSSIER ────────────────────────────────────────── */}
-      <section className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16 border-b border-slate-200">
+      <section className="max-w-page mx-auto px-6 lg:px-10 py-16 border-b border-slate-200">
         <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 border-b-2 border-slate-900 pb-3 mb-8">
           Developer Identity Profile
         </h2>
@@ -1058,7 +1058,7 @@ function ProjectDetailContent() {
       </section>
 
       {/* ── 4. MRV TELEMETRY & YIELD ─────────────────────────────────────────── */}
-      <section className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16 border-b border-slate-200">
+      <section className="max-w-page mx-auto px-6 lg:px-10 py-16 border-b border-slate-200">
         <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 border-b-2 border-slate-900 pb-3 mb-8">
           dMRV Yield Telemetry
         </h2>
@@ -1137,7 +1137,7 @@ function ProjectDetailContent() {
       </section>
 
       {/* ── 5. CRYPTOGRAPHIC AUDIT LEDGER ─────────────────────────────────────── */}
-      <section className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16">
+      <section className="max-w-page mx-auto px-6 lg:px-10 py-16">
         <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 border-b-2 border-slate-900 pb-3 mb-8">
           System Audit Ledger
         </h2>

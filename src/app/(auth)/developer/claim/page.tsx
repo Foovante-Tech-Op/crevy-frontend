@@ -289,7 +289,7 @@ function ClaimTerminal() {
 
 export default function ClaimPage() {
   return (
-    <div className="relative min-h-screen w-screen overflow-x-hidden font-sans selection:bg-brand selection:text-slate-900 flex items-center justify-center">
+    <div className="relative min-h-screen w-full overflow-x-hidden font-sans selection:bg-brand selection:text-slate-900 flex items-center justify-center">
       <GalleryBackground parallax={false} dim={true} />
       <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs pointer-events-none z-0" />
 

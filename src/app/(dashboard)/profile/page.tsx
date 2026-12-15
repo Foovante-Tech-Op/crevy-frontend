@@ -30,7 +30,7 @@ export default function ProfilePage() {
 
   if (isSessionPending || isUserLoading) {
     return (
-      <div className="max-w-[1400px] mx-auto py-12 px-6 lg:px-10 space-y-12">
+      <div className="max-w-page mx-auto py-12 px-6 lg:px-10 space-y-12">
         <div className="border border-slate-200 p-12 bg-white flex items-center gap-8 animate-pulse">
           <div className="h-24 w-24 bg-slate-100" />
           <div className="space-y-4 flex-1">
@@ -48,7 +48,7 @@ export default function ProfilePage() {
 
   if (sessionError || !session?.user) {
     return (
-      <div className="max-w-[1400px] mx-auto py-12 px-6 lg:px-10">
+      <div className="max-w-page mx-auto py-12 px-6 lg:px-10">
         <Alert
           variant="destructive"
           className="rounded-none border-2 border-red-500 bg-red-50"
@@ -64,7 +64,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="max-w-[1400px] mx-auto py-12 px-6 lg:px-10 space-y-12 animate-in fade-in duration-700 font-sans">
+    <div className="max-w-page mx-auto py-12 px-6 lg:px-10 space-y-12 animate-in fade-in duration-700 font-sans">
       <ProfileHeader user={user} />
       <div className="grid gap-12 md:grid-cols-12">
         <div className="md:col-span-7 space-y-12">

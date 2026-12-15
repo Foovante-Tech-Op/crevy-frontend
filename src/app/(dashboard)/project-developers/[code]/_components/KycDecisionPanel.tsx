@@ -129,7 +129,7 @@ export function KycDecisionPanel({
           <Button
             onClick={() => mutation.mutate({ status: "verified" })}
             disabled={busy}
-            className="rounded-none bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold uppercase tracking-widest h-11 px-6"
+            className="rounded-none bg-emerald-700 hover:bg-brand hover:text-slate-900 text-white text-[10px] font-bold uppercase tracking-widest h-11 px-6"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
