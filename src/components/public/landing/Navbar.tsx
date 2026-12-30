@@ -40,6 +40,7 @@ export function Navbar({ solid = false }: { solid?: boolean }) {
     pathname.startsWith("/about-us") ||
     pathname.startsWith("/methodology") ||
     pathname.startsWith("/support") ||
+    pathname.startsWith("/data-processing-agreement") ||
     pathname.startsWith("/privacy-policy") ||
     pathname.startsWith("/terms-of-service");
 
@@ -64,14 +65,14 @@ export function Navbar({ solid = false }: { solid?: boolean }) {
           : "bg-transparent py-6",
       )}
     >
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 flex items-center justify-between">
+      <div className="max-w-page mx-auto px-6 lg:px-10 flex items-center justify-between">
         {/* ── Brand Identifier ── */}
         <NavLink
           href="/"
           className={cn(
             "font-bold text-3xl tracking-tight transition-colors",
             isNavSolid ? "text-slate-900" : "text-white",
-            "hover:text-emerald-700",
+            "hover:text-brand",
           )}
         >
           Crevy.
@@ -226,7 +227,7 @@ export function Navbar({ solid = false }: { solid?: boolean }) {
                   key={link.name}
                   href={link.href}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="py-6 border-b border-slate-800 text-sm font-bold uppercase tracking-[0.2em] text-slate-300 hover:text-emerald-500 transition-colors flex justify-between items-center"
+                  className="py-6 border-b border-slate-800 text-sm font-bold uppercase tracking-[0.2em] text-slate-300 hover:text-brand transition-colors flex justify-between items-center"
                 >
                   {link.name}
                   <span className="text-slate-700 font-mono text-[10px]">

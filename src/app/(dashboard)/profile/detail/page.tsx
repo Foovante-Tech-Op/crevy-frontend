@@ -32,7 +32,7 @@ function ProfileDetailContent() {
 
   if (isUserLoading) {
     return (
-      <div className="container mx-auto py-6 space-y-6">
+      <div className="max-w-page mx-auto py-6 space-y-6">
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center gap-6">
@@ -51,7 +51,7 @@ function ProfileDetailContent() {
 
   if (error || !user) {
     return (
-      <div className="container mx-auto py-6">
+      <div className="max-w-page mx-auto py-6">
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
@@ -67,7 +67,7 @@ function ProfileDetailContent() {
   }
 
   return (
-    <div className="container mx-auto py-6 space-y-6 animate-in fade-in duration-500">
+    <div className="max-w-page mx-auto py-6 space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center gap-2 mb-2">
         <Button
           variant="ghost"

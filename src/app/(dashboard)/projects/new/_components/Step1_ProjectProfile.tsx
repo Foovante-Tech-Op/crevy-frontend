@@ -152,7 +152,7 @@ const Step1_ProjectProfile = ({
     <div className="space-y-8 md:space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* SUB-STEP 1: Full-width Methodology Class Selection */}
       {subStep === 1 && (
-        <div className="space-y-8 w-full max-w-7xl mx-auto">
+        <div className="space-y-8 w-full max-w-page mx-auto">
           <div className="border-b-2 border-foreground pb-6">
             <p className="text-[10px] font-mono text-slate-400 uppercase tracking-[0.2em] mb-2">
               Phase 01

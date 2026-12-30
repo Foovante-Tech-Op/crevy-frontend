@@ -72,7 +72,7 @@ function MarketplaceProjectDetailContent() {
       {/* ── Institutional Hero ── */}
       <ProjectHero project={project} visual={visual} />
 
-      <main className="relative z-20 bg-white border-t border-slate-200">
+      <div className="relative z-20 bg-white border-t border-slate-200">
         <ProjectStory project={project} />
 
         <div className="pb-32 flex justify-center">
@@ -84,7 +84,7 @@ function MarketplaceProjectDetailContent() {
             <ArrowLeft className="mr-2 w-4 h-4" /> Back to Marketplace Discovery
           </Button>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
@@ -107,7 +107,7 @@ function ProjectLoadingSkeleton() {
   return (
     <div className="min-h-screen bg-slate-950">
       <div className="h-[90vh] bg-slate-900 animate-pulse" />
-      <div className="max-w-7xl mx-auto px-20 py-20 space-y-12">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-20 space-y-12">
         <Skeleton className="h-[400px] rounded-none bg-slate-900" />
         <div className="grid grid-cols-3 gap-10">
           <Skeleton className="h-64 col-span-2 rounded-none bg-slate-900" />

@@ -123,7 +123,7 @@ export default function PayoutsPage() {
   return (
     <div className="animate-in fade-in duration-700 pb-24">
       <div className="border-b border-slate-200 bg-white py-12">
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6 lg:flex-row lg:items-end lg:justify-between lg:px-10">
+        <div className="mx-auto flex max-w-page flex-col gap-8 px-6 lg:flex-row lg:items-end lg:justify-between lg:px-10">
           <div className="max-w-2xl">
             <p className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900">
               <Landmark size={14} className="text-brand-700" /> Disbursement
@@ -168,7 +168,7 @@ export default function PayoutsPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1400px] px-6 py-12 lg:px-10">
+      <div className="mx-auto max-w-page px-6 py-12 lg:px-10">
         {(payoutsQuery.isError || summaryQuery.isError) && (
           <div
             role="alert"

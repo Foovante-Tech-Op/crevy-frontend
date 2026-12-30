@@ -285,7 +285,7 @@ export default function ProjectEvidencePage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-8">
+    <main className="mx-auto w-full max-w-page space-y-6 p-4 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link

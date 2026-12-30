@@ -75,7 +75,7 @@ const SubmissionResult = ({ data }: SubmissionResultProps) => {
           {projectId && (
             <Button
               onClick={() => router.push(`/projects/${projectId}`)}
-              className="flex-1 bg-[#2ebc8d] hover:bg-[#27a37b] h-12 rounded-xl font-bold"
+              className="flex-1 bg-brand text-slate-900 hover:bg-brand/85 h-12 rounded-xl font-bold"
             >
               View My Project
             </Button>
@@ -90,7 +90,7 @@ const SubmissionResult = ({ data }: SubmissionResultProps) => {
           <Button
             onClick={() => router.push("/marketplace")}
             variant="outline"
-            className="flex-1 h-12 rounded-xl font-bold border-2 border-[#2ebc8d] text-[#2ebc8d] hover:bg-brand-50"
+            className="flex-1 h-12 rounded-xl font-bold border-2 border-brand text-slate-900 hover:bg-brand/10"
           >
             Explore Marketplace
           </Button>

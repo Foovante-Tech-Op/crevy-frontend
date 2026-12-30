@@ -81,7 +81,7 @@ export default function TermsOfServicePage() {
 function TermsHero() {
   return (
     <section className="bg-white border-b border-slate-200 pt-32 pb-16">
-      <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -149,7 +149,7 @@ function TermsContent({
 }) {
   return (
     <section className="py-16">
-      <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10">
         <div className="flex flex-col lg:flex-row gap-16">
           {/* ── Index / Table of Contents ── */}
           <aside className="lg:w-64 shrink-0 hidden md:block">
@@ -391,7 +391,7 @@ function TermsSection({
       <h2 className="font-serif text-3xl md:text-4xl text-slate-900 mb-6 border-b-2 border-slate-900 pb-4 tracking-tight">
         {title}
       </h2>
-      <div className="space-y-4 text-slate-600 leading-relaxed font-light text-base md:text-lg">
+      <div className="max-w-prose space-y-4 text-slate-600 leading-relaxed font-light text-base md:text-lg">
         {children}
       </div>
     </motion.div>

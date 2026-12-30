@@ -48,7 +48,7 @@ export function WhyCrevySection({
         }}
       />
 
-      <div className="container mx-auto px-6 relative z-10">
+      <div className="max-w-page mx-auto px-6 relative z-10">
         <div className="grid lg:grid-cols-2 gap-8 md:gap-14 items-center">
           <motion.div
             initial={{ x: shouldReduceMotion ? 0 : -30, opacity: 0 }}
@@ -90,7 +90,7 @@ export function WhyCrevySection({
             {reasons.map((reason, idx) => (
               <div
                 key={idx}
-                className="bg-white/5 border border-myGreen/30 rounded-2xl p-8 backdrop-blur-sm hover:border-myGreen/60 transition-colors"
+                className="bg-white/5 border border-myGreen/30 rounded-2xl p-8 backdrop-blur-sm hover:border-brand transition-colors"
               >
                 <div className="flex items-center space-x-4 mb-4">
                   {reason.icon}

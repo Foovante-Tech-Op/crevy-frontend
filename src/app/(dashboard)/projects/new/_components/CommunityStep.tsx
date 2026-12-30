@@ -188,7 +188,7 @@ const CommunityStep = ({ onNext, onPrev }: CommunityStepProps) => {
         <Button
           type="button"
           onClick={onNext}
-          className="flex-1 bg-[#2ebc8d] hover:bg-[#27a37b] py-6 text-lg rounded-xl font-bold transition-all"
+          className="flex-1 bg-brand text-slate-900 hover:bg-brand/85 py-6 text-lg rounded-xl font-bold transition-all"
         >
           Next
         </Button>

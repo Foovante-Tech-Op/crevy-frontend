@@ -230,7 +230,7 @@ export default function FieldAgentsPage() {
                 "rounded-none text-[9px] font-bold uppercase tracking-widest",
                 a.isActive
                   ? "border-red-200 text-red-700 hover:bg-red-50"
-                  : "border-emerald-200 text-emerald-700 hover:bg-emerald-50",
+                  : "border-emerald-200 text-emerald-700 hover:border-brand hover:bg-brand/10 hover:text-slate-900",
               )}
             >
               {a.isActive ? (
@@ -261,7 +261,7 @@ export default function FieldAgentsPage() {
       />
 
       <div className="border-b border-slate-200 bg-white pt-12 pb-12">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="text-left">
               <div className="inline-flex items-center gap-3 mb-4">
@@ -290,7 +290,7 @@ export default function FieldAgentsPage() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-12">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-12">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
           <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
             <div className="relative group w-full md:w-64 border-b-2 border-foreground">
@@ -327,7 +327,7 @@ export default function FieldAgentsPage() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10">
         <div className="border border-slate-200 bg-white overflow-x-auto">
           <DataTable
             columns={columns}

@@ -785,7 +785,7 @@ export function CarbonCalculatorFlow() {
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-white border-b border-slate-200">
         <div className="absolute right-0 top-20 h-[420px] w-[420px] bg-brand/40" />
-        <div className="container mx-auto max-w-7xl px-6 pt-14 pb-18 relative">
+        <div className="mx-auto max-w-page px-6 pt-14 pb-18 relative">
           <div className="grid gap-14 lg:grid-cols-[1.1fr_0.9fr] items-center">
             <div className="space-y-8">
               <span className="inline-flex items-center gap-3 px-4 py-2 border border-slate-300 bg-slate-50 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">

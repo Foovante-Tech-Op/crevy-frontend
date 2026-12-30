@@ -41,7 +41,7 @@ export default function OrgAdminDashboard({
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-slate-900 selection:text-white">
-      <main className="mx-auto max-w-[1400px] space-y-12 px-6 py-12 lg:px-10">
+      <main className="mx-auto max-w-page space-y-12 px-6 py-12 lg:px-10">
         <motion.header
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

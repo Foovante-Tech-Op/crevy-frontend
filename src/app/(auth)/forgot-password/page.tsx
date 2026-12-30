@@ -24,7 +24,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden font-sans selection:bg-brand selection:text-slate-900">
+    <div className="relative h-screen w-full overflow-hidden font-sans selection:bg-brand selection:text-slate-900">
       {/* Fixed masonry background from registration interest paradigm */}
       <GalleryBackground parallax={false} dim={true} />
 

@@ -58,30 +58,33 @@ export default function SuggestPage() {
     <div className="animate-in fade-in duration-700 pb-24 bg-slate-50 min-h-screen">
       {/* ── Editorial Header ── */}
       <div className="bg-white border-b border-slate-200 pt-24 pb-16">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
-          <Link
-            href="/support"
-            className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors mb-6"
-          >
-            <ArrowLeft className="w-3 h-3" /> Back to Support
-          </Link>
+        <div className="max-w-page mx-auto px-6 lg:px-10">
+          <div className="max-w-2xl mx-auto">
+            <Link
+              href="/support"
+              className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors mb-6"
+            >
+              <ArrowLeft className="w-3 h-3" /> Back to Support
+            </Link>
 
-          <div className="max-w-2xl">
-            <h1 className="text-4xl md:text-5xl font-sans text-slate-900 tracking-tight leading-none mb-6">
-              Suggest an <span className="italic text-brand">Improvement.</span>
-            </h1>
-            <p className="text-slate-500 text-lg font-light leading-relaxed">
-              Help us make Crevy better. Whether it is a feature idea, a bug
-              report, or a question about our methodologies, we read every
-              submission.
-            </p>
+            <div className="max-w-2xl">
+              <h1 className="text-4xl md:text-5xl font-sans text-slate-900 tracking-tight leading-none mb-6">
+                Suggest an{" "}
+                <span className="italic text-brand">Improvement.</span>
+              </h1>
+              <p className="text-slate-500 text-lg font-light leading-relaxed">
+                Help us make Crevy better. Whether it is a feature idea, a bug
+                report, or a question about our methodologies, we read every
+                submission.
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
       {/* ── Form ── */}
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16">
-        <div className="max-w-2xl">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-16">
+        <div className="max-w-2xl mx-auto">
           {submitted ? (
             <div className="border border-slate-200 bg-white p-12 text-center">
               <CheckCircle2 className="h-12 w-12 text-brand mx-auto mb-6" />

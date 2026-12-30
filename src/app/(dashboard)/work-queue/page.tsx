@@ -168,7 +168,7 @@ export default function WorkQueuePage() {
   return (
     <main
       aria-busy={queueQuery.isLoading}
-      className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10"
+      className="mx-auto flex max-w-page flex-col gap-6 px-6 py-10"
     >
       <header>
         <h1 className="text-2xl font-bold tracking-tight">My work queue</h1>

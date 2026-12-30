@@ -517,7 +517,7 @@ export default function DataCollectionPage() {
   const projectSite = projectDetailQuery.data?.data?.site;
 
   return (
-    <main className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-12">
+    <main className="mx-auto flex max-w-page flex-col gap-6 px-6 py-12">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Data Collection

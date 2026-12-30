@@ -43,7 +43,7 @@ export default function PrimaryMarketplaceHero() {
         />
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10 w-full pt-32 pb-24 pointer-events-none">
+      <div className="max-w-page mx-auto px-6 lg:px-10 relative z-10 w-full pt-32 pb-24 pointer-events-none">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 relative pointer-events-auto">
           {/* Left Column: Typography, CTAs, and Stats */}
           <div className="lg:col-span-6 flex flex-col justify-center relative z-20">

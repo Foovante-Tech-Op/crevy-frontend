@@ -143,7 +143,7 @@ export default function OrganizationsListPage() {
     <div className="animate-in fade-in duration-700 pb-24">
       {/* ── Editorial Header ── */}
       <div className="border-b border-slate-200 bg-white pt-12 pb-8">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 text-left">
             <div className="text-left">
               <div className="inline-flex items-center gap-3 mb-4">
@@ -172,7 +172,7 @@ export default function OrganizationsListPage() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-8">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-8">
         {/* Search */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
           <div className="relative group w-full md:w-96">

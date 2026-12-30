@@ -147,7 +147,7 @@ export default function MarketplacePage() {
       <PrimaryMarketplaceHero />
 
       {/* ── Market Interface ───────────────────────────────────────────────── */}
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-16">
         {/* Mobile Filter Toggle */}
         <div className="flex gap-4 mb-8 xl:hidden">
           <SearchBar
@@ -187,7 +187,7 @@ export default function MarketplacePage() {
           </aside>
 
           {/* ── Main Grid ───────────────────────────────────────────────── */}
-          <main className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0">
             {/* Desktop Toolbar */}
             <div className="hidden xl:flex items-center justify-between gap-6 mb-8 border-b border-slate-900 pb-6">
               <div className="w-1/2">
@@ -235,7 +235,7 @@ export default function MarketplacePage() {
                 hasFilters={activeFilterCount > 0}
               />
             )}
-          </main>
+          </div>
         </div>
       </div>
 

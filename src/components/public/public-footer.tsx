@@ -60,7 +60,7 @@ export function PublicFooter() {
         <Globe size={400} strokeWidth={0.5} />
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10 relative z-10">
         {/* ── Editorial Header ── */}
         <div className="flex flex-col md:flex-row md:items-end justify-between pb-16 border-b border-[#0A2540]/10 mb-16 gap-8">
           <div className="max-w-3xl">

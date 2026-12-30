@@ -75,7 +75,7 @@ export function HowItWorksSection({
 
   return (
     <section id="how-it-works" className="py-14 md:pt-20 md:pb-10 bg-off-white">
-      <div className="container mx-auto px-6">
+      <div className="max-w-page mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="font-syne font-bold text-4xl md:text-5xl text-myBlue mb-4">
             How Crevy Works
@@ -132,7 +132,7 @@ export function HowItWorksSection({
               className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all group"
             >
               <div className="relative mb-6">
-                <span className="absolute -top-4 -left-4 font-[family-name:var(--font-syne)] font-bold text-6xl text-myGreen/10 group-hover:text-myGreen/20 transition-colors">
+                <span className="absolute -top-4 -left-4 font-[family-name:var(--font-syne)] font-bold text-6xl text-brand/10 group-hover:text-brand/20 transition-colors">
                   {idx + 1}
                 </span>
                 <div className="relative z-10">{step.icon}</div>

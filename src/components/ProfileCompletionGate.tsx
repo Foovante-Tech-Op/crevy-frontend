@@ -39,7 +39,7 @@ export function ProfileCompletionGate({
   return (
     <>
       <div className="border-b border-amber-300 bg-amber-50 px-4 py-3">
-        <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="mx-auto flex max-w-page flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <p className="text-sm text-amber-900">
             <span className="font-bold">Your profile is incomplete.</span> Add
             your payment details and project site to unlock project

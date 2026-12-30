@@ -64,14 +64,14 @@ function SupportCardTile({ card }: { card: SupportCard }) {
   const content = (
     <div
       className={cn(
-        "bg-brand border border-slate-200 p-10 h-full flex flex-col transition-colors",
+        "border border-slate-200 p-8 lg:p-10 h-full flex flex-col transition-colors",
         disabled
-          ? "opacity-50 cursor-not-allowed"
-          : "hover:border-slate-900 group",
+          ? "bg-slate-100 cursor-not-allowed"
+          : "bg-brand hover:border-slate-900 group",
       )}
     >
       {!disabled ? null : (
-        <span className="self-start mb-4 text-[9px] font-bold uppercase tracking-widest text-slate-400 border border-slate-200 px-2 py-1">
+        <span className="self-start mb-4 text-[9px] font-bold uppercase tracking-widest text-slate-600 border border-slate-300 px-2 py-1">
           Coming Soon
         </span>
       )}
@@ -86,14 +86,14 @@ function SupportCardTile({ card }: { card: SupportCard }) {
       <h3 className="text-xl font-semibold font-sans text-slate-900 tracking-tight mb-2">
         {title}
       </h3>
-      <p className="text-sm text-white font-light leading-relaxed mb-8 flex-1">
+      <p className="text-sm text-slate-950 leading-relaxed mb-8 flex-1">
         {description}
       </p>
       <span
         className={cn(
           "inline-flex items-center gap-1.5 self-start text-[10px] font-bold uppercase tracking-widest px-4 py-2.5 border transition-colors",
           disabled
-            ? "border-slate-200 text-slate-400"
+            ? "border-slate-300 text-slate-600"
             : "bg-foreground text-white group-hover:border-slate-900 group-hover:text-brand",
         )}
       >
@@ -104,7 +104,11 @@ function SupportCardTile({ card }: { card: SupportCard }) {
   );
 
   if (disabled || !href) {
-    return <div aria-disabled="true">{content}</div>;
+    return (
+      <div aria-disabled="true" className="h-full">
+        {content}
+      </div>
+    );
   }
 
   return (
@@ -119,7 +123,7 @@ export default function SupportPage() {
     <div className="animate-in fade-in duration-700 pb-24 bg-slate-50 min-h-screen">
       {/* ── Editorial Header ── */}
       <div className="bg-white border-b border-slate-200 pt-24 pb-16">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="inline-flex items-center gap-3 mb-6">
             <div className="w-8 h-[1px] bg-slate-900" />
             <span className="text-slate-900 text-[10px] font-bold uppercase tracking-[0.2em]">
@@ -138,14 +142,9 @@ export default function SupportPage() {
       </div>
 
       {/* ── Support Card Grid ── */}
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          {cards.slice(0, 3).map((card) => (
-            <SupportCardTile key={card.title} card={card} />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
-          {cards.slice(3).map((card) => (
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5 gap-6">
+          {cards.map((card) => (
             <SupportCardTile key={card.title} card={card} />
           ))}
         </div>

@@ -7,7 +7,7 @@ export default function ProjectOwnerRegisterPage() {
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-slate-900 selection:text-white pb-24">
       {/* ── Editorial Header ── */}
       <div className="bg-white border-b border-slate-200 pt-12 pb-12">
-        <div className="max-w-[1000px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           {/* Breadcrumbs */}
           <nav className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-8">
             <Link

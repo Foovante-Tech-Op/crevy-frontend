@@ -807,7 +807,7 @@ export default function ProjectOwnerOnboardingForm() {
               <Button
                 type="button"
                 onClick={nextStep}
-                className="rounded-none bg-slate-900 text-white hover:bg-emerald-900 px-8 py-6 text-[10px] font-bold uppercase tracking-widest transition-colors"
+                className="rounded-none bg-slate-900 text-white hover:bg-brand hover:text-slate-900 px-8 py-6 text-[10px] font-bold uppercase tracking-widest transition-colors"
               >
                 Next Section <ChevronRight className="w-4 h-4 ml-2" />
               </Button>
@@ -815,7 +815,7 @@ export default function ProjectOwnerOnboardingForm() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="rounded-none bg-slate-900 text-white hover:bg-emerald-900 px-8 py-6 text-[10px] font-bold uppercase tracking-widest transition-colors"
+                className="rounded-none bg-slate-900 text-white hover:bg-brand hover:text-slate-900 px-8 py-6 text-[10px] font-bold uppercase tracking-widest transition-colors"
               >
                 {loading ? "Executing Protocol..." : "Finalize Registration"}
                 {!loading && <CheckCircle2 className="w-4 h-4 ml-2" />}

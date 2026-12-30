@@ -22,7 +22,7 @@ function FormLoadingFallback() {
 
 export default function RegisterInterestPage() {
   return (
-    <div className="relative h-screen w-screen overflow-hidden">
+    <div className="relative h-screen w-full overflow-hidden">
       {/* Fixed masonry background */}
       <GalleryBackground parallax={false} dim={true} />
 

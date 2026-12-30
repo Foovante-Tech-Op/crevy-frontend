@@ -74,7 +74,7 @@ export default function PortfolioOverview() {
     <div className="animate-in fade-in duration-700">
       {/* ── Editorial Header ── */}
       <div className="bg-white border-b border-slate-200 py-12">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <div className="flex flex-col md:flex-row justify-between items-end gap-12">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-3 mb-6">
@@ -129,7 +129,7 @@ export default function PortfolioOverview() {
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-12 pb-24">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-12 pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* ── Liquid Asset Ledger (Left Column) ── */}
           <div className="lg:col-span-8 space-y-6">

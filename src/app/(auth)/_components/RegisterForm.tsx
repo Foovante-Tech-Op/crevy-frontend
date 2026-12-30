@@ -199,7 +199,7 @@ export default function RegisterForm({
             Personal Details
           </p>
 
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div className="space-y-3">
               <FieldLabel required>First Name</FieldLabel>
               <Controller
@@ -293,7 +293,7 @@ export default function RegisterForm({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div className="space-y-3">
               <FieldLabel required>Password</FieldLabel>
               <Controller

@@ -97,7 +97,7 @@ function CreditRetirementContent() {
     <div className="min-h-screen bg-slate-50 font-sans">
       {/* Top Navigation */}
       <div className="bg-white border-b border-slate-200 px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
+        <div className="max-w-page mx-auto flex items-center justify-between">
           <button
             type="button"
             onClick={() => router.back()}
@@ -111,7 +111,7 @@ function CreditRetirementContent() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto py-12 px-6">
+      <div className="max-w-page mx-auto py-12 px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
           {/* ── LEFT: The Form & Payment ── */}
           <div className="lg:col-span-7 space-y-10">

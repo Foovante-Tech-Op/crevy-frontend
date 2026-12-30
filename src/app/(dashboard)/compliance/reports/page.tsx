@@ -274,7 +274,7 @@ export default function ComplianceReportsPage() {
 
   return (
     <TooltipProvider>
-      <main className="mx-auto max-w-7xl space-y-8 px-6 py-12">
+      <main className="mx-auto max-w-page space-y-8 px-6 py-12">
         <header className="max-w-3xl space-y-3">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             <FileSpreadsheet className="h-4 w-4" /> Project reporting

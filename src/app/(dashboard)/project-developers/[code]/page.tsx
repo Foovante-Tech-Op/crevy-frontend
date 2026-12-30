@@ -545,7 +545,7 @@ export default function ProjectDeveloperDetailPage({
     <div className="animate-in fade-in duration-700 pb-24">
       {/* ── Editorial Header ── */}
       <div className="bg-white border-b border-slate-200 pt-12 pb-12">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
+        <div className="max-w-page mx-auto px-6 lg:px-10">
           <button
             type="button"
             onClick={() => router.push("/project-developers")}
@@ -599,7 +599,7 @@ export default function ProjectDeveloperDetailPage({
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-10">
+      <div className="max-w-page mx-auto px-6 lg:px-10 py-10">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-8 rounded-none bg-transparent border-b border-slate-200 w-full justify-start h-auto p-0 gap-6">
             <TabsTrigger

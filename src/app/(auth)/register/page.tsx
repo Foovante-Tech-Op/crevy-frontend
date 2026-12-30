@@ -39,22 +39,22 @@ const RegisterFormSkeleton = () => (
 
 const RegisterPage = () => {
   return (
-    <div className="w-full flex bg-slate-50 font-sans selection:bg-brand selection:text-slate-900 lg:h-screen lg:overflow-hidden">
+    <div className="auth-full-bleed w-full min-h-[100dvh] flex flex-col bg-slate-50 font-sans selection:bg-brand selection:text-slate-900 lg:h-[100dvh] lg:flex-row lg:overflow-hidden">
       {/* ── Left: Editorial Media Panel ───────────────────────── */}
-      <div className="hidden lg:flex lg:w-[54%] xl:w-[58%] relative overflow-hidden bg-foreground">
+      <div className="relative h-40 shrink-0 overflow-hidden bg-foreground sm:h-48 lg:h-auto lg:min-h-0 lg:w-[54%] xl:w-[58%]">
         <Image
           src="https://images.pexels.com/photos/418831/pexels-photo-418831.jpeg"
           alt="Aerial view of lush green forest"
           fill
           priority
-          className="object-cover opacity-40 mix-blend-luminosity"
-          sizes="58vw"
+          className="object-cover opacity-75 lg:opacity-40 mix-blend-luminosity"
+          sizes="(min-width: 1280px) 58vw, (min-width: 1024px) 54vw, 100vw"
         />
 
         {/* Strict Editorial Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-foreground via-foreground/50 to-transparent" />
 
-        <div className="relative z-10 flex flex-col justify-between w-full p-12 xl:p-20 h-full border-r border-slate-900">
+        <div className="relative z-10 flex flex-col justify-between w-full p-6 sm:p-8 lg:p-12 xl:p-20 h-full">
           <div className="inline-flex items-center gap-3">
             <div className="w-8 h-[1px] bg-brand"></div>
             <span className="text-brand text-[10px] font-mono font-bold tracking-[0.2em] uppercase">
@@ -62,14 +62,14 @@ const RegisterPage = () => {
             </span>
           </div>
 
-          <div className="space-y-8 max-w-2xl mt-auto mb-16">
-            <h2 className="text-5xl xl:text-7xl font-bold text-white leading-[1.05] tracking-tight">
+          <div className="space-y-3 lg:space-y-8 max-w-2xl mt-auto lg:mb-16">
+            <h2 className="text-xl sm:text-2xl lg:text-5xl xl:text-7xl font-bold text-white leading-[1.05] tracking-tight">
               Turn net-zero obligations into{" "}
               <span className="text-brand italic font-light">
                 mathematical proof.
               </span>
             </h2>
-            <p className="text-slate-300 font-light text-lg xl:text-xl leading-relaxed max-w-xl">
+            <p className="hidden lg:block text-slate-300 font-light text-lg xl:text-xl leading-relaxed max-w-xl">
               Access the only carbon liquidity pool that fuses digital
               Measurement, Reporting, and Verification (dMRV) with permanent
               cryptographic anchoring.
@@ -77,7 +77,7 @@ const RegisterPage = () => {
           </div>
 
           {/* Terminal Stats Strip */}
-          <div className="grid grid-cols-3 gap-px bg-slate-800 border border-slate-800 rounded-none">
+          <div className="hidden lg:grid grid-cols-3 gap-px bg-slate-800 border border-slate-800 rounded-none">
             {VALUE_PROPS.map((stat, idx) => {
               const Icon = stat.icon;
               return (
@@ -102,7 +102,7 @@ const RegisterPage = () => {
       </div>
 
       {/* ── Right: Form Panel ──────────────────────────────────────────────── */}
-      <div className="relative flex flex-col w-full lg:w-[46%] xl:w-[42%] bg-white px-8 2xl:px-10 py-12 h-full overflow-y-auto">
+      <div className="relative flex flex-1 flex-col w-full lg:w-[46%] xl:w-[42%] lg:flex-none bg-white px-8 2xl:px-10 py-12 lg:h-full lg:min-h-0 lg:overflow-y-auto">
         <div className="flex items-center justify-between mb-16 shrink-0 border-b border-slate-200 pb-6">
           <Link
             href="/"
@@ -120,7 +120,7 @@ const RegisterPage = () => {
 
         <BackButton href="/" label="Back to Home" className="mb-8 -mt-8" />
 
-        <div className="flex flex-1 flex-col max-w-md w-full mx-auto justify-center">
+        <div className="flex flex-1 flex-col w-full mx-auto justify-center max-w-xl xl:max-w-2xl 2xl:max-w-3xl min-[125rem]:max-w-4xl">
           {/* <div className="mb-10">
             <h1 className="text-4xl font-bold text-slate-900 tracking-tight leading-none mb-3">
               Register Entity<span className="text-brand">.</span>
@@ -133,7 +133,7 @@ const RegisterPage = () => {
 
           {/* Wrap the form in Suspense to allow static build rendering */}
           <Suspense fallback={<RegisterFormSkeleton />}>
-            <RegisterForm />
+            <RegisterForm className="max-w-none" />
           </Suspense>
 
           <div className="mt-12 pt-8 border-t border-slate-200 text-center">
